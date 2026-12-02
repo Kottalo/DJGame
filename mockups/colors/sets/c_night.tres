@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="MockColorSet" format=3]
+
+[ext_resource type="Script" path="res://mockups/colors/color_set.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+title = "夜晚时段"
+none_note = ""
+names = PackedStringArray("黄昏", "深夜", "凌晨", "破晓")
+colors = PackedColorArray(1, 0.52, 0.25, 1, 0.55, 0.32, 1, 1, 0.22, 0.62, 1, 1, 1, 0.86, 0.42, 1)
+moods = PackedStringArray("暖、亮、刚开场", "暗、重、最疯的时候", "飘、空、有点恍惚", "柔、轻、天快亮了")
+sounds = PackedStringArray("派对刚开始：明亮、温暖，节奏往前推。", "最疯的时候：低沉、失真、压得很重。", "人散了一半：空旷、飘、混响很长。", "天快亮了：柔和、干净，慢慢收。")

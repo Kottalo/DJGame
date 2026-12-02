@@ -1,0 +1,91 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://mockups/colors/color_combo.gd" id="1"]
+[ext_resource type="Script" path="res://ui/neon/neon_style_box.gd" id="2"]
+
+[sub_resource type="StyleBox" id="Lit"]
+script = ExtResource("2")
+content_margin_left = 14.0
+content_margin_top = 3.0
+content_margin_right = 14.0
+content_margin_bottom = 4.0
+corner_style = 0
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
+corner_detail = 10
+fill_top = Color(1, 1, 1, 1)
+fill_bottom = Color(0.86, 0.86, 0.86, 1)
+border_width = 1.5
+border_top = Color(1, 1, 1, 1)
+border_bottom = Color(1, 1, 1, 0.5)
+glow_size = 14.0
+glow_color = Color(1, 1, 1, 0.55)
+glow_falloff = 4.5
+
+[sub_resource type="StyleBox" id="Dim"]
+script = ExtResource("2")
+content_margin_left = 14.0
+content_margin_top = 3.0
+content_margin_right = 14.0
+content_margin_bottom = 4.0
+corner_style = 0
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
+corner_detail = 10
+fill_top = Color(0.05, 0.07, 0.17, 0.75)
+fill_bottom = Color(0.03, 0.04, 0.11, 0.8)
+border_width = 1.5
+border_top = Color(0.62, 0.7, 1, 0.35)
+border_bottom = Color(0.62, 0.7, 1, 0.2)
+
+[node name="ColorCombo" type="HBoxContainer"]
+custom_minimum_size = Vector2(0, 36)
+offset_right = 398.0
+offset_bottom = 36.0
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = 10
+script = ExtResource("1")
+lit_style = SubResource("Lit")
+dim_style = SubResource("Dim")
+
+[node name="Caption" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"SegCaption"
+text = "色彩组合"
+vertical_alignment = 1
+
+[node name="Same" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Dim")
+
+[node name="SameText" type="Label" parent="Same"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"SegCombo"
+text = "同色"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="All" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Dim")
+
+[node name="AllText" type="Label" parent="All"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"SegCombo"
+text = "四色齐"
+horizontal_alignment = 1
+vertical_alignment = 1

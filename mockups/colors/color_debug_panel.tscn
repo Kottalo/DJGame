@@ -1,0 +1,219 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://mockups/colors/color_debug_panel.gd" id="1"]
+
+[sub_resource type="ButtonGroup" id="group_set"]
+
+[sub_resource type="ButtonGroup" id="group_show"]
+
+[sub_resource type="ButtonGroup" id="group_combo"]
+
+[node name="ColorDebugPanel" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1")
+
+[node name="Dim" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.55)
+
+[node name="Center" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Sheet" type="PanelContainer" parent="Center"]
+custom_minimum_size = Vector2(820, 0)
+layout_mode = 2
+theme_type_variation = &"DebugSheet"
+
+[node name="Col" type="VBoxContainer" parent="Center/Sheet"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Head" type="HBoxContainer" parent="Center/Sheet/Col"]
+layout_mode = 2
+
+[node name="Title" type="Label" parent="Center/Sheet/Col/Head"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"TitleLabel"
+text = "色彩 mockup"
+
+[node name="Hint" type="Label" parent="Center/Sheet/Col/Head"]
+layout_mode = 2
+size_flags_vertical = 8
+theme_type_variation = &"DimLabel"
+text = "Ctrl+D 或 Esc 关上"
+
+[node name="Head1" type="Label" parent="Center/Sheet/Col"]
+layout_mode = 2
+theme_type_variation = &"HeaderLabel"
+text = "原来的“风格”换成什么（几套在 mockups/colors/sets/ 里改）"
+
+[node name="SetRow" type="HBoxContainer" parent="Center/Sheet/Col"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Caption" type="Label" parent="Center/Sheet/Col/SetRow"]
+custom_minimum_size = Vector2(190, 0)
+layout_mode = 2
+theme_type_variation = &"DimLabel"
+text = "色彩是什么"
+clip_text = true
+
+[node name="SetA" type="Button" parent="Center/Sheet/Col/SetRow"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+toggle_mode = true
+button_group = SubResource("group_set")
+text = "A 霓虹四色"
+
+[node name="SetB" type="Button" parent="Center/Sheet/Col/SetRow"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+toggle_mode = true
+button_group = SubResource("group_set")
+text = "B Synthwave 子风格"
+
+[node name="SetC" type="Button" parent="Center/Sheet/Col/SetRow"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+toggle_mode = true
+button_group = SubResource("group_set")
+text = "C 夜晚时段"
+
+[node name="SetD" type="Button" parent="Center/Sheet/Col/SetRow"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+toggle_mode = true
+button_group = SubResource("group_set")
+text = "D 不分色彩"
+
+[node name="ShowRow" type="HBoxContainer" parent="Center/Sheet/Col"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Caption" type="Label" parent="Center/Sheet/Col/ShowRow"]
+custom_minimum_size = Vector2(190, 0)
+layout_mode = 2
+theme_type_variation = &"DimLabel"
+text = "卡片上怎么显示"
+clip_text = true
+
+[node name="ShowLine" type="Button" parent="Center/Sheet/Col/ShowRow"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+toggle_mode = true
+button_group = SubResource("group_show")
+text = "1 名字行"
+
+[node name="ShowBar" type="Button" parent="Center/Sheet/Col/ShowRow"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+toggle_mode = true
+button_group = SubResource("group_show")
+text = "2 色条"
+
+[node name="ShowBadge" type="Button" parent="Center/Sheet/Col/ShowRow"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+toggle_mode = true
+button_group = SubResource("group_show")
+text = "3 角标"
+
+[node name="ShowGlow" type="Button" parent="Center/Sheet/Col/ShowRow"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+toggle_mode = true
+button_group = SubResource("group_show")
+text = "4 外圈光"
+
+[node name="ShowFill" type="Button" parent="Center/Sheet/Col/ShowRow"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+toggle_mode = true
+button_group = SubResource("group_show")
+text = "5 底色"
+
+[node name="ComboRow" type="HBoxContainer" parent="Center/Sheet/Col"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Caption" type="Label" parent="Center/Sheet/Col/ComboRow"]
+custom_minimum_size = Vector2(190, 0)
+layout_mode = 2
+theme_type_variation = &"DimLabel"
+text = "段上的色彩组合"
+clip_text = true
+
+[node name="ComboSame" type="Button" parent="Center/Sheet/Col/ComboRow"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+toggle_mode = true
+button_group = SubResource("group_combo")
+text = "只有同色"
+
+[node name="ComboAll" type="Button" parent="Center/Sheet/Col/ComboRow"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+toggle_mode = true
+button_group = SubResource("group_combo")
+text = "只有四色齐"
+
+[node name="ComboBoth" type="Button" parent="Center/Sheet/Col/ComboRow"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+toggle_mode = true
+button_group = SubResource("group_combo")
+text = "两种都算"
+
+[node name="Note" type="Label" parent="Center/Sheet/Col"]
+custom_minimum_size = Vector2(780, 0)
+layout_mode = 2
+theme_type_variation = &"DimLabel"
+text = "点 Tracklist 或 Clip 栏里的卡片：换成下一种色彩（只换那一张），看段上的组合和要求怎么变。"
+autowrap_mode = 3
+
+[node name="Buttons" type="HBoxContainer" parent="Center/Sheet/Col"]
+layout_mode = 2
+theme_override_constants/separation = 16
+alignment = 1
+
+[node name="Reset" type="Button" parent="Center/Sheet/Col/Buttons"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+text = "卡片换回原来的色彩"
+
+[node name="Close" type="Button" parent="Center/Sheet/Col/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(160, 0)
+layout_mode = 2
+focus_mode = 0
+text = "关上"

@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="MockColorSet" format=3]
+
+[ext_resource type="Script" path="res://mockups/colors/color_set.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+title = "Synthwave 子风格"
+none_note = ""
+names = PackedStringArray("Outrun", "Darksynth", "Dreamwave", "Chillwave")
+colors = PackedColorArray(1, 0.22, 0.75, 1, 1, 0.2, 0.2, 1, 0.68, 0.52, 1, 1, 0.3, 1, 0.78, 1)
+moods = PackedStringArray("开车、明亮、往前冲", "阴暗、失真、很重", "梦幻、宽阔、怀旧", "松弛、温暖、柔和")
+sounds = PackedStringArray("像夜里飙车：明亮的锯齿波主音、滚动的贝斯、四踩鼓。", "像追车的恐怖片：失真的贝斯、工业感的鼓、低沉的冲击。", "像回忆里的海边：宽阔的铺底、长长的次低音、闪烁的琶音。", "像凌晨的收音机：软的拨弦、轻的和弦、碎拍鼓。")

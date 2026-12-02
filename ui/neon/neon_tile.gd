@@ -80,8 +80,7 @@ func show_clip(c: ClipData, look: NeonLook = null) -> void:
 
 
 func apply_look(look: NeonLook) -> void:
-	var part: PartData = Catalog.part(clip.part) if clip else null
-	paint = look.paint(part.color if part else Color.WHITE)
+	paint = look.paint(tint_color())
 	_shape.add_theme_stylebox_override(&"panel", look.shape_box(get_theme_stylebox(&"panel", &"TileShape") as NeonStyleBox, paint))
 	_glow.add_theme_stylebox_override(&"panel", look.glow_box(get_theme_stylebox(&"panel", &"TileGlow") as NeonStyleBox, paint))
 	(%Part as Label).self_modulate = Color(paint.accent, 0.82)
@@ -93,6 +92,12 @@ func apply_look(look: NeonLook) -> void:
 	var shadow: Color = TEXT_SHADOW if paint.text_shadow else Color(0, 0, 0, 0)
 	for label: Label in [%Part, %Name, %Genre] as Array[Label]:
 		label.add_theme_color_override(&"font_shadow_color", shadow)
+
+
+## 卡片按哪个颜色上色：音部的颜色（色彩 mockup 的卡片可以换成色彩的颜色）。
+func tint_color() -> Color:
+	var part: PartData = Catalog.part(clip.part) if clip else null
+	return part.color if part else Color.WHITE
 
 
 ## 图标：白色、透明底的贴图（只用它的形状，颜色跟着卡片的字）。给 null 就回到显示字母。

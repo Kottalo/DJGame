@@ -1,0 +1,151 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://ui/neon/neon_tile.tscn" id="1"]
+[ext_resource type="Script" path="res://mockups/colors/color_tile.gd" id="2"]
+[ext_resource type="Script" path="res://ui/neon/neon_style_box.gd" id="3"]
+
+[sub_resource type="StyleBox" id="Dot"]
+script = ExtResource("3")
+corner_style = 0
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+corner_detail = 8
+fill_top = Color(1, 1, 1, 1)
+fill_bottom = Color(1, 1, 1, 1)
+border_width = 2.0
+border_top = Color(0.035, 0.05, 0.14, 0.9)
+border_bottom = Color(0.035, 0.05, 0.14, 0.9)
+
+[sub_resource type="StyleBox" id="Bar"]
+script = ExtResource("3")
+corner_style = 0
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+corner_detail = 6
+fill_top = Color(1, 1, 1, 1)
+fill_bottom = Color(1, 1, 1, 1)
+border_width = 1.5
+border_top = Color(0.035, 0.05, 0.14, 0.85)
+border_bottom = Color(0.035, 0.05, 0.14, 0.85)
+glow_size = 8.0
+glow_color = Color(1, 1, 1, 0.55)
+glow_falloff = 4.0
+
+[sub_resource type="StyleBox" id="Badge"]
+script = ExtResource("3")
+content_margin_left = 11.0
+content_margin_top = 1.0
+content_margin_right = 11.0
+content_margin_bottom = 2.0
+corner_style = 0
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+corner_detail = 10
+fill_top = Color(1, 1, 1, 1)
+fill_bottom = Color(0.9, 0.9, 0.9, 1)
+border_width = 1.5
+border_top = Color(0.035, 0.05, 0.14, 0.85)
+border_bottom = Color(0.035, 0.05, 0.14, 0.85)
+
+[sub_resource type="StyleBox" id="Ring"]
+script = ExtResource("3")
+corner_style = 0
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+corner_detail = 12
+draw_fill = false
+glow_size = 22.0
+glow_color = Color(1, 1, 1, 0.75)
+glow_falloff = 4.0
+ring_gap = 4.0
+ring_width = 2.5
+ring_color = Color(1, 1, 1, 1)
+
+[node name="ColorTile" instance=ExtResource("1")]
+mouse_default_cursor_shape = 2
+script = ExtResource("2")
+
+[node name="Ring" type="Panel" parent="Body" index="1"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Ring")
+
+[node name="Bar" type="Panel" parent="Body" index="5"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 9
+anchor_bottom = 1.0
+offset_left = 5.0
+offset_top = 16.0
+offset_right = 15.0
+offset_bottom = -16.0
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Bar")
+
+[node name="BadgeRow" type="HBoxContainer" parent="Body" index="6"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = 120.0
+offset_top = 9.0
+offset_right = -12.0
+offset_bottom = 37.0
+grow_horizontal = 2
+mouse_filter = 2
+alignment = 2
+
+[node name="Badge" type="PanelContainer" parent="Body/BadgeRow"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Badge")
+
+[node name="BadgeText" type="Label" parent="Body/BadgeRow/Badge"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"NeedText"
+text = "Outrun"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ColorRow" type="HBoxContainer" parent="Body/Margin/Row/Text" index="3"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="Dot" type="Panel" parent="Body/Margin/Row/Text/ColorRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(15, 15)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Dot")
+
+[node name="ColorName" type="Label" parent="Body/Margin/Row/Text/ColorRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"TileGenre"
+text = "Outrun"
+clip_text = true

@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="MockColorSet" format=3]
+
+[ext_resource type="Script" path="res://mockups/colors/color_set.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+title = "霓虹四色"
+none_note = ""
+names = PackedStringArray("粉", "青", "紫", "琥珀")
+colors = PackedColorArray(1, 0.25, 0.68, 1, 0.18, 0.88, 1, 1, 0.6, 0.42, 1, 1, 1, 0.6, 0.12, 1)
+moods = PackedStringArray("", "", "", "")
+sounds = PackedStringArray("只是颜色标签：声音不分，凑颜色就行。", "只是颜色标签：声音不分，凑颜色就行。", "只是颜色标签：声音不分，凑颜色就行。", "只是颜色标签：声音不分，凑颜色就行。")

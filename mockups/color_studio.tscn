@@ -1,0 +1,26 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://mockups/neon_studio.tscn" id="1"]
+[ext_resource type="Script" path="res://mockups/color_studio.gd" id="2"]
+
+[node name="ColorStudio" instance=ExtResource("1")]
+script = ExtResource("2")
+
+[node name="Text" parent="Margin/Rows/TechnicRow/TechnicTab" index="0"]
+text = "色彩"
+
+[node name="Hint" type="Label" parent="Margin/Rows/ClipArea" index="2"]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -1100.0
+offset_top = -4.0
+offset_right = -28.0
+offset_bottom = 20.0
+grow_horizontal = 0
+mouse_filter = 2
+theme_type_variation = &"TrayInfo"
+text = "点卡片换下一种色彩，看段上的组合和要求怎么变 · Ctrl+D 换方案"
+horizontal_alignment = 2
+vertical_alignment = 1
