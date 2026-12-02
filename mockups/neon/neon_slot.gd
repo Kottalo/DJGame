@@ -4,9 +4,15 @@ extends Control
 ## 线的颜色、粗细、虚线多长、加号多大在主题的 NeonSlot 这一类（colors / constants）。
 ## 角：Tracklist 的空格固定是圆角（和 Clip 卡片一样，半径是主题的 corner）；
 ## Technic 的空位（follows_panel）跟着面板的角（NeonLook.corner，半径是主题的 panel_corner）。
+## Technic 的空位（record）照唱片的样子：虚线长条和 Technic 的长条一样高（上下缩进主题的 record_inset），
+## 正中间一个虚线圆（放唱片的位置），加号在圆里。
 
 ## 跟着面板的角（Technic 的空位）。不勾就是固定圆角（Tracklist 的空格）。
 @export var follows_panel: bool = false
+## 唱片样子的空位（Technic）：长条上下缩进，中间加一个虚线圆。
+@export var record: bool = false
+## 唱片空位的圆有多大（长条高度的几分之几，是直径）。
+const RECORD_CIRCLE := 0.8
 
 var corner: NeonLook.PanelCorner = NeonLook.PanelCorner.ROUND
 
@@ -26,11 +32,16 @@ func set_corner(value: NeonLook.PanelCorner) -> void:
 func _draw() -> void:
 	var width: float = get_theme_constant(&"line_width", &"NeonSlot")
 	var radius: float = get_theme_constant(&"panel_corner" if follows_panel else &"corner", &"NeonSlot")
-	var rect := Rect2(Vector2.ONE * width * 0.5, size - Vector2.ONE * width)
+	var inset: float = get_theme_constant(&"record_inset", &"NeonSlot") if record else 0.0
+	var rect := Rect2(Vector2(width * 0.5, width * 0.5 + inset), size - Vector2(width, width + inset * 2.0))
 	var points: PackedVector2Array = outline(rect, radius, corner)
+	var line: Color = get_theme_color(&"line", &"NeonSlot")
+	var dash: float = get_theme_constant(&"dash", &"NeonSlot")
+	var gap: float = get_theme_constant(&"gap", &"NeonSlot")
 	draw_colored_polygon(points, get_theme_color(&"fill", &"NeonSlot"))
-	_dashes(points, get_theme_color(&"line", &"NeonSlot"), width,
-		get_theme_constant(&"dash", &"NeonSlot"), get_theme_constant(&"gap", &"NeonSlot"))
+	_dashes(points, line, width, dash, gap)
+	if record:
+		_dashes(circle(size * 0.5, rect.size.y * RECORD_CIRCLE * 0.5), line, width, dash, gap)
 	var plus_color: Color = get_theme_color(&"plus", &"NeonSlot")
 	var half: float = get_theme_constant(&"plus_size", &"NeonSlot") * 0.5
 	var plus_w: float = get_theme_constant(&"plus_width", &"NeonSlot")
@@ -58,6 +69,14 @@ static func outline(rect: Rect2, radius: float, kind: NeonLook.PanelCorner) -> P
 				var start: float = -PI * 0.5 + i * PI * 0.5
 				for k: int in 9:
 					pts.append(centers[i] + Vector2.from_angle(start + PI * 0.5 * k / 8.0) * r)
+	return pts
+
+
+## 一个圆的点（顺时针、首尾不重复）。
+static func circle(center: Vector2, radius: float, segments: int = 64) -> PackedVector2Array:
+	var pts := PackedVector2Array()
+	for i: int in segments:
+		pts.append(center + Vector2.from_angle(TAU * i / segments) * radius)
 	return pts
 
 

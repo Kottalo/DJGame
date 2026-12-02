@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="PartData" format=3]
 
 [ext_resource type="Script" path="res://scripts/data/part_data.gd" id="1_24uvo"]
+[ext_resource type="Texture2D" uid="uid://e1hkkfrr84mn" path="res://ui/icons/parts/drum.png" id="2_icon"]
 
 [resource]
 script = ExtResource("1_24uvo")
@@ -8,3 +9,4 @@ id = &"drum"
 title = "Drum"
 subtitle = "鼓组"
 color = Color(1, 0.541, 0.239, 1)
+icon = ExtResource("2_icon")

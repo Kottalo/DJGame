@@ -5,7 +5,7 @@ extends "res://debug/checks/check_base.gd"
 ## - Tracklist：4 × 4 格（有 Clip 的是卡片，没有的是虚线框），格子一样大；段头、段得分和格子的列对齐，轨道头和格子的行对齐；
 ##   段得分和 Scorer 算的一样；
 ## - Clip 栏：开局的 Clip 都在、一样大、和格子一样高；横着滚，左右边缘渐隐跟着滚动；
-## - Technic：三张示例加两个空位，一样大，说明最多两行；
+## - Technic：三张示例加两个空位，一样大，说明放得下两行；唱片在牌里、字不压唱片、每张唱片的颜色不同，空位是唱片样子的；
 ## - NeonStyleBox：画出来的网格对得上（点、颜色一样多，序号不越界），光不超出 glow_size，光是越往外淡得越慢的曲线（不是线性）；
 ## - Clip 卡片：圆角，颜色按音部算（NeonLook.paint），亮的底配深色字，同音部的卡片共用一份 StyleBox；
 ## - 悬停：卡片抬起来，移开放下；
@@ -27,6 +27,7 @@ func run(scene: Node) -> void:
 	_check_board()
 	await _check_clip_bar()
 	_check_technics()
+	_check_icons()
 	_check_style_box()
 	_check_colors()
 	await _check_hover()
@@ -132,13 +133,49 @@ func _check_technics() -> void:
 	var size0: Vector2 = (kids[0] as Control).size
 	ok(kids.all(func(n: Node) -> bool: return (n as Control).size.is_equal_approx(size0)), "一样大：%s" % size0)
 	var lines_ok: bool = true
+	var apart: bool = true
+	var inside: bool = true
+	var colors: Array[Color] = []
 	for card: Node in cards:
 		var desc: Label = card.get_node("%Desc")
-		lines_ok = lines_ok and desc.get_visible_line_count() <= 2
-	ok(lines_ok, "说明最多两行")
+		lines_ok = lines_ok and desc.get_line_count() <= 2
+		var disc: Control = card.get_node("%Disc")
+		var text: Control = card.get_node("%Text")
+		var pill: Control = card.get_node("%Pill")
+		apart = apart and text.get_global_rect().position.x >= disc.get_global_rect().end.x
+		inside = inside and (card as Control).get_global_rect().encloses(disc.get_global_rect()) \
+			and disc.get_global_rect().position.x < pill.get_global_rect().position.x
+		var accent: Color = card.vinyl().get_shader_parameter(&"accent")
+		colors.append(accent)
+	ok(lines_ok, "说明整段放得下两行（不靠省略号）")
+	ok(apart and inside, "唱片在牌里、压在长条的左边，字不压到唱片上")
+	ok(colors.size() == 3 and colors[0] != colors[1] and colors[1] != colors[2] and colors[0] != colors[2],
+		"每张唱片一份材质，颜色各不相同")
+	var slots: Array[Node] = kids.filter(func(n: Node) -> bool: return n is NeonSlot)
+	ok(slots.all(func(n: Node) -> bool: return (n as NeonSlot).record and (n as NeonSlot).follows_panel),
+		"空位是唱片样子的（虚线长条 + 虚线圆）")
 	var title: Label = s.get_node("Margin/Rows/TechnicRow/TechnicTab/Text")
 	var clip_title: Label = s.get_node("Margin/Rows/ClipArea/ClipTab/Text")
 	ok(title.text == "Technic" and clip_title.text == "Clip", "两个栏叫 Technic 和 Clip")
+
+
+## 音部有图标的（PartData.icon），它的 Clip 卡片显示图标、不显示字母；没有图标的还是字母。
+func _check_icons() -> void:
+	print("[自测] 音部图标")
+	var wrong: PackedStringArray = []
+	var with_icon: int = 0
+	for node: Node in s.clip_tiles() + s.grid_tiles():
+		var tile := node as NeonTile
+		if tile == null:
+			continue
+		var part: PartData = Catalog.part(tile.clip.part)
+		var want: bool = part != null and part.icon != null
+		if want:
+			with_icon += 1
+		if tile.has_icon() != want or (tile.get_node("%Letter") as CanvasItem).visible == want:
+			wrong.append(tile.clip.title)
+	ok(with_icon > 0 and wrong.is_empty(), "有图标的音部 %d 张卡片显示图标，其余显示字母（不对的：%s）" % [
+		with_icon, "没有" if wrong.is_empty() else "、".join(wrong)])
 
 
 func _check_style_box() -> void:

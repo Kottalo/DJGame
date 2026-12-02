@@ -5,7 +5,8 @@ extends Control
 ## - 形状、描边多粗、光多大在主题的 TileShape / TileGlow（NeonStyleBox）；颜色按音部算（NeonLook.paint），
 ##   每种音部一份上好色的 StyleBox（NeonLook 记着，同音部的卡片共用）。
 ## - 平时光淡一些，鼠标停上去卡片抬起来、亮一点、光亮起来。
-## - 图标：set_icon() 给一张白色、透明底的贴图（颜色跟着卡片的字）；没给就显示音部的头一个字母（占位）。
+## - 图标：音部数据里的图标（PartData.icon）；set_icon() 可以换成别的（挑图标的预览用）。
+##   白色、透明底的贴图，颜色跟着卡片的字；没有就显示音部的头一个字母（占位）。
 
 const HOVER_LIFT := 6.0
 const HOVER_TIME := 0.14
@@ -42,6 +43,7 @@ func show_clip(c: ClipData, look: NeonLook) -> void:
 	(%Name as Label).text = c.title
 	(%Genre as Label).text = genre.title if genre else str(c.genre)
 	(%Value as Label).text = "+%d" % c.value
+	set_icon(part.icon if part else null)
 	apply_look(look)
 
 

@@ -100,6 +100,7 @@ func _build_technics() -> void:
 		if i >= SAMPLE_TECHNICS.size():
 			var slot: NeonSlot = SLOT.instantiate()
 			slot.follows_panel = true
+			slot.record = true
 			%Technics.add_child(slot)
 			continue
 		var rule: RuleData = _rule(SAMPLE_TECHNICS[i])
