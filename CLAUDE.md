@@ -33,7 +33,11 @@ GitHub：私有仓库 `Kottalo/DJGame`（2026-12-02 建的），分支 `main`。
 - 图标（2026-12-02）：第 1 轮候选发给用户了：8 个音部各 4 个（A–D），从 Flaticon 找的黑色单色图标，预览图 `shots/icons_round1.png`（不进 git），
   编号和作者记在 `docs/ui/icon_candidates.md`。用户在选项单网页上挑定了（Drum A、Bass C、Lead B、Chord A、Pad C、Arp B、Vocal A、FX A，表在同一个文件）；
   接着让 SpriteCook 照着生成正式的图标（一次一张，先出一张定风格），再放进卡片（`NeonTile.set_icon`）。
+  第 1 张：Drum（图 `c1714b96-f0aa-40dc-8076-736f0ec9fce2`，参考图上传成 `0427b126-592d-4478-a1bc-28c69052ad98`；黑色单色剪影、透明底、细节是镂空的），等用户看；
+  定了风格，其余 7 个拿它当风格参考（`style_asset_ids`）。
 - Technic（2026-12-02，选项单上用户写的）：不是图标的问题，是 Technic 的牌不好看，**换成唱片的样子，让 SpriteCook 设计**。
+  第 1 张设计图 `docs/ui/concept_neon_04_technic_vinyl.png`（图 `78b25cd8-c375-4388-83fd-969a057d4bd1`，从 concept_neon_03 改的：每张 Technic 是一张黑胶唱片，
+  中间发光的彩色圆标放图标，唱片压在一块圆角长条的左边、条上写名字和效果；空位是虚线圆 + 虚线长条；“RELICS”改成 TECHNIC、“CRATE”改成 CLIP），等用户看。
   扣分的规则（打架、冷场、硬切……）留着、一直生效；Technic 用来绕开或者反过来利用它们。DJ 手法当 Technic（Beatmatch、Spinback……）用户这次没选，先不做。
 - 选项单网页（Artifact，只有用户能开）：`https://claude.ai/artifact/M1ZocqakiqYEa1wnXgCVu6`。用户说过“弄个网页来收集我的选项”；
   用户按保存以后，选择在它的数据库 `picks/latest`（`ArtifactData` get）。页面的源文件和裁好的候选图在临时文件夹，不进仓库。
