@@ -88,8 +88,13 @@ GitHub：私有仓库 `Kottalo/DJGame`（2026-12-02 建的），分支 `main`。
   Clip 是立体声、4 小节本体 + 1 小节尾巴，`Mixdown` 把尾巴另拼一条流叠到下一段上。新加的：次低音 Jupiter Bass、摇摆贝斯 Digestive Trauma + 自己算的 LFO 低通、
   拨弦 Moog Pluck（滤波器开到 80）；鼓四张各自的节奏型（四踩、工业、半拍、碎拍）都用 Linn 鼓机。`gen_audio.py` 只做界面音效了，旧的 140 BPM 小样 `demo_track.py` 删了。
   侧链“泵”要 4 毫秒滑下去（一下子掉下去每拍都会“咔”一声，旧的占位声音就有这个毛病）。
-  还没做：“风格”这条轴（结算的同风格组合、按风格的特效、关卡指定 Trance / DnB、同轨同风格的规则）换成 Synthwave 里的几种“色彩”（做 mockup 给用户挑）；
+  还没做：“风格”这条轴（结算的同风格组合、按风格的特效、关卡指定 Trance / DnB、同轨同风格的规则）换成 Synthwave 里的几种“色彩”；
   Clip 的名字和风格标签还是旧的（“超锯齿”现在是 Synthetic Quartet 的主音），跟着“色彩”一起改；鼓的采样授权（FL 自带的，发布前要换或者核对）。
+- 色彩 mockup（2026-12-03，用户：“做色彩 mockup”）：`mockups/color_studio.tscn`（F6，从霓虹 mockup 继承，还没接进游戏）。Ctrl+D 切三样：
+  色彩是什么（A 霓虹四色，只是标签 / B Synthwave 子风格 Outrun、Darksynth、Dreamwave、Chillwave / C 夜晚时段 黄昏、深夜、凌晨、破晓 / D 不分色彩），
+  卡片上怎么显示（名字行 / 色条 / 角标 / 外圈光 / 底色），段上的色彩组合（同色：至少 3 张一种 / 四色齐 / 两种都算）。
+  段的要求改成“要 ● <色彩> · 音部”；点卡片换下一种色彩试组合。对比图发给用户了（`shots/colors_compare_identity.png`、`colors_compare_show.png`），**等用户挑**。
+  挑完再接进游戏（换掉 `genre`：组合“纯正”、PER_GENRE 特效、关卡的 need_genre、同轨同风格的规则；Clip 改名；选 B / C 的话声音要按色彩重做）。
 - 没做：商店和钱币（顶栏的钱币先显示 `Game.coins`）、关卡之间的进度、第 2 场以后的关卡、正式美术和声音。
 
 ## 这个项目的规则
@@ -130,6 +135,7 @@ GitHub：私有仓库 `Kottalo/DJGame`（2026-12-02 建的），分支 `main`。
 - 规则测试：`GODOT --headless --path . res://tests/test_runner.tscn`
 - 编排画面自测（布局对齐、拖放和惯性、演奏、调试面板、tooltip 的箭头、悬停、中键拖着滚）：`GODOT --headless --path . res://screens/studio.tscn -- --check`
 - 霓虹 mockup 自测（布局、对齐、Clip 栏滚动、NeonStyleBox、旋钮、调试面板）：`GODOT --headless --path . res://mockups/neon_studio.tscn -- --check`
+- 色彩 mockup 自测（每一档放得下、卡片的五种显示、图例和 tooltip、点卡片换色彩、组合和要求、调试面板）：`GODOT --headless --path . res://mockups/color_studio.tscn -- --check`
 - 不弹窗截图（Godot 开在一个看不见的 Windows 桌面上，真的渲染；用户的屏幕上什么都不出现，不抢焦点、不出声）：
   `python -I tools/offscreen.py GODOT -- --path . res://screens/studio.tscn -- --shot shots/名字.png`
   可以再带 `--shot-do "demo_good;play"`（截图前调画面的方法，霓虹 mockup 的像 `set_tile=2`）、`--shot-wait 秒`（演奏中的截图等几秒）、
@@ -164,6 +170,9 @@ GitHub：私有仓库 `Kottalo/DJGame`（2026-12-02 建的），分支 `main`。
   `ui/icons/`：定下来的图标（白色遮罩）；`ui/technic_art/`：Technic 唱片上的图（方形，shader 裁圆；`RuleData.art` 指着它）。`CREDITS.md`：别人的素材的署名。
 - `mockups/`：还没接进游戏的 mockup。`neon_studio.tscn` + `.gd`：霓虹 UI 的样子和旋钮（它自己的调试面板 `mockups/neon/neon_debug_panel`：
   场景有 `debug_panel_scene()` 时 `debug_overlay` 换成它）。
+- `mockups/color_studio.tscn` + `.gd`：色彩 mockup（继承 `neon_studio.tscn`，换掉 Technic 一排、段得分、卡片）。零件在 `mockups/colors/`：
+  卡片 `color_tile`（继承 `neon_tile.tscn`；`NeonTile.tint_color()` 给它换底色）、段头 `color_section_head`、段上的组合 `color_combo`、
+  图例一格 `color_swatch`、调试面板 `color_debug_panel`；几套色彩在 `mockups/colors/sets/`（`MockColorSet`）。
 - `mockups/icon_picker.tscn` + `.gd`：挑图标用的预览画面（每个音部一行，候选放大 + 放进真的 Clip 卡片里）；一行、一格是 `mockups/neon/icon_row`、`icon_option`。
 - `tools/offscreen.py`：在看不见的桌面上跑 Godot（不弹窗截图用）。`shots/`：截图（不进 git）。
 - `docs/ui/icon_candidates.md`：图标候选的 Flaticon 编号和作者（挑定的要署名）。
