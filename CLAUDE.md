@@ -23,7 +23,8 @@ GitHub：私有仓库 `Kottalo/DJGame`（2026-12-02 建的），分支 `main`。
   用户说“太散了，要 solid 一些”；第 2 版 `docs/ui/concept_comic_02.png`（图 `c544996b-75e5-461b-b8c9-64625ee8f94e`：背景压暗、四块大面板对齐、Tracklist 连成一整块、唱片箱卡片放正）。
   用户又想试 C“唱盘赛博霓虹”：`docs/ui/concept_neon_01.png`（UI kit `e92b8880-5757-4547-ae1b-42ff4a982af6`，图 `afc6951c-e398-45bf-a784-5d43501e3006`：
   深蓝夜色、霓虹网格地面、明黄切角卡片、霓虹描边）。用户说“调是对的，再极简一点点”：
-  `docs/ui/concept_neon_02.png`（图 `ec875ab3-ba2a-47e4-8dd7-6f686cf64085`：去掉音箱和两边装饰，只有 LIVE! 和 Tracklist 外框发光，格子平涂、小图标），等用户反馈。
+  `docs/ui/concept_neon_02.png`（图 `ec875ab3-ba2a-47e4-8dd7-6f686cf64085`：去掉音箱和两边装饰，只有 LIVE! 和 Tracklist 外框发光，格子平涂、小图标）。用户说“方向对了，要增加美感”：
+  `docs/ui/concept_neon_03.png`（图 `053d7b28-2787-476c-981f-187036a7e0f4`：卡片渐变 + 顶部高光 + 边缘微光，磨砂玻璃面板，Tracklist 后面一层紫蓝光晕，音部标签加字距），等用户反馈。
 - 没做：商店和钱币、关卡之间的进度、第 2 场以后的关卡、正式美术和声音。
 
 ## 这个项目的规则
