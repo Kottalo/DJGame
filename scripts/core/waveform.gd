@@ -16,8 +16,7 @@ static func bar_peaks(clip: ClipData, audio_bar: int, columns: int, bpm: int) ->
 		return PackedFloat32Array()
 	var n: int = Mixdown.bar_bytes(stream, bpm)
 	var data: PackedByteArray = stream.data
-	var loop_bars: int = maxi(1, data.size() / n)
-	var i: int = posmod(audio_bar, loop_bars)
+	var i: int = posmod(audio_bar, Mixdown.body_bars(stream, n))
 	var key: String = "%s|%d|%d|%d" % [stream.resource_path, i, columns, bpm]
 	if _cache.has(key):
 		return _cache[key]

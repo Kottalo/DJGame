@@ -6,7 +6,7 @@ extends Control
 ## - 形状、描边多粗、光多大在主题的 TileShape / TileGlow（NeonStyleBox）；颜色按音部算（NeonLook.paint），
 ##   每种音部一份上好色的 StyleBox（NeonLook 记着，同音部的卡片共用）。
 ## - 平时光淡一些。鼠标停上去：卡片不动（不抬起来：抬起来会被滚动框裁掉，用户也嫌没创意），
-##   一道斜光从左扫到右，卡片亮一点，然后跟着 140 BPM 的拍子“活过来”：每一拍光闪一下、图标像音箱的纸盆一样弹一下，移开就停。
+##   一道斜光从左扫到右，卡片亮一点，然后跟着游戏的拍子（LevelData.BPM）“活过来”：每一拍光闪一下、图标像音箱的纸盆一样弹一下，移开就停。
 ## - 图标：音部数据里的图标（PartData.icon）；set_icon() 可以换成别的（挑图标的预览用）。
 ##   白色、透明底的贴图，颜色跟着卡片的字；没有就显示音部的头一个字母（占位）。
 
@@ -17,8 +17,8 @@ const BEAT_BRIGHT := 1.22
 ## 平时光的透明度（悬停时在 BEAT_GLOW_LOW 和 1 之间跟着拍子闪）。
 const GLOW_IDLE := 0.55
 const BEAT_GLOW_LOW := 0.72
-## 悬停时的拍子（和占位音乐一样 140 BPM）；每一拍图标弹多大、多久回来。
-const BEAT_SEC := 60.0 / 140.0
+## 悬停时的拍子（和音乐一样，LevelData.BPM）；每一拍图标弹多大、多久回来。
+const BEAT_SEC := 60.0 / LevelData.BPM
 const BEAT_KICK := 1.14
 const BEAT_DECAY := 0.34
 ## 扫光：从左边外面扫到右边外面要多久。

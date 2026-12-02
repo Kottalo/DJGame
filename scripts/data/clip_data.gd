@@ -51,8 +51,9 @@ enum Effect {
 @export var stacks_with: Array[StringName] = []
 
 @export_group("声音")
-## 不是 oneshot：4 小节的 Loop（和弦进行 Am–F–C–G），第 b 小节放 Loop 的第 b % 4 小节，放在哪都对得上和弦。
-## oneshot（效果类）：4 小节长，从 Clip 开头放起。
+## Synthwave、LevelData.BPM、A 小调（tools/render_clips.py 做的）：4 小节的本体 + 1 小节的尾巴（Mixdown 叠到下一段上）。
+## 不是 oneshot：本体是 4 小节的 Loop（和弦 Am9–Fmaj9–Dm9–E7sus4→E7♭9），第 b 小节放 Loop 的第 b % 4 小节，放在哪都对得上和弦。
+## oneshot（效果类）：本体 4 小节，从 Clip 开头放起。
 @export var audio: AudioStreamWAV
 @export var oneshot: bool = false
 

@@ -25,7 +25,6 @@ from pedalboard.io import AudioFile
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
-from demo_track import band_table, haas  # noqa: E402
 from render_vital import SR, Vital, vital_data_dir, write  # noqa: E402
 
 BPM = 120
@@ -198,11 +197,16 @@ def drums():
     return parts, kicks
 
 
+def duck_shape(t: np.ndarray, tau: float, attack: float = 0.004) -> np.ndarray:
+    """侧链压下去的深浅（0–1）：attack 秒内滑到最深（一下子掉下去会“咔”一声），再按 tau 秒回来。"""
+    return np.minimum(1.0, t / attack) * np.exp(-np.maximum(0.0, t - attack) / tau)
+
+
 def duck(kicks, depth: float, tau: float = 0.08) -> np.ndarray:
     """侧链：每下底鼓把音量压到 1 - depth，再按 tau 秒回来。"""
     g = np.ones(TOTAL, np.float32)
     t = np.arange(int(0.6 * SR)) / SR
-    shape = (1.0 - depth * np.exp(-t / tau)).astype(np.float32)
+    shape = (1.0 - depth * duck_shape(t, tau)).astype(np.float32)
     for s in kicks:
         i = int(round(s * STEP))
         n = min(shape.size, TOTAL - i)
@@ -244,6 +248,31 @@ def impact(bar: int) -> np.ndarray:
 
 
 # ---------------------------------------------------------------- 混音
+
+def haas(x: np.ndarray, delay: float, amount: float) -> np.ndarray:
+    """把右声道混进一点晚 delay 秒的自己：声音往两边散开（单声道下也不会抵消太多）。"""
+    d = int(delay * SR)
+    y = x.copy()
+    y[1, d:] = (1.0 - amount) * x[1, d:] + amount * x[1, :-d]
+    return y
+
+
+def band_table(stems: dict) -> None:
+    """每一轨在各频段里的能量，占整个混音的百分之几（调混音时看是哪一轨把频段拉偏了）。"""
+    edges = [(20, 60), (60, 250), (250, 2000), (2000, 8000), (8000, 20000)]
+    nfft = 4096
+    freqs = np.fft.rfftfreq(nfft, 1 / SR)
+    win = np.hanning(nfft)
+    per = {}
+    for k, v in stems.items():
+        mono = v.mean(0)
+        p = sum(np.abs(np.fft.rfft(mono[i:i + nfft] * win)) ** 2 for i in range(0, mono.size - nfft, 2048))
+        per[k] = [float(p[(freqs >= a) & (freqs < b)].sum()) for a, b in edges]
+    total = sum(sum(b) for b in per.values())
+    print("  每一轨占整个混音的能量（%%）：%9s %6s %6s %6s %6s %6s" % ("超低", "低", "中", "高", "空气", "合计"))
+    for k, b in per.items():
+        print("  %-26s %8.1f %6.1f %6.1f %6.1f %6.1f %6.1f" % (k, *(x / total * 100 for x in b), sum(b) / total * 100))
+
 
 def rms_db(x: np.ndarray, start_bar: int = 0, end_bar: int = BARS) -> float:
     part = x[:, start_bar * BAR: end_bar * BAR]

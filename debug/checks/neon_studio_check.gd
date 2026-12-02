@@ -299,10 +299,22 @@ func _check_hover() -> void:
 			tile = c
 			break
 	var rest: Vector2 = tile.body().global_position
+	var glow: CanvasItem = tile.get_node("%Glow")
 	await _hover(tile.get_global_rect().get_center())
-	await _wait(0.2)
-	ok(tile.hovered() and (tile.get_node("%Glow") as CanvasItem).modulate.a > 0.95 and tile.body().global_position.is_equal_approx(rest),
-		"鼠标停在格子里的卡片上：光亮起来，卡片不动（不抬起来）")
+	# 光 0.14 秒内亮满，0.25 秒第一拍闪一下再往下落：每帧都看，取最亮的那一下（只看某一刻会撞上回落）
+	var brightest: float = 0.0
+	var still: bool = true
+	var frames: int = 0
+	var start: int = Time.get_ticks_msec()
+	var timer: SceneTreeTimer = get_tree().create_timer(0.3)
+	while timer.time_left > 0.0:
+		await get_tree().process_frame
+		frames += 1
+		brightest = maxf(brightest, glow.modulate.a)
+		still = still and tile.body().global_position.is_equal_approx(rest)
+	ok(tile.hovered() and brightest > 0.95 and still,
+		"鼠标停在格子里的卡片上：光亮起来（最亮 %.2f），卡片不动（不抬起来）；0.3 秒 %d 帧、真实时间 %d 毫秒"
+		% [brightest, frames, Time.get_ticks_msec() - start])
 	await _hover(Vector2(960, 1075))
 	await _wait(0.25)
 	ok(not tile.hovered() and (tile.get_node("%Glow") as CanvasItem).modulate.a < 0.7, "移开：光淡回去")

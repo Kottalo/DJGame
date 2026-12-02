@@ -114,10 +114,11 @@ func _test_data() -> void:
 			_eq(c.groove, &"", "%s 不是鼓，没有节奏型" % c.id)
 		_check(Mixdown.usable(c.audio), "%s 的声音是 16 位 PCM（导入时没压缩）" % c.id)
 		if Mixdown.usable(c.audio):
-			var n: int = Mixdown.bar_bytes(c.audio, 140)
+			var n: int = Mixdown.bar_bytes(c.audio, LevelData.BPM)
 			_eq(c.audio.mix_rate, 44100, "%s 的采样率" % c.id)
+			_check(c.audio.stereo, "%s 的声音是立体声" % c.id)
 			_eq(c.audio.data.size() % n, 0, "%s 的声音是整数个小节" % c.id)
-			_eq(c.audio.data.size() / n, ClipData.BARS, "%s 的声音有 4 小节" % c.id)
+			_eq(c.audio.data.size() / n, ClipData.BARS + 1, "%s 的声音有 4 小节 + 1 小节尾巴" % c.id)
 		if c.effect != ClipData.Effect.NONE:
 			_check(c.describe() != "", "%s 有特效说明" % c.id)
 		for other: StringName in c.stacks_with:
@@ -452,12 +453,15 @@ func _test_mixdown() -> void:
 	var placements: Array[Placement] = [_p("four_floor", 0, 1), _p("riser", 2, 2)]
 	var stream: AudioStreamSynchronized = Mixdown.build(level, placements)
 	_check(stream != null, "拼出了声音")
-	_eq(stream.stream_count, 2, "只有用到的两轨")
+	_eq(stream.stream_count, 4, "只有用到的两轨，每轨一条本体、一条尾巴")
 	var n: int = Mixdown.bar_bytes(_clip("four_floor").audio, level.bpm)
-	_eq(n, 75600 * 2, "140 BPM 一小节 75600 个采样")
+	_eq(n, 88200 * 4, "120 BPM 一小节 88200 个采样（立体声 16 位，一个采样 4 字节）")
 	var drums: AudioStreamWAV = stream.get_sync_stream(0)
-	var tail: int = int(n * Mixdown.TAIL_BARS)
-	_eq(drums.data.size(), n * level.bars + tail, "一轨的长度：16 小节 + 半小节")
+	var drum_tail: AudioStreamWAV = stream.get_sync_stream(1)
+	var end: int = int(n * Mixdown.TAIL_BARS)
+	_eq(drums.data.size(), n * level.bars + end, "一轨的长度：16 小节 + 半小节")
+	_eq(drum_tail.data.size(), drums.data.size(), "尾巴那条一样长")
+	_check(drums.stereo and drum_tail.stereo, "拼出来是立体声")
 	var src: PackedByteArray = _clip("four_floor").audio.data
 	# 第 5 小节（下标 4，第 2 段的第 1 小节）放的是 Loop 的第 1 小节（4 % 4）
 	_check(drums.data.slice(4 * n, 5 * n) == src.slice(0, n), "跟着小节走：第 5 小节放 Loop 的第 1 小节")
@@ -465,11 +469,27 @@ func _test_mixdown() -> void:
 	var silent := PackedByteArray()
 	silent.resize(n)
 	_check(drums.data.slice(0, n) == silent, "没放东西的小节是静音")
-	_check(drums.data.slice(8 * n, 9 * n) == silent, "这一段放完就停")
-	var fx: AudioStreamWAV = stream.get_sync_stream(1)
+	_check(drums.data.slice(8 * n, 9 * n) == silent, "这一段放完本体就停")
+	_check(drum_tail.data.slice(8 * n, 9 * n) == src.slice(4 * n, 5 * n), "尾巴叠在下一段的第 1 小节上")
+	var four_silent := PackedByteArray()
+	four_silent.resize(4 * n)
+	_check(drum_tail.data.slice(4 * n, 8 * n) == four_silent, "Clip 自己那一段没有尾巴")
+	var fx: AudioStreamWAV = stream.get_sync_stream(2)
+	var fx_tail: AudioStreamWAV = stream.get_sync_stream(3)
 	var riser_src: PackedByteArray = _clip("riser").audio.data
 	_check(fx.data.slice(8 * n, 9 * n) == riser_src.slice(0, n), "效果类从 Clip 开头放起")
 	_check(fx.data.slice(11 * n, 12 * n) == riser_src.slice(3 * n, 4 * n), "效果类第 4 小节接着放")
+	_check(fx_tail.data.slice(12 * n, 13 * n) == riser_src.slice(4 * n, 5 * n), "效果类的尾巴也叠在下一段上")
+	# 最后一段的尾巴：放在最后那半小节里
+	var last: Array[Placement] = [_p("warm_pad", 1, level.slots() - 1)]
+	var at_end: AudioStreamSynchronized = Mixdown.build(level, last)
+	_eq(at_end.stream_count, 2, "放在最后一段：一条本体、一条尾巴")
+	var pad_src: PackedByteArray = _clip("warm_pad").audio.data
+	var pad_tail: AudioStreamWAV = at_end.get_sync_stream(1)
+	_check(pad_tail.data.slice(level.bars * n, level.bars * n + end) == pad_src.slice(4 * n, 4 * n + end), "最后一段的尾巴放在最后的半小节里")
+	# 尾巴接着本体的最后一个采样（铺底是连着的长音：两边差得少就不会“咔”一声）
+	var jump: int = absi(pad_src.decode_s16(4 * n) - pad_src.decode_s16(4 * n - 4))
+	_check(jump < 1500, "尾巴和本体接得上（第一个采样只差 %d）" % jump)
 	var none: Array[Placement] = []
 	_check(Mixdown.build(level, none) == null, "什么都没放：没有声音")
 
@@ -477,7 +497,7 @@ func _test_mixdown() -> void:
 # ---------------------------------------------------------------- 波形
 
 func _test_waveform() -> void:
-	var peaks: PackedFloat32Array = Waveform.bar_peaks(_clip("four_floor"), 0, 32, 140)
+	var peaks: PackedFloat32Array = Waveform.bar_peaks(_clip("four_floor"), 0, 32, LevelData.BPM)
 	_eq(peaks.size(), 32, "一小节 32 栏")
 	var top: float = 0.0
 	var low: float = 1.0
@@ -486,4 +506,4 @@ func _test_waveform() -> void:
 		low = minf(low, v)
 	_check(top > 0.6 and top <= 1.0, "鼓的波形有高峰（%.2f）" % top)
 	_check(low >= 0.0, "波形不小于 0")
-	_check(Waveform.bar_peaks(_clip("four_floor"), 0, 32, 140) == peaks, "第二次取的是存着的")
+	_check(Waveform.bar_peaks(_clip("four_floor"), 0, 32, LevelData.BPM) == peaks, "第二次取的是存着的")

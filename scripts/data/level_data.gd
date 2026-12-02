@@ -8,7 +8,9 @@ extends Resource
 @export var title: String
 ## 场地（“地下室”）
 @export var venue: String
-@export var bpm: int = 140
+## 整个游戏的速度（音乐定成 Synthwave，2026-12-02）。Clip 的声音（tools/render_clips.py）都按这个速度做，一小节 88200 个采样。
+const BPM := 120
+@export var bpm: int = BPM
 @export var key_name: String = "A 小调"
 @export var bars: int = 16
 @export var tracks: int = 4

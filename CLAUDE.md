@@ -71,13 +71,10 @@ GitHub：私有仓库 `Kottalo/DJGame`（2026-12-02 建的），分支 `main`。
   + 跟着 140 BPM 的拍子弹（光闪一下、图标弹一下）；Clip 栏的滚动框往外放大、里面垫一层边距，光不被裁；tooltip 的箭头尖正好碰到牌；
   所有滚动框都能按住中键拖着滚，松手带惯性（`DragScroll`）。
 - 声音（2026-12-02，用户：“我们目前做的音乐听起来有些土”，选了用真正的合成器渲染，问能不能直接连到他的 Vital）：
-  `tools/render_vital.py` 在后台加载用户装的 Vital（VST3）和用户 `Documents/Vital` 里的音色，音符照 `gen_audio.py`（同一套和弦、旋律、140 BPM）。
-  第 1 轮试听：滚动贝斯 Jupiter Bass、超锯齿 Distant Majestic Lead、暖铺底 Analog Pad、拨弦 Super Nice Pluck、摇摆贝斯 Oolacile Evil Dubstep Bass，
-  加一段混音，发给用户听了，等用户说怎么样。鼓还是旧的（Vital 不适合做鼓，要换得另外找鼓的采样）。
-  接进游戏还要做的：Vital 出的是立体声（`Mixdown` 要求所有 Clip 同一种格式，旧的鼓也要转成立体声）；音色的尾巴（混响、释音）在 4 小节末尾怎么收。
+  `tools/render_vital.py` 在后台加载用户装的 Vital（VST3）和用户 `Documents/Vital` 里的音色。第 1 轮是旧的和弦、旋律换 Vital 的音色出声的对比试听（试听的部分后来删了）。
 - 用户听了说“调子很土”“音色其实也土”，要“听起来酷的那种”，参考 **One Step From Eden 的原声**
   （`C:\Program Files (x86)\Steam\steamapps\music\One Step From Eden Soundtrack`，只量、学方向，不抄旋律）。用户选了“我重做一段小样”：
-  `tools/demo_track.py` → `shots/audio/demo_v1.wav`（8 小节 + 收尾）：FL Studio 自带的鼓采样（`Packs/Drums`；用进游戏前要核对授权）+ Vital，
+  `shots/audio/demo_v1.wav`（8 小节 + 收尾，140 BPM；做它的 `demo_track.py` 后来被 Synthwave 小样取代、删了）：FL Studio 自带的鼓采样（`Packs/Drums`）+ Vital，
   和弦 Am9–Fmaj9–Dm9–E7sus4→E7♭9。`tools/audio_stats.py` 量出来各项都在参考曲的范围里（冲击 13.8 dB、低频 43%、高频 9%……）。用户说“方向对了”。
   挑 Vital 音色时踩过的坑：有的音色按一个键会自己弹出一串音（Remedial Shikari），有的带着固定在中央 C 的杂音（Super Pluck、Crescendo Bells、Keystation），
   有的整体偏一个半音（Swiss Army Knife，弹的时候往下移一个半音）；换音色前先量音准和“不跟键盘走的谱线”。
@@ -86,9 +83,13 @@ GitHub：私有仓库 `Kottalo/DJGame`（2026-12-02 建的），分支 `main`。
   不同曲风原本速度就不一样（House 约 125、DnB 约 170），硬压在一个速度上互相打架；lofi 慢（一场要拖到 45 秒）、太放松，跟 LIVE / 欢呼 / 得分爆炸的方向反着。
   小样 `tools/demo_synthwave.py` → `shots/audio/synthwave_v1.wav`（120 BPM，8 小节 + 收尾，7 个音部都有）：Linn 鼓机采样 + 门限混响军鼓；
   Vital 音色：贝斯 Moog Pluck（出声低一个八度）、铺底 Strings Section、和弦切音 Analog Pad（起音、释音改短）、琶音 Plucked String、主音 Synthetic Quartet（起音改快）。
-  量过不用的：Distant Majestic Lead、Salomon、Smoker's Lounge、Ceramic、Chorusy Keys、Fleet（固定音高的杂音或音不准），Feeder（偏 40 音分）。发给用户了，等反馈。
-  接进游戏还要做（等用户听完）：游戏里的 140 BPM 改 120（`gen_audio`、关卡的 `bpm`、卡片跟拍子闪）；“风格”这条轴（结算的同风格组合、按风格的特效、
-  关卡指定风格、同轨同风格的规则）换成 Synthwave 里的几种“色彩”（还没定，做 mockup 给用户挑）；Clip 改成立体声；鼓的采样授权。
+  量过不用的：Distant Majestic Lead、Salomon、Smoker's Lounge、Ceramic、Chorusy Keys、Fleet（固定音高的杂音或音不准），Feeder（偏 40 音分）。用户说“方向对了”。
+- Synthwave 接进游戏了（2026-12-03）：14 张 Clip 的声音由 `tools/render_clips.py` 渲染（每张的做法写在它的函数里），游戏改成 120 BPM（`LevelData.BPM`），
+  Clip 是立体声、4 小节本体 + 1 小节尾巴，`Mixdown` 把尾巴另拼一条流叠到下一段上。新加的：次低音 Jupiter Bass、摇摆贝斯 Digestive Trauma + 自己算的 LFO 低通、
+  拨弦 Moog Pluck（滤波器开到 80）；鼓四张各自的节奏型（四踩、工业、半拍、碎拍）都用 Linn 鼓机。`gen_audio.py` 只做界面音效了，旧的 140 BPM 小样 `demo_track.py` 删了。
+  侧链“泵”要 4 毫秒滑下去（一下子掉下去每拍都会“咔”一声，旧的占位声音就有这个毛病）。
+  还没做：“风格”这条轴（结算的同风格组合、按风格的特效、关卡指定 Trance / DnB、同轨同风格的规则）换成 Synthwave 里的几种“色彩”（做 mockup 给用户挑）；
+  Clip 的名字和风格标签还是旧的（“超锯齿”现在是 Synthetic Quartet 的主音），跟着“色彩”一起改；鼓的采样授权（FL 自带的，发布前要换或者核对）。
 - 没做：商店和钱币（顶栏的钱币先显示 `Game.coins`）、关卡之间的进度、第 2 场以后的关卡、正式美术和声音。
 
 ## 这个项目的规则
@@ -120,8 +121,9 @@ GitHub：私有仓库 `Kottalo/DJGame`（2026-12-02 建的），分支 `main`。
 - Tracklist 一格 = 一轨里的一段（4 小节），一格只放一个 Clip；Clip 一律 `ClipData.BARS` = 4 小节。
 - 分数在按下演奏时用 `Scorer.evaluate` 一次算好（带种子，机率类特效也定了），画面只是跟着进度放出来，所以画面上的分和结算一定对得上（自测查这一点）。改结算只改 `scripts/core/scorer.gd`。
 - 演奏的时钟 `GigClock` 跟着音频走（播放位置 + 混音延迟），不跟帧数；无头运行没有声音时退回按帧计时。
-- 声音是占位：`tools/gen_audio.py` 合成，140 BPM、A 小调，一小节 75600 个采样。换成真素材时保持同样的 BPM、调和小节长度（`Mixdown` 按小节拼字节）。
-  音乐定成 Synthwave 以后要改 120 BPM（一小节 88200 个采样），整个游戏一起改，不留两种速度。
+- 音乐只有一种曲风 Synthwave：120 BPM（`LevelData.BPM`，一小节 88200 个采样）、A 小调、和弦 Am9–Fmaj9–Dm9–E7sus4→E7♭9。
+  Clip 的声音一律用 `tools/render_clips.py` 做：44.1 kHz、16 位、立体声，4 小节本体（从静音开始）+ 1 小节尾巴（接着本体，1 秒内淡到 0）。
+  `Mixdown` 按小节拼字节，改速度、改格式要整个游戏一起改，不留两种。界面音效是 `tools/gen_audio.py`（单声道，和速度无关）。
 - 调试工具只在 debug 版里有（`debug/`，Game 载入）。命令行加 `-- --as-release` 模拟 release。
 
 ## 命令（在项目根目录；GODOT 见全局 CLAUDE.md）
@@ -138,16 +140,15 @@ GitHub：私有仓库 `Kottalo/DJGame`（2026-12-02 建的），分支 `main`。
 - 单色图标做成游戏用的白色遮罩：`GODOT --headless -s res://tools/make_icon_mask.gd --path . -- <输入.png> <输出.png>`
 - 所有脚本编一遍：`GODOT --headless --path . -s res://tools/parse_scripts.gd`
 - 估一场的分数范围：`GODOT --headless --path . -s res://tools/level_sim.gd -- level_01 [one_use|reuse]`
-- 重新生成占位声音：`python -I tools/gen_audio.py`
-- 用用户的 Vital 渲染 Clip 的声音（后台跑 VST3，不开窗口；uv 自己装 pedalboard、numpy）：`uv run tools/render_vital.py [名字…]`
-  现在只出试听的对比文件到 `shots/audio/`（旧 → 新），还没写进 `assets/`。
-- 试做的小样（鼓采样 + Vital，混好音）：`uv run tools/demo_track.py` → `shots/audio/demo_v1.wav`，每一轨在 `demo_v1_stems/`
+- 重新生成界面音效：`python -I tools/gen_audio.py [名字…]`
+- 重新渲染 Clip 的声音（用户的 Vital 在后台跑 VST3，不开窗口；FL 的鼓采样；uv 自己装 pedalboard、numpy）：
+  `uv run tools/render_clips.py [文件名或 Clip id…]` → `assets/audio/clips/`，然后 `GODOT --headless --path . --import`
 - 量音乐的听感指标、和参考曲（One Step From Eden）比：`uv run tools/audio_stats.py <wav…>`（列出不在参考范围里的项）
 - Synthwave 小样（120 BPM）：`uv run tools/demo_synthwave.py` → `shots/audio/synthwave_v1.wav`，每一轨在 `synthwave_v1_stems/`
 
 ## 文件索引
 - `scripts/data/`：数据类（`ClipData` 和它的特效、`ComboData`、`RuleData`（叠 / 接 / 位置的规则）、`SectionData`、`LevelData`、`Catalog` 按 id 找音部 / 风格）。
-- `scripts/core/`：`game.gd`（自动加载 Game：数据、规则开关、音效、tooltip 层）、`arrangement.gd`（编排：放、挪、互换、拿掉）、`scorer.gd`（结算）、`demos.gd`（两套示例编排）、`mixdown.gd`（拼声音）、`waveform.gd`（波形）。
+- `scripts/core/`：`game.gd`（自动加载 Game：数据、规则开关、音效、tooltip 层）、`arrangement.gd`（编排：放、挪、互换、拿掉）、`scorer.gd`（结算）、`demos.gd`（两套示例编排）、`mixdown.gd`（拼声音：每轨一条本体 + 一条尾巴）、`waveform.gd`（波形）。
 - `screens/studio.tscn` + `studio.gd`：编排画面（霓虹）。`screens/studio/`：格子 `grid.gd`（`StudioGrid`：一格多大、缝多宽、播放头怎么走、落地动画）、
   Clip 栏接“拖回来拿掉” `crate_panel.gd`、`GigClock`。
 - `screens/kit/`：编排画面的小场景，霓虹的继承 `ui/neon/` 的零件：Clip 栏的卡片 `clip_card`、轨道上的 Clip `clip_block`（都继承 `neon_tile`）、

@@ -745,7 +745,7 @@ func _check_clip_bar_feel() -> void:
 	ok(card.hovered() and sweep > -0.4 and sweep < 1.4, "停上去：一道斜光扫过去（扫到 %.2f）" % sweep)
 	await _wait(1.0)
 	ok(card.body().global_position.is_equal_approx(rest), "停上去：卡片不动、不抬起来")
-	ok(card.hover_beats() >= 2, "停着：跟着 140 BPM 的拍子弹了 %d 下" % card.hover_beats())
+	ok(card.hover_beats() >= 2, "停着：跟着 %d BPM 的拍子弹了 %d 下" % [LevelData.BPM, card.hover_beats()])
 	_move(Vector2(960, 1075))
 	await _wait(0.3)
 	ok(not card.hovered() and (card.get_node("%Icon") as Control).scale.is_equal_approx(Vector2.ONE), "移开：停下，图标回到原来大小")
