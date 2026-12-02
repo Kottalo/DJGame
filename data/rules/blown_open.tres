@@ -6,8 +6,8 @@
 script = ExtResource("1_cs63t")
 id = &"blown_open"
 title = "开场就炸"
-kind = 10
-points = -30
+kind = 11
+points = -20
 order = 1
-clip = &"impact"
+part = &"bass"
 section = &"intro"

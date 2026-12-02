@@ -12,12 +12,8 @@
 [ext_resource type="Resource" path="res://data/clips/pluck.tres" id="10_71pm1"]
 [ext_resource type="Resource" path="res://data/clips/stabs.tres" id="11_4l578"]
 [ext_resource type="Resource" path="res://data/clips/warm_pad.tres" id="12_oh1sm"]
-[ext_resource type="Resource" path="res://data/clips/arp16.tres" id="13_2a67f"]
-[ext_resource type="Resource" path="res://data/clips/vocal_chop.tres" id="14_k56sh"]
-[ext_resource type="Resource" path="res://data/clips/riser.tres" id="15_ijgxf"]
-[ext_resource type="Resource" path="res://data/clips/impact.tres" id="16_7mlfx"]
 [ext_resource type="Script" path="res://scripts/data/crate_data.gd" id="17_5acos"]
 
 [resource]
 script = ExtResource("17_5acos")
-clips = Array[ExtResource("1_n1dw5")]([ExtResource("2_u186x"), ExtResource("3_pfepf"), ExtResource("4_ogl14"), ExtResource("5_tqy6i"), ExtResource("6_4uw0y"), ExtResource("7_tviya"), ExtResource("8_k06m8"), ExtResource("9_xn5bh"), ExtResource("10_71pm1"), ExtResource("11_4l578"), ExtResource("12_oh1sm"), ExtResource("13_2a67f"), ExtResource("14_k56sh"), ExtResource("15_ijgxf"), ExtResource("16_7mlfx")])
+clips = Array[ExtResource("1_n1dw5")]([ExtResource("2_u186x"), ExtResource("3_pfepf"), ExtResource("4_ogl14"), ExtResource("5_tqy6i"), ExtResource("6_4uw0y"), ExtResource("7_tviya"), ExtResource("8_k06m8"), ExtResource("9_xn5bh"), ExtResource("10_71pm1"), ExtResource("11_4l578"), ExtResource("12_oh1sm")])

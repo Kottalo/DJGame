@@ -324,10 +324,13 @@ static func _entry_hit(rule: RuleData, level: LevelData, cols: Array, slot: int,
 						hit.add([q, p])
 			return hit if hit.count > 0 else null
 		RuleData.Kind.DETONATE:
-			var a: Placement = _find_clip(prev, rule.clip)
-			var b: Placement = _find_clip(cur, rule.clip2)
-			if a and b:
-				return RuleHit.new(rule).add([a, b])
+			if prev.is_empty() or not _of_part(prev, rule.part).is_empty():
+				return null
+			var ins: Array[Placement] = _of_part(cur, rule.part)
+			var partners: Array[Placement] = _of_part(cur, rule.part2)
+			if not ins.is_empty() and not partners.is_empty():
+				ins.append_array(partners)
+				return RuleHit.new(rule).add(ins)
 		RuleData.Kind.TRANSITION, RuleData.Kind.HARD_CUT:
 			if not drums_switch(prev, cur, book.drum_by):
 				return null
@@ -409,6 +412,10 @@ static func _end_hit(rule: RuleData, level: LevelData, cols: Array, slot: int, b
 		RuleData.Kind.FEWER_THAN:
 			var other: int = _slot_of_kind(level, rule.section2)
 			if other >= 0 and other != slot and not cur.is_empty() and cur.size() < (cols[other] as Array).size():
+				return RuleHit.new(rule).add(cur)
+		RuleData.Kind.MORE_THAN:
+			var other: int = _slot_of_kind(level, rule.section2)
+			if other >= 0 and other != slot and not (cols[other] as Array).is_empty() and cur.size() > (cols[other] as Array).size():
 				return RuleHit.new(rule).add(cur)
 	return null
 

@@ -5,12 +5,12 @@
 [resource]
 script = ExtResource("1_f8x0c")
 id = &"anthem"
-title = "合唱高潮"
+title = "颂歌"
 needs = Dictionary[StringName, int]({
 &"bass": 1,
 &"drum": 1,
 &"lead": 1,
-&"vocal": 1
+&"pad": 1
 })
-bonus = 250
-order = 7
+bonus = 150
+order = 6

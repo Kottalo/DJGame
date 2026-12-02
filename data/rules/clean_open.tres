@@ -9,4 +9,4 @@ title = "干净开场"
 kind = 9
 points = 20
 section = &"intro"
-parts = Array[StringName]([&"drum", &"pad", &"arp"])
+parts = Array[StringName]([&"drum", &"pad"])

@@ -53,6 +53,18 @@ func _p(id: String, track: int, slot: int) -> Placement:
 	return Placement.new(_clip(id), track, slot)
 
 
+## 只在测试里用的 Clip：现在没有 Clip 带着的特效（机率翻倍、下一段翻倍）拿它来查。
+func _fake(title: String, value: int, effect: ClipData.Effect, amount: float, chance: float = 0.0) -> ClipData:
+	var c: ClipData = _clip("warm_pad").duplicate()
+	c.id = StringName("test_" + title)
+	c.title = title
+	c.value = value
+	c.effect = effect
+	c.amount = amount
+	c.chance = chance
+	return c
+
+
 ## 只有这几条规则的结算规则（组合要不要算：with_combos）。
 func _book(ids: Array, drum_by: StringName = &"groove", scale: float = 1.0, with_combos: bool = false) -> Scorer.Rulebook:
 	var rules: Array[RuleData] = []
@@ -77,11 +89,13 @@ func _hits(placements: Array[Placement], book: Scorer.Rulebook, slot: int) -> Ar
 # ---------------------------------------------------------------- 数据
 
 func _test_data() -> void:
-	_eq(Game.parts.size(), 8, "音部数")
+	_eq(Game.parts.size(), 5, "音部数")
+	for id: StringName in [&"drum", &"bass", &"lead", &"chord", &"pad"]:
+		_check(Game.parts.has(id), "有音部 %s" % id)
 	_eq(Game.genres.size(), 6, "风格数")
 	_eq(Game.combos.size(), 9, "组合数")
 	_eq(Game.rules.size(), 19, "规则数")
-	_eq(Game.crate.size(), 15, "开局唱片箱 15 张")
+	_eq(Game.crate.size(), 11, "开局唱片箱 11 张")
 	var level: LevelData = Game.level
 	_check(level != null, "有第 1 场")
 	_eq(level.tracks, 4, "第 1 场 4 轨")
@@ -108,9 +122,12 @@ func _test_data() -> void:
 		if c.effect != ClipData.Effect.NONE:
 			_check(c.describe() != "", "%s 有特效说明" % c.id)
 	_eq(_clip("sub_bass").describe(), "同一段每多 1 个 Drum：每小节 +1", "次低音的说明")
-	_eq(_clip("vocal_chop").describe(), "33% 机率：这一段 ×2", "人声切片的说明")
+	_eq(_fake("机率", 3, ClipData.Effect.CHANCE, 2.0, 0.33).describe(), "33% 机率：这一段 ×2", "机率翻倍的说明")
 	_eq(_clip("supersaw").describe(), "放在高潮：自己的分 ×2", "超锯齿的说明")
-	_eq(_clip("riser").describe(), "下一段 ×2", "升调的说明")
+	_eq(_fake("翻倍", 1, ClipData.Effect.NEXT, 2.0).describe(), "下一段 ×2", "下一段翻倍的说明")
+	for c: ClipData in Game.crate:
+		for gone: StringName in [&"arp", &"vocal", &"fx"]:
+			_check(c.part != gone and c.effect_part != gone, "%s 不用拿掉的音部 %s" % [c.id, gone])
 	_eq(_clip("amen_break").groove_title(), "碎拍", "阿门碎拍的节奏型")
 	_eq(level.sections[1].need_text(), "Trance · Lead", "铺垫段的要求")
 	var groups: Dictionary = {}
@@ -121,15 +138,19 @@ func _test_data() -> void:
 		for part: StringName in [r.part, r.part2]:
 			if part != &"":
 				_check(Game.parts.has(part), "%s 的音部 %s 存在" % [r.id, part])
-		for clip_id: StringName in [r.clip, r.clip2]:
-			if clip_id != &"":
-				_check(ResourceLoader.exists("res://data/clips/%s.tres" % clip_id), "%s 的 Clip %s 存在" % [r.id, clip_id])
+		for p: StringName in r.parts:
+			_check(Game.parts.has(p), "%s 的音部 %s 存在" % [r.id, p])
+		if r.clip != &"":
+			_check(ResourceLoader.exists("res://data/clips/%s.tres" % r.clip), "%s 的 Clip %s 存在" % [r.id, r.clip])
 		for kind_id: StringName in [r.section, r.section2]:
 			if kind_id != &"":
 				_check(SectionData.TITLES.has(kind_id), "%s 的段落 %s 存在" % [r.id, kind_id])
+	for c: ComboData in Game.combos:
+		for p: StringName in c.needs:
+			_check(Game.parts.has(p), "组合 %s 的音部 %s 存在" % [c.id, p])
 	_eq(groups.get(RuleData.Group.STACK, 0), 4, "叠的规则数")
-	_eq(groups.get(RuleData.Group.CHAIN, 0), 6, "接的规则数")
-	_eq(groups.get(RuleData.Group.PLACE, 0), 9, "位置的规则数")
+	_eq(groups.get(RuleData.Group.CHAIN, 0), 5, "接的规则数")
+	_eq(groups.get(RuleData.Group.PLACE, 0), 10, "位置的规则数")
 	var last_group: int = -1
 	for r: RuleData in Game.rules:
 		_check(r.group() >= last_group, "规则按类排好（%s）" % r.id)
@@ -137,8 +158,13 @@ func _test_data() -> void:
 	var clash: RuleData = _rule("drum_clash")
 	_eq(clash.describe(&"groove"), "同一段里两个节奏型不同的鼓", "鼓打架的说明（按节奏型）")
 	_eq(clash.describe(&"genre"), "同一段里两个风格不同的鼓", "鼓打架的说明（按风格）")
-	_eq(_rule("detonate").describe(), "升调的下一段放冲击", "引爆的说明")
-	_eq(_rule("clean_open").describe(), "前奏只有 Drum、Pad、Arp", "干净开场的说明")
+	_eq(_rule("detonate").describe(), "没有 Drum 的一段之后，Drum 和 Bass 一起进来", "引爆的说明")
+	_eq(_rule("clean_open").describe(), "前奏只有 Drum、Pad", "干净开场的说明")
+	_eq(_rule("blown_open").describe(), "前奏里有 Bass", "开场就炸的说明")
+	_eq(_rule("build_rise").describe(), "铺垫比前奏多", "铺垫蓄力的说明")
+	_eq(_rule("drop_letdown").describe(), "高潮比铺垫少", "高潮落空的说明")
+	_eq(_rule("transition").describe(), "换了合不来的鼓，前后有 Pad 过渡", "过渡的说明")
+	_eq(_rule("hard_cut").describe(), "换了合不来的鼓，前后没有 Pad", "硬切的说明")
 	_eq(_rule("fade_out").describe(), "尾声比高潮少", "收尾渐出的说明")
 	_eq(RuleData.points_text(-30), "−30", "扣分写成 −30")
 	_eq(RuleData.points_text(25), "+25", "加分写成 +25")
@@ -205,28 +231,28 @@ func _test_effects() -> void:
 	# 在高潮 ×N
 	_eq(_eval([_p("supersaw", 0, 2)], none).segments[2].base, 4, "超锯齿在高潮 ×2")
 	_eq(_eval([_p("supersaw", 0, 1)], none).segments[1].base, 2, "超锯齿在铺垫不翻倍")
-	_eq(_eval([_p("impact", 0, 2)], none).segments[2].base, 8, "冲击在高潮 ×4")
 	# 别的 Clip 各 +1
 	s = _eval([_p("warm_pad", 0, 0), _p("four_floor", 1, 0)], none).segments[0]
 	_eq(_value_of(s, "warm_pad"), 1, "暖铺底自己不加")
 	_eq(_value_of(s, "four_floor"), 4, "暖铺底让别的 +1")
-	# 下一段 ×2
-	r = _eval([_p("riser", 0, 1), _p("four_floor", 1, 2)], none)
-	_eq(r.segments[2].mult, 2.0, "升调：下一段 ×2")
-	_eq(r.segments[2].music, 24, "升调：下一段的音乐分翻倍")
-	_eq(r.segments[2].notes, PackedStringArray(["升调 ×2"]), "升调的说明飘出来")
-	_eq(r.segments[1].mult, 1.0, "升调自己那一段不翻倍")
-	_eq(_eval([_p("riser", 0, 3)], none).total, 4, "升调在最后一段：没有下一段")
+	# 下一段 ×2（现在没有 Clip 带这个特效：用测试的 Clip）
+	var next: ClipData = _fake("翻倍", 1, ClipData.Effect.NEXT, 2.0)
+	r = _eval([Placement.new(next, 0, 1), _p("four_floor", 1, 2)], none)
+	_eq(r.segments[2].mult, 2.0, "下一段 ×2")
+	_eq(r.segments[2].music, 24, "下一段的音乐分翻倍")
+	_eq(r.segments[2].notes, PackedStringArray(["翻倍 ×2"]), "翻倍的说明飘出来")
+	_eq(r.segments[1].mult, 1.0, "自己那一段不翻倍")
+	_eq(_eval([Placement.new(next, 0, 3)], none).total, 4, "放在最后一段：没有下一段")
 	# 机率：同一个 seed 结果一样，换 seed 有时翻倍有时不翻
-	var chop: Array[Placement] = [_p("vocal_chop", 0, 0)]
+	var chop: Array[Placement] = [Placement.new(_fake("机率", 3, ClipData.Effect.CHANCE, 2.0, 0.33), 0, 0)]
 	var doubled: int = 0
 	for seed: int in 40:
 		var a: int = Scorer.evaluate(_level(), chop, none, seed).segments[0].music
 		_eq(a, Scorer.evaluate(_level(), chop, none, seed).segments[0].music, "同一个 seed 结果一样（%d）" % seed)
-		_check(a == 12 or a == 24, "人声切片：12 或 24（%d）" % a)
+		_check(a == 12 or a == 24, "机率翻倍：12 或 24（%d）" % a)
 		if a == 24:
 			doubled += 1
-	_check(doubled > 5 and doubled < 25, "人声切片：40 次里翻倍 %d 次（33%%）" % doubled)
+	_check(doubled > 5 and doubled < 25, "机率翻倍：40 次里翻倍 %d 次（33%%）" % doubled)
 	_eq(Scorer.evaluate(_level(), chop, none, 3, false).segments[0].mult, 1.0, "不算机率（编排时预览）")
 
 
@@ -247,11 +273,13 @@ func _test_combos_and_needs() -> void:
 	_eq(s.base, 6, "一小节 6 分")
 	_eq(s.music, 36, "6 × 4 × 1.5")
 	_eq(s.extra(), 12, "组合多出来 12 分")
-	s = _eval([_p("rolling_bass", 0, 0), _p("supersaw", 1, 0), _p("arp16", 2, 0)], combos).segments[0]
+	s = _eval([_p("rolling_bass", 0, 0), _p("supersaw", 1, 0), _p("warm_pad", 2, 0)], combos).segments[0]
 	_eq(s.genre_combo.id if s.genre_combo else &"", &"pure", "3 个 Trance：纯正")
-	_check(s.combo == null, "贝斯 + 主音 + 琶音：没有音部组合")
-	s = _eval([_p("four_floor", 0, 0), _p("rolling_bass", 1, 0), _p("pluck", 2, 0), _p("vocal_chop", 3, 0)], combos).segments[0]
-	_eq(s.combo.id if s.combo else &"", &"anthem", "鼓 + 贝斯 + 主音 + 人声：合唱高潮（4 轨凑得齐）")
+	_check(s.combo == null, "贝斯 + 主音 + 铺底：没有音部组合")
+	s = _eval([_p("four_floor", 0, 0), _p("rolling_bass", 1, 0), _p("pluck", 2, 0), _p("warm_pad", 3, 0)], combos).segments[0]
+	_eq(s.combo.id if s.combo else &"", &"anthem", "鼓 + 贝斯 + 主音 + 铺底：颂歌（4 轨凑得齐）")
+	s = _eval([_p("stabs", 0, 0), _p("pluck", 1, 0), _p("warm_pad", 2, 0)], combos).segments[0]
+	_eq(s.combo.id if s.combo else &"", &"ambient", "和弦 + 主音 + 铺底：氛围（比旋律、和声好）")
 	# 铺垫要 Trance Lead：达成 +50%，没达成 −50%
 	var none: Scorer.Rulebook = _book([])
 	s = _eval([_p("supersaw", 0, 1), _p("four_floor", 1, 1)], none).segments[1]
@@ -306,18 +334,21 @@ func _test_chain_rules() -> void:
 	var flow: Scorer.Rulebook = _book(["flow"])
 	_eq(_hits([_p("rolling_bass", 1, 0), _p("supersaw", 1, 1)], flow, 1), [["flow", 10]], "同一轨前后都是 Trance：顺接")
 	_eq(_hits([_p("rolling_bass", 1, 0), _p("supersaw", 2, 1)], flow, 1), [], "不同轨：不算顺接")
-	_eq(_hits([_p("rolling_bass", 1, 0), _p("supersaw", 1, 1), _p("riser", 2, 0), _p("arp16", 2, 1)], flow, 1), [["flow", 20]], "两轨顺接")
+	_eq(_hits([_p("rolling_bass", 1, 0), _p("supersaw", 1, 1), _p("techno_drum", 2, 0), _p("sub_bass", 2, 1)], flow, 1), [["flow", 20]], "两轨顺接")
 	_eq(_hits([_p("four_floor", 0, 0), _p("techno_drum", 0, 1)], flow, 1), [], "House 接 Techno：不顺")
 	var boom: Scorer.Rulebook = _book(["detonate"])
-	_eq(_hits([_p("riser", 0, 1), _p("impact", 3, 2)], boom, 2), [["detonate", 40]], "升调接冲击：引爆")
-	_eq(_hits([_p("riser", 0, 0), _p("impact", 3, 2)], boom, 2), [], "隔了一段：不算引爆")
-	var r: Scorer.Result = _eval([_p("riser", 0, 1), _p("impact", 3, 2)], boom)
+	_eq(_hits([_p("supersaw", 0, 1), _p("amen_break", 0, 2), _p("wobble", 1, 2)], boom, 2), [["detonate", 40]], "没鼓的一段之后鼓和贝斯一起进来：引爆")
+	_eq(_hits([_p("four_floor", 0, 1), _p("supersaw", 1, 1), _p("amen_break", 0, 2), _p("wobble", 1, 2)], boom, 2), [], "前一段有鼓：不算引爆")
+	_eq(_hits([_p("amen_break", 0, 2), _p("wobble", 1, 2)], boom, 2), [], "前一段空着：不算引爆（那是冷场）")
+	_eq(_hits([_p("supersaw", 0, 1), _p("amen_break", 0, 2)], boom, 2), [], "只有鼓进来、没有贝斯：不算引爆")
+	var r: Scorer.Result = _eval([_p("supersaw", 0, 1), _p("amen_break", 0, 2), _p("wobble", 1, 2)], boom)
 	_eq(r.segments[2].entry.size(), 1, "引爆在这一段开始时结算")
 	_eq(r.segments[2].hits.size(), 0, "不在这一段放完时")
+	_eq(r.segments[2].entry[0].placements.size(), 2, "引爆牵涉到进来的鼓和贝斯")
 	var cut: Scorer.Rulebook = _book(["transition", "hard_cut"])
-	_eq(_hits([_p("four_floor", 0, 0), _p("amen_break", 0, 1)], cut, 1), [["hard_cut", -20]], "四拍换碎拍、没有 FX：硬切")
-	_eq(_hits([_p("four_floor", 0, 0), _p("amen_break", 0, 1), _p("riser", 3, 0)], cut, 1), [["transition", 25]], "前一段有升调：过渡")
-	_eq(_hits([_p("four_floor", 0, 0), _p("amen_break", 0, 1), _p("impact", 3, 1)], cut, 1), [["transition", 25]], "后一段有冲击：过渡")
+	_eq(_hits([_p("four_floor", 0, 0), _p("amen_break", 0, 1)], cut, 1), [["hard_cut", -20]], "四拍换碎拍、没有铺底：硬切")
+	_eq(_hits([_p("four_floor", 0, 0), _p("amen_break", 0, 1), _p("warm_pad", 3, 0)], cut, 1), [["transition", 25]], "前一段有铺底：过渡")
+	_eq(_hits([_p("four_floor", 0, 0), _p("amen_break", 0, 1), _p("warm_pad", 3, 1)], cut, 1), [["transition", 25]], "后一段有铺底：过渡")
 	_eq(_hits([_p("four_floor", 0, 0), _p("techno_drum", 0, 1)], cut, 1), [], "四拍接四拍：不算换")
 	_eq(_hits([_p("four_floor", 0, 0), _p("techno_drum", 0, 1), _p("amen_break", 1, 1)], cut, 1), [], "还有合得来的鼓接着：不算换")
 	_eq(_hits([_p("four_floor", 0, 0), _p("pluck", 0, 1)], cut, 1), [], "后一段没鼓：不算换")
@@ -327,24 +358,26 @@ func _test_chain_rules() -> void:
 	_eq(_hits([_p("four_floor", 0, 0), _p("pluck", 0, 1)], air, 3), [], "最后一段空着：不算冷场")
 	_eq(_hits([_p("four_floor", 0, 1)], air, 0), [], "第一段空着：不算冷场")
 	_eq(_hits([_p("four_floor", 0, 0), _p("pluck", 0, 3)], air, 2), [["dead_air", -40]], "空两段：每段都算")
-	var miss: Scorer.Rulebook = _book(["riser_miss"])
-	_eq(_hits([_p("riser", 0, 1), _p("pluck", 0, 2)], miss, 2), [["riser_miss", -30]], "升调后面没有鼓：落空")
-	_eq(_hits([_p("riser", 0, 1), _p("amen_break", 0, 2)], miss, 2), [], "升调后面有鼓")
-	r = _eval([_p("riser", 0, 3)], miss)
-	_eq(r.segments[3].hits.size(), 1, "升调放在最后一段：落空（放完时算）")
 
 
 # ---------------------------------------------------------------- 位置
 
 func _test_place_rules() -> void:
 	var open: Scorer.Rulebook = _book(["clean_open", "blown_open", "early_lead", "busy_open"])
-	_eq(_hits([_p("four_floor", 0, 0), _p("warm_pad", 1, 0), _p("arp16", 2, 0)], open, 0), [["clean_open", 20]], "鼓、铺底、琶音开场：干净")
+	_eq(_hits([_p("four_floor", 0, 0), _p("warm_pad", 1, 0)], open, 0), [["clean_open", 20]], "鼓、铺底开场：干净")
 	_eq(_hits([_p("four_floor", 0, 0), _p("pluck", 1, 0)], open, 0), [["early_lead", -15]], "前奏有主音：太早")
-	_eq(_hits([_p("impact", 0, 0)], open, 0), [["blown_open", -30]], "前奏放冲击：开场就炸")
-	_eq(_hits([_p("four_floor", 0, 0), _p("warm_pad", 1, 0), _p("arp16", 2, 0), _p("techno_drum", 3, 0)], open, 0), [["clean_open", 20], ["busy_open", -20]], "4 轨放满：太满（还是干净）")
+	_eq(_hits([_p("four_floor", 0, 0), _p("wobble", 1, 0)], open, 0), [["blown_open", -20]], "前奏有贝斯：开场就炸")
+	_eq(_hits([_p("four_floor", 0, 0), _p("warm_pad", 1, 0), _p("techno_drum", 2, 0), _p("halftime", 3, 0)], open, 0), [["clean_open", 20], ["busy_open", -20]], "4 轨放满：太满（还是干净）")
 	_eq(_hits([], open, 0), [], "前奏空着：什么都不算")
 	_eq(_hits([_p("pluck", 0, 1)], open, 1), [], "主音放在铺垫：前奏的规则不管")
-	_eq(_hits([_p("riser", 0, 1)], _book(["build_rise"]), 1), [["build_rise", 20]], "铺垫放升调：蓄力")
+	var rise: Scorer.Rulebook = _book(["build_rise"])
+	_eq(_hits([_p("four_floor", 0, 0), _p("supersaw", 0, 1), _p("sub_bass", 1, 1)], rise, 1), [["build_rise", 20]], "铺垫比前奏多：蓄力")
+	_eq(_hits([_p("four_floor", 0, 0), _p("supersaw", 0, 1)], rise, 1), [], "铺垫和前奏一样多：不算蓄力")
+	_eq(_hits([_p("supersaw", 0, 1)], rise, 1), [], "前奏空着：不算蓄力")
+	var letdown: Scorer.Rulebook = _book(["drop_letdown"])
+	_eq(_hits([_p("supersaw", 0, 1), _p("stabs", 1, 1), _p("amen_break", 0, 2)], letdown, 2), [["drop_letdown", -30]], "高潮比铺垫少：落空")
+	_eq(_hits([_p("supersaw", 0, 1), _p("amen_break", 0, 2)], letdown, 2), [], "高潮和铺垫一样多：不算落空")
+	_eq(_hits([_p("supersaw", 0, 1)], letdown, 2), [], "高潮空着：不算落空（没鼓没低音另外扣）")
 	var drop: Scorer.Rulebook = _book(["drop_no_drum", "drop_no_bass"])
 	_eq(_hits([], drop, 2), [["drop_no_drum", -30], ["drop_no_bass", -20]], "高潮空着：没鼓没低音")
 	_eq(_hits([_p("amen_break", 0, 2), _p("wobble", 1, 2)], drop, 2), [], "高潮有鼓有低音")
@@ -402,7 +435,7 @@ func _test_demos() -> void:
 	_eq(bad.placements.size(), Demos.BAD.size(), "会扣分的示例全部放上了")
 	r = Scorer.evaluate(_level(), bad.placements, book, 1)
 	ids = _all_hit_ids(r)
-	for id: String in ["drum_clash", "bass_clash", "hard_cut", "dead_air", "riser_miss", "early_lead", "busy_open", "drop_no_drum", "drop_no_bass"]:
+	for id: String in ["drum_clash", "bass_clash", "hard_cut", "dead_air", "blown_open", "early_lead", "busy_open", "drop_no_drum", "drop_no_bass"]:
 		_check(ids.has(id), "会扣分的示例算到 %s" % id)
 	_check(not r.segments[2].met, "会扣分的示例：高潮的要求没达成")
 	_check(r.total < Game.level.target, "会扣分的示例过不了通关线（%d）" % r.total)
@@ -420,7 +453,7 @@ func _all_hit_ids(r: Scorer.Result) -> PackedStringArray:
 
 func _test_mixdown() -> void:
 	var level: LevelData = _level()
-	var placements: Array[Placement] = [_p("four_floor", 0, 1), _p("riser", 2, 2)]
+	var placements: Array[Placement] = [_p("four_floor", 0, 1), _p("warm_pad", 2, 2)]
 	var stream: AudioStreamSynchronized = Mixdown.build(level, placements)
 	_check(stream != null, "拼出了声音")
 	_eq(stream.stream_count, 2, "只有用到的两轨")
@@ -437,10 +470,10 @@ func _test_mixdown() -> void:
 	silent.resize(n)
 	_check(drums.data.slice(0, n) == silent, "没放东西的小节是静音")
 	_check(drums.data.slice(8 * n, 9 * n) == silent, "这一段放完就停")
-	var fx: AudioStreamWAV = stream.get_sync_stream(1)
-	var riser_src: PackedByteArray = _clip("riser").audio.data
-	_check(fx.data.slice(8 * n, 9 * n) == riser_src.slice(0, n), "效果类从 Clip 开头放起")
-	_check(fx.data.slice(11 * n, 12 * n) == riser_src.slice(3 * n, 4 * n), "效果类第 4 小节接着放")
+	var pad: AudioStreamWAV = stream.get_sync_stream(1)
+	var pad_src: PackedByteArray = _clip("warm_pad").audio.data
+	_check(pad.data.slice(8 * n, 9 * n) == pad_src.slice(0, n), "第 9 小节放 Loop 的第 1 小节")
+	_check(pad.data.slice(11 * n, 12 * n) == pad_src.slice(3 * n, 4 * n), "第 12 小节放 Loop 的第 4 小节")
 	var none: Array[Placement] = []
 	_check(Mixdown.build(level, none) == null, "什么都没放：没有声音")
 
