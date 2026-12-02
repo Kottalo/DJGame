@@ -9,7 +9,6 @@ id = &"riser"
 title = "升调"
 part = &"fx"
 genre = &"trance"
-bars = 2
 effect = 8
 amount = 2.0
 audio = ExtResource("1_73o3f")

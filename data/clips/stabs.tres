@@ -9,7 +9,6 @@ id = &"stabs"
 title = "和弦切音"
 part = &"chord"
 genre = &"house"
-bars = 2
 value = 3
 audio = ExtResource("1_od8t6")
 price = 4

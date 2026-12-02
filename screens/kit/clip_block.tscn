@@ -6,8 +6,8 @@
 [node name="ClipBlock" type="Control"]
 layout_mode = 3
 anchors_preset = 0
-offset_right = 100.0
-offset_bottom = 64.0
+offset_right = 412.0
+offset_bottom = 74.0
 mouse_filter = 1
 mouse_default_cursor_shape = 2
 script = ExtResource("1")
@@ -30,7 +30,7 @@ anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 offset_left = 4.0
-offset_top = 23.0
+offset_top = 25.0
 offset_right = -4.0
 offset_bottom = -4.0
 grow_horizontal = 2
@@ -43,16 +43,31 @@ unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 10
 anchor_right = 1.0
-offset_bottom = 19.0
+offset_bottom = 21.0
 grow_horizontal = 2
 mouse_filter = 2
 theme_type_variation = &"ClipHead"
 
-[node name="Name" type="Label" parent="Head"]
+[node name="Row" type="HBoxContainer" parent="Head"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="Name" type="Label" parent="Head/Row"]
 unique_name_in_owner = true
 layout_mode = 2
+size_flags_horizontal = 3
 theme_type_variation = &"ClipName"
 text = "四踩鼓"
+clip_text = true
+
+[node name="Tag" type="Label" parent="Head/Row"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(150, 0)
+layout_mode = 2
+theme_type_variation = &"ClipTag"
+text = "House · 四拍"
+horizontal_alignment = 2
 clip_text = true
 
 [node name="Frame" type="Panel" parent="."]
@@ -64,6 +79,18 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 theme_type_variation = &"ClipFrame"
+
+[node name="Warn" type="Panel" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_type_variation = &"ClipWarn"
 
 [node name="Glow" type="Panel" parent="."]
 unique_name_in_owner = true

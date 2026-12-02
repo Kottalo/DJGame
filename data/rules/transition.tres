@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="RuleData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/rule_data.gd" id="1_vcv6i"]
+
+[resource]
+script = ExtResource("1_vcv6i")
+id = &"transition"
+title = "过渡"
+kind = 5
+points = 25
+order = 2
+part = &"fx"

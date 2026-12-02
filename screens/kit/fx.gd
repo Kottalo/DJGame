@@ -1,11 +1,13 @@
 class_name Fx
 extends RefCounted
-## 画面上反复用到的几个小动作（弹一下、左右抖、飘字、新画面淡入）。都是静态函数；Tween 挂在被动的那个控件上。
+## 画面上反复用到的几个小动作（弹一下、左右抖、画面震、飘字、新画面淡入）。都是静态函数；Tween 挂在被动的那个控件上。
 ## （从 CapitalHero 抄来的同一套，数字一样。）
 
 ## 左右抖的幅度（像素，一下接一下，最后回到原位）：按不了的大按钮 / 小一点的东西。
 const SHAKE_BUTTON: Array[float] = [-8.0, 7.0, -5.0, 3.0, 0.0]
 const SHAKE_SMALL: Array[float] = [-6.0, 5.0, -4.0, 2.0, 0.0]
+## 画面震的路线（乘上幅度），最后回到原位。
+const QUAKE: Array[Vector2] = [Vector2(-1.0, 0.6), Vector2(0.9, -0.7), Vector2(-0.6, -0.5), Vector2(0.5, 0.6), Vector2(-0.25, 0.2), Vector2.ZERO]
 
 ## 换画面以后头几帧会很长：进场的动画要是马上开始，Tween 第一步就吃到这么长的一帧，看着像闪出来的。
 ## settled 等画面真的画过、一帧的时间回到正常（至少 SETTLE_MIN_FRAMES 帧，最多 SETTLE_MAX_FRAMES 帧）。
@@ -59,6 +61,22 @@ static func shake(c: Control, steps: Array[float] = SHAKE_BUTTON, step_time: flo
 		t.tween_property(c, "position:x", home + dx, step_time)
 	c.set_meta(&"fx_shake", t)
 	c.set_meta(&"fx_shake_home", home)
+	return t
+
+
+## 画面震一下（一段拿了很多分的时候）：上下左右晃几下，幅度越来越小，回到原位。amp：最大偏多少像素。
+static func quake(c: Control, amp: float = 10.0, step_time: float = 0.035) -> Tween:
+	if c.has_meta(&"fx_quake"):
+		var old: Tween = c.get_meta(&"fx_quake") as Tween
+		if old and old.is_valid():
+			old.kill()
+			c.position = c.get_meta(&"fx_quake_home") as Vector2
+	var home: Vector2 = c.position
+	var t: Tween = c.create_tween()
+	for d: Vector2 in QUAKE:
+		t.tween_property(c, "position", home + d * amp, step_time)
+	c.set_meta(&"fx_quake", t)
+	c.set_meta(&"fx_quake_home", home)
 	return t
 
 

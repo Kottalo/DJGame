@@ -1,5 +1,5 @@
 extends Node
-## 全局（自动加载 Game）：数据（音部、风格、组合、关卡、开局的唱片箱）、还没定的规则开关、音效、tooltip 层。
+## 全局（自动加载 Game）：数据（音部、风格、组合、规则、关卡、开局的唱片箱）、还没定的规则开关、音效、tooltip 层。
 ## 调试工具（debug/）只在 debug 版里载入（命令行带 -- --as-release 可以在编辑器里模拟 release）。
 
 ## 规则开关、演奏速度变了（画面跟着刷新）。
@@ -8,6 +8,7 @@ signal options_changed
 const PARTS_DIR := "res://data/parts/"
 const GENRES_DIR := "res://data/genres/"
 const COMBOS_DIR := "res://data/combos/"
+const RULES_DIR := "res://data/rules/"
 const STARTER_CRATE := "res://data/starter_crate.tres"
 const FIRST_LEVEL := "res://data/levels/level_01.tres"
 const SFX_DIR := "res://assets/audio/sfx/"
@@ -21,6 +22,8 @@ var parts: Dictionary = {}
 var genres: Dictionary = {}
 ## 组合，按 order 排好。
 var combos: Array[ComboData] = []
+## 规则（叠、接、位置），按类、再按 order 排好。
+var rules: Array[RuleData] = []
 ## 玩家的唱片箱（这一局的；同一种 Clip 可以有几张）。
 var crate: Array[ClipData] = []
 ## 现在这一场。
@@ -29,8 +32,12 @@ var level: LevelData
 ## ---- 还没定的规则（mockup：Ctrl+D 调试面板里切）----
 ## true：唱片箱里每张 Clip 一场只能放一次（像卡牌）；false：像 FL Studio 那样想放几次放几次。
 var one_use: bool = true
-## true：编排的时候就在每小节下面显示凑成了什么组合。
-var preview_combos: bool = false
+## true：编排的时候就在每一段下面显示会凑成什么组合、算到哪些规则（红框标出打架的 Clip）。
+var preview: bool = false
+## 两个鼓合不合得来按什么算：&"groove" 节奏型不一样就打架、&"genre" 风格不一样就打架、&"any" 任何两个不一样的鼓都打架。
+var drum_by: StringName = &"groove"
+## 扣分的力度（扣分的规则 ×它）：0.5 轻、1 中、2 重。
+var penalty_scale: float = 1.0
 ## 演奏速度（调试用：声音跟着变快）。
 var speed: float = 1.0
 
@@ -85,9 +92,24 @@ func set_one_use(value: bool) -> void:
 	options_changed.emit()
 
 
-func set_preview_combos(value: bool) -> void:
-	preview_combos = value
+func set_preview(value: bool) -> void:
+	preview = value
 	options_changed.emit()
+
+
+func set_drum_by(value: StringName) -> void:
+	drum_by = value
+	options_changed.emit()
+
+
+func set_penalty_scale(value: float) -> void:
+	penalty_scale = value
+	options_changed.emit()
+
+
+## 结算用的规则（按现在的开关）。
+func rulebook() -> Scorer.Rulebook:
+	return Scorer.Rulebook.new(combos, rules, drum_by, penalty_scale)
 
 
 ## 这一场的目标分（调试面板里试几种；只改内存里的这一份，不存回 .tres）。
@@ -117,6 +139,11 @@ func _load_data() -> void:
 		if r is ComboData:
 			combos.append(r)
 	combos.sort_custom(func(a: ComboData, b: ComboData) -> bool: return a.order < b.order)
+	for r: Resource in _load_dir(RULES_DIR):
+		if r is RuleData:
+			rules.append(r)
+	rules.sort_custom(func(a: RuleData, b: RuleData) -> bool:
+		return a.group() < b.group() or (a.group() == b.group() and a.order < b.order))
 	if ResourceLoader.exists(STARTER_CRATE):
 		crate = (load(STARTER_CRATE) as CrateData).clips.duplicate()
 	if ResourceLoader.exists(FIRST_LEVEL):

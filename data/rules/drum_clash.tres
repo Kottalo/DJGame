@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="RuleData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/rule_data.gd" id="1_br3fs"]
+
+[resource]
+script = ExtResource("1_br3fs")
+id = &"drum_clash"
+title = "鼓打架"
+points = -30

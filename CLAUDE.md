@@ -14,11 +14,14 @@ GitHub：私有仓库 `Kottalo/DJGame`（2026-12-02 建的），分支 `main`。
 - 用钱币买新 Clip。
 
 ## 现在做到哪
-- 第 1 步（2026-12-02）：核心循环的可玩 mockup，就是编排画面 `screens/studio.tscn`（F5）。还没定的规则在 Ctrl+D 调试面板里切。还没给用户试，等用户反馈。
+- 第 1 步（2026-12-02）：核心循环的可玩 mockup，就是编排画面 `screens/studio.tscn`（F5）。用户试过，说做得好。
+- 第 2 步（2026-12-02，用户要的）：Tracklist 改成 4 轨 × 4 段、Clip 一律 4 小节吸到格子；加了扣分；“叠 / 接 / 位置”三类加分扣分规则（`data/rules/`，规则表三页）；
+  顶栏的大号分数条和通关线（到了才通关）；得分的演出（金币、横幅、红框抖、震屏、粒子）。还没定的在 Ctrl+D 里切。等用户反馈。
 - 没做：商店和钱币、关卡之间的进度、第 2 场以后的关卡、正式美术和声音。
 
 ## 这个项目的规则
-- 数值都在 `data/` 的 `.tres` 里（音部、风格、组合、Clip、关卡、开局唱片箱），改数值改那里，不写在代码里。定目标分前用 `tools/level_sim.gd` 估分。
+- 数值都在 `data/` 的 `.tres` 里（音部、风格、组合、规则、Clip、关卡、开局唱片箱），改数值改那里，不写在代码里。定通关线前用 `tools/level_sim.gd` 估分。
+- Tracklist 一格 = 一轨里的一段（4 小节），一格只放一个 Clip；Clip 一律 `ClipData.BARS` = 4 小节。
 - 分数在按下演奏时用 `Scorer.evaluate` 一次算好（带种子，机率类特效也定了），画面只是跟着进度放出来，所以画面上的分和结算一定对得上（自测查这一点）。改结算只改 `scripts/core/scorer.gd`。
 - 演奏的时钟 `GigClock` 跟着音频走（播放位置 + 混音延迟），不跟帧数；无头运行没有声音时退回按帧计时。
 - 声音是占位：`tools/gen_audio.py` 合成，140 BPM、A 小调，一小节 75600 个采样。换成真素材时保持同样的 BPM、调和小节长度（`Mixdown` 按小节拼字节）。
@@ -32,9 +35,10 @@ GitHub：私有仓库 `Kottalo/DJGame`（2026-12-02 建的），分支 `main`。
 - 重新生成占位声音：`python -I tools/gen_audio.py`
 
 ## 文件索引
-- `scripts/data/`：数据类（`ClipData` 和它的特效、`ComboData`、`SectionData`、`LevelData`、`Catalog` 按 id 找音部 / 风格）。
-- `scripts/core/`：`game.gd`（自动加载 Game：数据、规则开关、音效、tooltip 层）、`arrangement.gd`（编排：放、挪、拿掉）、`scorer.gd`（结算）、`mixdown.gd`（拼声音）、`waveform.gd`（波形）。
+- `scripts/data/`：数据类（`ClipData` 和它的特效、`ComboData`、`RuleData`（叠 / 接 / 位置的规则）、`SectionData`、`LevelData`、`Catalog` 按 id 找音部 / 风格）。
+- `scripts/core/`：`game.gd`（自动加载 Game：数据、规则开关、音效、tooltip 层）、`arrangement.gd`（编排：放、挪、互换、拿掉）、`scorer.gd`（结算）、`demos.gd`（两套示例编排）、`mixdown.gd`（拼声音）、`waveform.gd`（波形）。
 - `screens/studio.tscn` + `studio.gd`：编排画面。`screens/studio/`：格子、小节尺、唱片箱、`GigClock`。
-- `screens/kit/`：小场景（卡片、轨道上的 Clip、段落、轨道头、每小节的格子、组合行、飘字、结果面板、tooltip）和小工具（`Fx`、`KitScroll`、`FitPlate`）。
+- `screens/kit/`：小场景（卡片、轨道上的 Clip、段落、轨道头、每段的结算格 `segment_cell` 和它的小牌子 `rule_chip`、组合行、规则行 `rule_row`、
+  分数条 `score_meter`、金币 `coin`、粒子 `burst`、飘字和横幅 `float_plate`、结果面板、tooltip）和小工具（`Fx`、`KitScroll`、`FitPlate`）。
 - `ui/theme.tres`：所有样式；`ui/tip_layer`：tooltip 层。
 - `debug/`：调试工具、调试面板（Ctrl+D）、`checks/`（画面自测）。`tests/`：规则测试。`tools/`：上面的命令。

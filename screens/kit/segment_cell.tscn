@@ -1,0 +1,64 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://screens/kit/segment_cell.gd" id="1"]
+[ext_resource type="PackedScene" path="res://screens/kit/rule_chip.tscn" id="2"]
+
+[node name="SegmentCell" type="PanelContainer"]
+custom_minimum_size = Vector2(412, 100)
+offset_right = 412.0
+offset_bottom = 100.0
+mouse_filter = 2
+theme_type_variation = &"SegCell"
+script = ExtResource("1")
+chip_scene = ExtResource("2")
+
+[node name="Col" type="VBoxContainer" parent="."]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="Top" type="HBoxContainer" parent="Col"]
+custom_minimum_size = Vector2(0, 32)
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="Score" type="Label" parent="Col/Top"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(96, 0)
+layout_mode = 2
+size_flags_vertical = 1
+theme_type_variation = &"SegScore"
+text = "+216"
+vertical_alignment = 1
+clip_text = true
+
+[node name="Combo" type="Label" parent="Col/Top"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 1
+theme_type_variation = &"SegCombo"
+text = "全编制 · 纯正"
+vertical_alignment = 1
+clip_text = true
+
+[node name="Mult" type="Label" parent="Col/Top"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(112, 0)
+layout_mode = 2
+size_flags_vertical = 1
+theme_type_variation = &"SegMult"
+text = "+200% ×2"
+horizontal_alignment = 2
+vertical_alignment = 1
+clip_text = true
+
+[node name="Chips" type="HFlowContainer" parent="Col"]
+unique_name_in_owner = true
+clip_contents = true
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+theme_override_constants/h_separation = 4
+theme_override_constants/v_separation = 4

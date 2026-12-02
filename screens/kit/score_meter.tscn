@@ -1,0 +1,134 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://screens/kit/score_meter.gd" id="1"]
+[ext_resource type="Script" path="res://screens/kit/fit_plate.gd" id="2"]
+
+[node name="ScoreMeter" type="HBoxContainer"]
+offset_right = 900.0
+offset_bottom = 90.0
+mouse_filter = 2
+theme_override_constants/separation = 20
+script = ExtResource("1")
+
+[node name="ScoreCol" type="VBoxContainer" parent="."]
+custom_minimum_size = Vector2(170, 0)
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = -8
+alignment = 1
+
+[node name="Caption" type="Label" parent="ScoreCol"]
+layout_mode = 2
+theme_type_variation = &"FaintLabel"
+text = "分数"
+horizontal_alignment = 2
+
+[node name="Number" type="Label" parent="ScoreCol"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"MeterNumber"
+text = "0"
+horizontal_alignment = 2
+clip_text = true
+
+[node name="BarCol" type="VBoxContainer" parent="."]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = 3
+alignment = 1
+
+[node name="TagRow" type="Control" parent="BarCol"]
+custom_minimum_size = Vector2(0, 22)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Tag" type="PanelContainer" parent="BarCol/TagRow"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.72
+anchor_right = 0.72
+offset_left = -46.0
+offset_right = 46.0
+offset_bottom = 20.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_type_variation = &"NotchPlate"
+script = ExtResource("2")
+keep = 1
+
+[node name="TagText" type="Label" parent="BarCol/TagRow/Tag"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"NotchText"
+text = "通关线 400"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Bar" type="Control" parent="BarCol"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 30)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Track" type="Panel" parent="BarCol/Bar"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_type_variation = &"MeterTrack"
+
+[node name="Gain" type="Panel" parent="BarCol/Bar"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = -1
+anchor_bottom = 1.0
+grow_vertical = 2
+mouse_filter = 2
+theme_type_variation = &"MeterGain"
+
+[node name="Fill" type="Panel" parent="BarCol/Bar"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = -1
+anchor_bottom = 1.0
+grow_vertical = 2
+mouse_filter = 2
+theme_type_variation = &"MeterFill"
+
+[node name="Drain" type="Panel" parent="BarCol/Bar"]
+unique_name_in_owner = true
+modulate = Color(1, 1, 1, 0)
+layout_mode = 1
+anchors_preset = -1
+anchor_bottom = 1.0
+grow_vertical = 2
+mouse_filter = 2
+theme_type_variation = &"MeterDrain"
+
+[node name="Notch" type="Panel" parent="BarCol/Bar"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.72
+anchor_right = 0.72
+anchor_bottom = 1.0
+offset_left = -2.0
+offset_top = -6.0
+offset_right = 2.0
+offset_bottom = 6.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_type_variation = &"MeterNotch"
+
+[node name="Status" type="Label" parent="BarCol"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"MeterStatus"
+text = "离通关线还差 400"
+clip_text = true

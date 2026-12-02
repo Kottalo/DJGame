@@ -6,6 +6,10 @@
 
 [sub_resource type="ButtonGroup" id="group_preview"]
 
+[sub_resource type="ButtonGroup" id="group_drum"]
+
+[sub_resource type="ButtonGroup" id="group_penalty"]
+
 [sub_resource type="ButtonGroup" id="group_target"]
 
 [sub_resource type="ButtonGroup" id="group_speed"]
@@ -38,13 +42,13 @@ grow_vertical = 2
 mouse_filter = 2
 
 [node name="Sheet" type="PanelContainer" parent="Center"]
-custom_minimum_size = Vector2(760, 0)
+custom_minimum_size = Vector2(820, 0)
 layout_mode = 2
 theme_type_variation = &"DebugSheet"
 
 [node name="Col" type="VBoxContainer" parent="Center/Sheet"]
 layout_mode = 2
-theme_override_constants/separation = 14
+theme_override_constants/separation = 12
 
 [node name="Head" type="HBoxContainer" parent="Center/Sheet/Col"]
 layout_mode = 2
@@ -61,7 +65,7 @@ size_flags_vertical = 8
 theme_type_variation = &"DimLabel"
 text = "Ctrl+D 或 Esc 关上"
 
-[node name="RulesHead" type="Label" parent="Center/Sheet/Col"]
+[node name="Head1" type="Label" parent="Center/Sheet/Col"]
 layout_mode = 2
 theme_type_variation = &"HeaderLabel"
 text = "还没定的规则"
@@ -71,10 +75,11 @@ layout_mode = 2
 theme_override_constants/separation = 10
 
 [node name="Caption" type="Label" parent="Center/Sheet/Col/UseRow"]
-custom_minimum_size = Vector2(190, 0)
+custom_minimum_size = Vector2(170, 0)
 layout_mode = 2
 theme_type_variation = &"DimLabel"
 text = "唱片箱的 Clip"
+clip_text = true
 
 [node name="OneUse" type="Button" parent="Center/Sheet/Col/UseRow"]
 unique_name_in_owner = true
@@ -97,10 +102,11 @@ layout_mode = 2
 theme_override_constants/separation = 10
 
 [node name="Caption" type="Label" parent="Center/Sheet/Col/PreviewRow"]
-custom_minimum_size = Vector2(190, 0)
+custom_minimum_size = Vector2(170, 0)
 layout_mode = 2
 theme_type_variation = &"DimLabel"
-text = "编排时每小节的组合"
+text = "编排时预览"
+clip_text = true
 
 [node name="PreviewOff" type="Button" parent="Center/Sheet/Col/PreviewRow"]
 unique_name_in_owner = true
@@ -116,7 +122,80 @@ layout_mode = 2
 focus_mode = 0
 toggle_mode = true
 button_group = SubResource("group_preview")
-text = "显示"
+text = "显示组合、规则、红框"
+
+[node name="DrumRow" type="HBoxContainer" parent="Center/Sheet/Col"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Caption" type="Label" parent="Center/Sheet/Col/DrumRow"]
+custom_minimum_size = Vector2(170, 0)
+layout_mode = 2
+theme_type_variation = &"DimLabel"
+text = "鼓打架算哪些"
+clip_text = true
+
+[node name="DrumGroove" type="Button" parent="Center/Sheet/Col/DrumRow"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+toggle_mode = true
+button_group = SubResource("group_drum")
+text = "节奏型不同"
+
+[node name="DrumGenre" type="Button" parent="Center/Sheet/Col/DrumRow"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+toggle_mode = true
+button_group = SubResource("group_drum")
+text = "风格不同"
+
+[node name="DrumAny" type="Button" parent="Center/Sheet/Col/DrumRow"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+toggle_mode = true
+button_group = SubResource("group_drum")
+text = "任何两个不同的鼓"
+
+[node name="PenaltyRow" type="HBoxContainer" parent="Center/Sheet/Col"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Caption" type="Label" parent="Center/Sheet/Col/PenaltyRow"]
+custom_minimum_size = Vector2(170, 0)
+layout_mode = 2
+theme_type_variation = &"DimLabel"
+text = "扣分力度"
+clip_text = true
+
+[node name="PenaltyLight" type="Button" parent="Center/Sheet/Col/PenaltyRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(96, 0)
+layout_mode = 2
+focus_mode = 0
+toggle_mode = true
+button_group = SubResource("group_penalty")
+text = "轻 ×0.5"
+
+[node name="PenaltyMid" type="Button" parent="Center/Sheet/Col/PenaltyRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(96, 0)
+layout_mode = 2
+focus_mode = 0
+toggle_mode = true
+button_group = SubResource("group_penalty")
+text = "中 ×1"
+
+[node name="PenaltyHeavy" type="Button" parent="Center/Sheet/Col/PenaltyRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(96, 0)
+layout_mode = 2
+focus_mode = 0
+toggle_mode = true
+button_group = SubResource("group_penalty")
+text = "重 ×2"
 
 [node name="TargetRow" type="HBoxContainer" parent="Center/Sheet/Col"]
 layout_mode = 2
@@ -124,29 +203,11 @@ theme_override_constants/separation = 10
 
 [node name="TargetCaption" type="Label" parent="Center/Sheet/Col/TargetRow"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(190, 0)
+custom_minimum_size = Vector2(170, 0)
 layout_mode = 2
 theme_type_variation = &"DimLabel"
-text = "第 1 场目标分"
+text = "第 1 场通关线"
 clip_text = true
-
-[node name="Target200" type="Button" parent="Center/Sheet/Col/TargetRow"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(72, 0)
-layout_mode = 2
-focus_mode = 0
-toggle_mode = true
-button_group = SubResource("group_target")
-text = "200"
-
-[node name="Target250" type="Button" parent="Center/Sheet/Col/TargetRow"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(72, 0)
-layout_mode = 2
-focus_mode = 0
-toggle_mode = true
-button_group = SubResource("group_target")
-text = "250"
 
 [node name="Target300" type="Button" parent="Center/Sheet/Col/TargetRow"]
 unique_name_in_owner = true
@@ -166,7 +227,25 @@ toggle_mode = true
 button_group = SubResource("group_target")
 text = "400"
 
-[node name="SpeedHead" type="Label" parent="Center/Sheet/Col"]
+[node name="Target500" type="Button" parent="Center/Sheet/Col/TargetRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(72, 0)
+layout_mode = 2
+focus_mode = 0
+toggle_mode = true
+button_group = SubResource("group_target")
+text = "500"
+
+[node name="Target600" type="Button" parent="Center/Sheet/Col/TargetRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(72, 0)
+layout_mode = 2
+focus_mode = 0
+toggle_mode = true
+button_group = SubResource("group_target")
+text = "600"
+
+[node name="Head2" type="Label" parent="Center/Sheet/Col"]
 layout_mode = 2
 theme_type_variation = &"HeaderLabel"
 text = "演奏速度"
@@ -176,10 +255,11 @@ layout_mode = 2
 theme_override_constants/separation = 10
 
 [node name="Caption" type="Label" parent="Center/Sheet/Col/SpeedRow"]
-custom_minimum_size = Vector2(190, 0)
+custom_minimum_size = Vector2(170, 0)
 layout_mode = 2
 theme_type_variation = &"DimLabel"
 text = "Alt+1 / 2 / 3"
+clip_text = true
 
 [node name="Speed1" type="Button" parent="Center/Sheet/Col/SpeedRow"]
 unique_name_in_owner = true
@@ -217,7 +297,7 @@ toggle_mode = true
 button_group = SubResource("group_speed")
 text = "×8"
 
-[node name="ArrangeHead" type="Label" parent="Center/Sheet/Col"]
+[node name="Head3" type="Label" parent="Center/Sheet/Col"]
 layout_mode = 2
 theme_type_variation = &"HeaderLabel"
 text = "编排"
@@ -226,11 +306,17 @@ text = "编排"
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="Demo" type="Button" parent="Center/Sheet/Col/ArrangeRow"]
+[node name="DemoGood" type="Button" parent="Center/Sheet/Col/ArrangeRow"]
 unique_name_in_owner = true
 layout_mode = 2
 focus_mode = 0
-text = "摆一套示例编排"
+text = "好的示例（一路加分）"
+
+[node name="DemoBad" type="Button" parent="Center/Sheet/Col/ArrangeRow"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+text = "会扣分的示例"
 
 [node name="Clear" type="Button" parent="Center/Sheet/Col/ArrangeRow"]
 unique_name_in_owner = true

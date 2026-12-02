@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="RuleData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/rule_data.gd" id="1_ajf4a"]
+
+[resource]
+script = ExtResource("1_ajf4a")
+id = &"flow"
+title = "顺接"
+kind = 3

@@ -9,12 +9,16 @@
 [ext_resource type="PackedScene" path="res://screens/kit/clip_card.tscn" id="7"]
 [ext_resource type="PackedScene" path="res://screens/kit/track_head.tscn" id="8"]
 [ext_resource type="PackedScene" path="res://screens/kit/section_head.tscn" id="9"]
-[ext_resource type="PackedScene" path="res://screens/kit/bar_cell.tscn" id="10"]
+[ext_resource type="PackedScene" path="res://screens/kit/segment_cell.tscn" id="10"]
 [ext_resource type="PackedScene" path="res://screens/kit/combo_row.tscn" id="11"]
 [ext_resource type="PackedScene" path="res://screens/kit/float_plate.tscn" id="12"]
 [ext_resource type="PackedScene" path="res://screens/kit/clip_block.tscn" id="13"]
 [ext_resource type="PackedScene" path="res://screens/kit/result_panel.tscn" id="14"]
 [ext_resource type="Theme" path="res://ui/theme.tres" id="15"]
+[ext_resource type="PackedScene" path="res://screens/kit/score_meter.tscn" id="16"]
+[ext_resource type="PackedScene" path="res://screens/kit/rule_row.tscn" id="17"]
+[ext_resource type="PackedScene" path="res://screens/kit/coin.tscn" id="18"]
+[ext_resource type="PackedScene" path="res://screens/kit/burst.tscn" id="19"]
 
 [sub_resource type="Gradient" id="fade_gradient"]
 colors = PackedColorArray(0.098, 0.106, 0.133, 1, 0.098, 0.106, 0.133, 0)
@@ -32,6 +36,8 @@ height = 64
 fill_from = Vector2(0, 1)
 fill_to = Vector2(0, 0)
 
+[sub_resource type="ButtonGroup" id="rule_tabs"]
+
 [node name="Studio" type="Control"]
 layout_mode = 3
 anchors_preset = 15
@@ -44,11 +50,15 @@ script = ExtResource("1")
 card_scene = ExtResource("7")
 track_head_scene = ExtResource("8")
 section_head_scene = ExtResource("9")
-bar_cell_scene = ExtResource("10")
+segment_cell_scene = ExtResource("10")
 combo_row_scene = ExtResource("11")
+rule_row_scene = ExtResource("17")
 plate_scene = ExtResource("12")
+coin_scene = ExtResource("18")
+burst_scene = ExtResource("19")
 
 [node name="Margin" type="MarginContainer" parent="."]
+unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -68,7 +78,7 @@ theme_override_constants/separation = 12
 
 [node name="TopBar" type="PanelContainer" parent="Margin/Rows"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 84)
+custom_minimum_size = Vector2(0, 112)
 layout_mode = 2
 theme_type_variation = &"TopBar"
 
@@ -78,7 +88,7 @@ mouse_filter = 2
 theme_override_constants/separation = 28
 
 [node name="Info" type="VBoxContainer" parent="Margin/Rows/TopBar/Row"]
-custom_minimum_size = Vector2(520, 0)
+custom_minimum_size = Vector2(330, 0)
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 2
@@ -95,12 +105,11 @@ clip_text = true
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"DimLabel"
-text = "140 BPM · A 小调 · 16 小节 · 5 轨"
+text = "140 BPM · A 小调 · 4 段 × 4 轨"
 clip_text = true
 
 [node name="Transport" type="HBoxContainer" parent="Margin/Rows/TopBar/Row"]
 layout_mode = 2
-size_flags_horizontal = 6
 mouse_filter = 2
 theme_override_constants/separation = 22
 
@@ -135,69 +144,10 @@ text = "– / 16"
 horizontal_alignment = 1
 clip_text = true
 
-[node name="ScoreBox" type="HBoxContainer" parent="Margin/Rows/TopBar/Row"]
-custom_minimum_size = Vector2(520, 0)
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = 18
-alignment = 2
-
-[node name="ScoreCol" type="VBoxContainer" parent="Margin/Rows/TopBar/Row/ScoreBox"]
-custom_minimum_size = Vector2(160, 0)
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = -6
-alignment = 1
-
-[node name="ScoreCaption" type="Label" parent="Margin/Rows/TopBar/Row/ScoreBox/ScoreCol"]
-layout_mode = 2
-theme_type_variation = &"FaintLabel"
-text = "分数"
-horizontal_alignment = 2
-
-[node name="Score" type="Label" parent="Margin/Rows/TopBar/Row/ScoreBox/ScoreCol"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_type_variation = &"BigNumber"
-text = "0"
-horizontal_alignment = 2
-clip_text = true
-
-[node name="MeterCol" type="VBoxContainer" parent="Margin/Rows/TopBar/Row/ScoreBox"]
-custom_minimum_size = Vector2(320, 0)
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = 8
-alignment = 1
-
-[node name="Meter" type="ProgressBar" parent="Margin/Rows/TopBar/Row/ScoreBox/MeterCol"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 14)
-layout_mode = 2
-mouse_filter = 2
-max_value = 1.0
-step = 0.0
-show_percentage = false
-
-[node name="TargetRow" type="HBoxContainer" parent="Margin/Rows/TopBar/Row/ScoreBox/MeterCol"]
-layout_mode = 2
-mouse_filter = 2
-
-[node name="Target" type="Label" parent="Margin/Rows/TopBar/Row/ScoreBox/MeterCol/TargetRow"]
+[node name="Meter" parent="Margin/Rows/TopBar/Row" instance=ExtResource("16")]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
-theme_type_variation = &"DimLabel"
-text = "目标 250"
-clip_text = true
-
-[node name="Verdict" type="Label" parent="Margin/Rows/TopBar/Row/ScoreBox/MeterCol/TargetRow"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(120, 0)
-layout_mode = 2
-theme_type_variation = &"DimLabel"
-horizontal_alignment = 2
-clip_text = true
 
 [node name="Arranger" type="PanelContainer" parent="Margin/Rows"]
 layout_mode = 2
@@ -227,7 +177,7 @@ layout_mode = 2
 mouse_filter = 2
 
 [node name="RulerCaption" type="Label" parent="Margin/Rows/Arranger/Row/Heads"]
-custom_minimum_size = Vector2(0, 24)
+custom_minimum_size = Vector2(0, 22)
 layout_mode = 2
 theme_type_variation = &"FaintLabel"
 text = "小节"
@@ -245,10 +195,10 @@ layout_mode = 2
 mouse_filter = 2
 
 [node name="ResultCaption" type="Label" parent="Margin/Rows/Arranger/Row/Heads"]
-custom_minimum_size = Vector2(0, 72)
+custom_minimum_size = Vector2(0, 100)
 layout_mode = 2
 theme_type_variation = &"FaintLabel"
-text = "每小节结算"
+text = "每段结算"
 vertical_alignment = 1
 
 [node name="Lanes" type="VBoxContainer" parent="Margin/Rows/Arranger/Row"]
@@ -269,14 +219,14 @@ mouse_filter = 2
 
 [node name="Ruler" type="Control" parent="Margin/Rows/Arranger/Row/Lanes"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 24)
+custom_minimum_size = Vector2(0, 22)
 layout_mode = 2
 mouse_filter = 2
 script = ExtResource("3")
 
 [node name="Grid" type="Control" parent="Margin/Rows/Arranger/Row/Lanes"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(1664, 350)
+custom_minimum_size = Vector2(1664, 320)
 layout_mode = 2
 script = ExtResource("2")
 block_scene = ExtResource("13")
@@ -296,8 +246,8 @@ unique_name_in_owner = true
 visible = false
 layout_mode = 1
 anchors_preset = 0
-offset_right = 100.0
-offset_bottom = 64.0
+offset_right = 412.0
+offset_bottom = 74.0
 mouse_filter = 2
 
 [node name="GhostBlock" parent="Margin/Rows/Arranger/Row/Lanes/Grid/Ghost" instance=ExtResource("13")]
@@ -316,6 +266,16 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 theme_type_variation = &"GhostOk"
+
+[node name="Boundary" type="Panel" parent="Margin/Rows/Arranger/Row/Lanes/Grid"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 0
+offset_right = 8.0
+offset_bottom = 320.0
+mouse_filter = 2
+theme_type_variation = &"BoundaryGood"
 
 [node name="Playhead" type="Panel" parent="Margin/Rows/Arranger/Row/Lanes/Grid"]
 unique_name_in_owner = true
@@ -340,7 +300,7 @@ theme_override_constants/margin_left = 2
 
 [node name="Cells" type="HBoxContainer" parent="Margin/Rows/Arranger/Row/Lanes/ResultRow"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 72)
+custom_minimum_size = Vector2(0, 100)
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 4
@@ -374,10 +334,11 @@ theme_type_variation = &"HeaderLabel"
 text = "唱片箱"
 
 [node name="CrateHint" type="Label" parent="Margin/Rows/Bottom/Crate/Col/Head"]
+unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = &"DimLabel"
-text = "拖到轨道上放 · 点一下试听 · 右键或拖回这里拿掉 · 空格演奏"
+text = "拖进格子里放 · 拖到有 Clip 的格子上互换 · 点一下试听 · 右键或拖回这里拿掉 · 空格演奏"
 clip_text = true
 
 [node name="CrateCount" type="Label" parent="Margin/Rows/Bottom/Crate/Col/Head"]
@@ -385,7 +346,7 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(160, 0)
 layout_mode = 2
 theme_type_variation = &"DimLabel"
-text = "已放上 0 / 14"
+text = "已放上 0 / 15"
 horizontal_alignment = 2
 clip_text = true
 
@@ -468,39 +429,84 @@ text = "放到这里：从轨道上拿掉"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Combos" type="PanelContainer" parent="Margin/Rows/Bottom"]
+[node name="Rules" type="PanelContainer" parent="Margin/Rows/Bottom"]
+unique_name_in_owner = true
 custom_minimum_size = Vector2(440, 0)
 layout_mode = 2
 theme_type_variation = &"MainPanel"
 
-[node name="Col" type="VBoxContainer" parent="Margin/Rows/Bottom/Combos"]
+[node name="Col" type="VBoxContainer" parent="Margin/Rows/Bottom/Rules"]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 8
 
-[node name="Head" type="HBoxContainer" parent="Margin/Rows/Bottom/Combos/Col"]
+[node name="Head" type="HBoxContainer" parent="Margin/Rows/Bottom/Rules/Col"]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 14
 
-[node name="ComboTitle" type="Label" parent="Margin/Rows/Bottom/Combos/Col/Head"]
+[node name="RulesTitle" type="Label" parent="Margin/Rows/Bottom/Rules/Col/Head"]
 layout_mode = 2
 theme_type_variation = &"HeaderLabel"
-text = "组合"
+text = "规则"
 
-[node name="ComboHint" type="Label" parent="Margin/Rows/Bottom/Combos/Col/Head"]
+[node name="Tabs" type="HBoxContainer" parent="Margin/Rows/Bottom/Rules/Col/Head"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_type_variation = &"DimLabel"
-text = "同一小节里同时响着就有加成"
-clip_text = true
+mouse_filter = 2
+theme_override_constants/separation = 4
+alignment = 2
 
-[node name="ScrollBox" type="Control" parent="Margin/Rows/Bottom/Combos/Col"]
+[node name="StackTab" type="Button" parent="Margin/Rows/Bottom/Rules/Col/Head/Tabs"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(76, 30)
+layout_mode = 2
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_type_variation = &"TabButton"
+toggle_mode = true
+button_pressed = true
+button_group = SubResource("rule_tabs")
+text = "叠"
+tooltip_text = "叠
+同一段里一起响的 Clip 合不合得来。
+>这一段放完时算"
+
+[node name="ChainTab" type="Button" parent="Margin/Rows/Bottom/Rules/Col/Head/Tabs"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(76, 30)
+layout_mode = 2
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_type_variation = &"TabButton"
+toggle_mode = true
+button_group = SubResource("rule_tabs")
+text = "接"
+tooltip_text = "接
+前一段接到后一段顺不顺。
+>后一段开始的那一下算"
+
+[node name="PlaceTab" type="Button" parent="Margin/Rows/Bottom/Rules/Col/Head/Tabs"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(76, 30)
+layout_mode = 2
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_type_variation = &"TabButton"
+toggle_mode = true
+button_group = SubResource("rule_tabs")
+text = "位置"
+tooltip_text = "位置
+Clip 放在哪一段合不合适。
+>这一段放完时算"
+
+[node name="ScrollBox" type="Control" parent="Margin/Rows/Bottom/Rules/Col"]
 layout_mode = 2
 size_flags_vertical = 3
 mouse_filter = 2
 
-[node name="Scroll" type="ScrollContainer" parent="Margin/Rows/Bottom/Combos/Col/ScrollBox" node_paths=PackedStringArray("top_fade", "bottom_fade")]
+[node name="RuleScroll" type="ScrollContainer" parent="Margin/Rows/Bottom/Rules/Col/ScrollBox" node_paths=PackedStringArray("top_fade", "bottom_fade")]
+unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -513,14 +519,77 @@ script = ExtResource("4")
 top_fade = NodePath("../TopFade")
 bottom_fade = NodePath("../BottomFade")
 
-[node name="ComboList" type="VBoxContainer" parent="Margin/Rows/Bottom/Combos/Col/ScrollBox/Scroll"]
-unique_name_in_owner = true
+[node name="Pages" type="VBoxContainer" parent="Margin/Rows/Bottom/Rules/Col/ScrollBox/RuleScroll"]
 layout_mode = 2
 size_flags_horizontal = 3
 mouse_filter = 1
+theme_override_constants/separation = 0
+
+[node name="StackPage" type="VBoxContainer" parent="Margin/Rows/Bottom/Rules/Col/ScrollBox/RuleScroll/Pages"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 1
 theme_override_constants/separation = 5
 
-[node name="TopFade" type="TextureRect" parent="Margin/Rows/Bottom/Combos/Col/ScrollBox"]
+[node name="ComboCaption" type="Label" parent="Margin/Rows/Bottom/Rules/Col/ScrollBox/RuleScroll/Pages/StackPage"]
+layout_mode = 2
+theme_type_variation = &"FaintLabel"
+text = "组合：同一段里同时有这些音部"
+
+[node name="ComboList" type="VBoxContainer" parent="Margin/Rows/Bottom/Rules/Col/ScrollBox/RuleScroll/Pages/StackPage"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 1
+theme_override_constants/separation = 5
+
+[node name="StackCaption" type="Label" parent="Margin/Rows/Bottom/Rules/Col/ScrollBox/RuleScroll/Pages/StackPage"]
+layout_mode = 2
+theme_type_variation = &"FaintLabel"
+text = "叠在一起：同一段里一起响"
+
+[node name="StackList" type="VBoxContainer" parent="Margin/Rows/Bottom/Rules/Col/ScrollBox/RuleScroll/Pages/StackPage"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 1
+theme_override_constants/separation = 5
+
+[node name="ChainPage" type="VBoxContainer" parent="Margin/Rows/Bottom/Rules/Col/ScrollBox/RuleScroll/Pages"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+mouse_filter = 1
+theme_override_constants/separation = 5
+
+[node name="ChainCaption" type="Label" parent="Margin/Rows/Bottom/Rules/Col/ScrollBox/RuleScroll/Pages/ChainPage"]
+layout_mode = 2
+theme_type_variation = &"FaintLabel"
+text = "前一段接到后一段：后一段开始的那一下算"
+
+[node name="ChainList" type="VBoxContainer" parent="Margin/Rows/Bottom/Rules/Col/ScrollBox/RuleScroll/Pages/ChainPage"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 1
+theme_override_constants/separation = 5
+
+[node name="PlacePage" type="VBoxContainer" parent="Margin/Rows/Bottom/Rules/Col/ScrollBox/RuleScroll/Pages"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+mouse_filter = 1
+theme_override_constants/separation = 5
+
+[node name="PlaceCaption" type="Label" parent="Margin/Rows/Bottom/Rules/Col/ScrollBox/RuleScroll/Pages/PlacePage"]
+layout_mode = 2
+theme_type_variation = &"FaintLabel"
+text = "放在哪一段：这一段放完时算"
+
+[node name="PlaceList" type="VBoxContainer" parent="Margin/Rows/Bottom/Rules/Col/ScrollBox/RuleScroll/Pages/PlacePage"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 1
+theme_override_constants/separation = 5
+
+[node name="TopFade" type="TextureRect" parent="Margin/Rows/Bottom/Rules/Col/ScrollBox"]
 modulate = Color(1, 1, 1, 0)
 layout_mode = 1
 anchors_preset = 10
@@ -532,7 +601,7 @@ mouse_filter = 2
 texture = SubResource("fade_down")
 expand_mode = 1
 
-[node name="BottomFade" type="TextureRect" parent="Margin/Rows/Bottom/Combos/Col/ScrollBox"]
+[node name="BottomFade" type="TextureRect" parent="Margin/Rows/Bottom/Rules/Col/ScrollBox"]
 modulate = Color(1, 1, 1, 0)
 layout_mode = 1
 anchors_preset = 12
@@ -556,6 +625,17 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
+
+[node name="Flash" type="ColorRect" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(1, 0.96, 0.85, 0)
 
 [node name="Toast" parent="." instance=ExtResource("12")]
 unique_name_in_owner = true

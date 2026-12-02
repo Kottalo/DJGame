@@ -1,18 +1,20 @@
 class_name GigClock
 extends Node
 ## 演奏的进度（编排画面里的 GigClock 节点）：按“演奏”时用 Scorer 一次把分算好、用 Mixdown 拼好声音放出来，
-## 然后跟着进度一拍一拍、一小节一小节地发信号，画面照着放结算的演出。
+## 然后跟着进度一拍一拍、一小节一小节、一段一段地发信号，画面照着放结算的演出。
 ## - 时间以声音的播放位置为准（加上上次混音以来的时间、减去声卡的延迟）；只往前走，差得少就慢慢靠过去。
 ##   声音没在走（无窗口自测的假声卡）就按帧的时间走。
 ## - 调试的演奏速度：Engine.time_scale 让帧的时间变快，声音的 pitch_scale 跟着变快（set_speed）。
-## - 同一个时刻先发上一小节结算（bar_done、这一段结束的 section_done），再发下一拍（beat）。
+## - 同一个时刻的先后：上一小节结算（bar_done）→ 上一段放完（segment_done）→ 下一段开始（segment_started）→ 下一拍（beat）。
 
 ## 第 index 拍开始（0 起；index / 4 是第几小节）。
 signal beat(index: int)
-## 一小节放完了（结算）。
-signal bar_done(r: Scorer.BarResult)
-## 一段放完了（在这一段最后一小节的 bar_done 之后）。
-signal section_done(s: Scorer.SectionResult)
+## 第 bar 小节放完了（seg：它在的那一段的结算）。
+signal bar_done(bar: int, seg: Scorer.SegmentResult)
+## 一段开始（“接”的规则这时候结算）。
+signal segment_started(seg: Scorer.SegmentResult)
+## 一段放完（在这一段最后一小节的 bar_done 之后；组合、“叠”“位置”的规则、段落要求这时候结算）。
+signal segment_done(seg: Scorer.SegmentResult)
 ## 放完了（最后一小节之后再等半小节，声音的尾巴）。
 signal finished
 
@@ -30,16 +32,18 @@ var running: bool = false
 
 var _next_beat: int = 0
 var _next_bar: int = 0
+var _next_seg: int = 0
 var _last_audio: float = -1.0
 var _audio_moving: bool = false
 
 
-func start(p_level: LevelData, placements: Array[Placement], combos: Array[ComboData], seed: int) -> void:
+func start(p_level: LevelData, placements: Array[Placement], book: Scorer.Rulebook, seed: int) -> void:
 	level = p_level
-	result = Scorer.evaluate(level, placements, combos, seed)
+	result = Scorer.evaluate(level, placements, book, seed)
 	time = 0.0
 	_next_beat = 0
 	_next_bar = 0
+	_next_seg = 0
 	_last_audio = -1.0
 	_audio_moving = false
 	player.stream = Mixdown.build(level, placements)
@@ -73,14 +77,18 @@ func _process(delta: float) -> void:
 		target = heard if absf(heard - target) > SNAP else lerpf(target, heard, 0.2)
 	time = maxf(time, target)
 	var bar_sec: float = level.bar_seconds()
-	var beat_sec: float = bar_sec / BEATS_PER_BAR
 	var beats: int = level.bars * BEATS_PER_BAR
+	var slots: int = level.slots()
 	while running:
 		var bar_at: float = (_next_bar + 1) * bar_sec if _next_bar < level.bars else INF
-		var beat_at: float = _next_beat * beat_sec if _next_beat < beats else INF
-		if bar_at <= time and bar_at <= beat_at:
+		var seg_at: float = (_next_seg * ClipData.BARS) * bar_sec if _next_seg < slots else INF
+		var beat_at: float = _beat_time(_next_beat, bar_sec) if _next_beat < beats else INF
+		if bar_at <= time and bar_at <= seg_at and bar_at <= beat_at:
 			_finish_bar(_next_bar)
 			_next_bar += 1
+		elif seg_at <= time and seg_at <= beat_at:
+			segment_started.emit(result.segments[_next_seg])
+			_next_seg += 1
 		elif beat_at <= time:
 			beat.emit(_next_beat)
 			_next_beat += 1
@@ -91,11 +99,19 @@ func _process(delta: float) -> void:
 		finished.emit()
 
 
+## 第 index 拍从第几秒起（按“第几小节 + 小节里第几拍”算：每小节的第一拍和小节线的时间一模一样，先后不会乱）。
+func _beat_time(index: int, bar_sec: float) -> float:
+	@warning_ignore("integer_division")
+	var bar: int = index / BEATS_PER_BAR
+	return bar * bar_sec + (index % BEATS_PER_BAR) * (bar_sec / BEATS_PER_BAR)
+
+
 func _finish_bar(bar: int) -> void:
-	bar_done.emit(result.bars[bar])
-	for s: Scorer.SectionResult in result.sections:
-		if running and s.section.end() - 1 == bar:
-			section_done.emit(s)
+	@warning_ignore("integer_division")
+	var seg: Scorer.SegmentResult = result.segments[bar / ClipData.BARS]
+	bar_done.emit(bar, seg)
+	if running and (bar + 1) % ClipData.BARS == 0:
+		segment_done.emit(seg)
 
 
 ## 声音放到第几秒；声音没在走返回 -1。

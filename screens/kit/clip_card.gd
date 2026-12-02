@@ -1,6 +1,7 @@
 class_name ClipCard
 extends PanelContainer
-## 唱片箱里的一张 Clip：色条（音部、长度）、名字、每响一小节给的分、风格、特效。节点在 clip_card.tscn。
+## 唱片箱里的一张 Clip：色条（音部、鼓的节奏型）、名字、每响一小节给的分、风格、特效。节点在 clip_card.tscn。
+## Clip 一律 4 小节（占 Tracklist 一格），所以不写长度。
 ## - 拖到轨道上就是放（落点由格子 StudioGrid 接，拖的东西的格式见 grid.gd）；点一下试听，再点一下停。
 ## - 一场只能放一次（Game.one_use）时，放上去以后盖上“已放上轨道”，拖不动（拖了抖一下，发 drag_refused）。
 ## - 也拿来当 tooltip（轨道上的 Clip 停住时）：as_tooltip() 以后不接鼠标、不显示状态。
@@ -32,7 +33,7 @@ func show_clip(c: ClipData, i: int = -1) -> void:
 	var genre: GenreData = Catalog.genre(c.genre)
 	(%Stripe as Control).self_modulate = part.color if part else Color.WHITE
 	(%Part as Label).text = part.tag() if part else str(c.part).to_upper()
-	(%Bars as Label).text = "%d 小节" % c.bars
+	(%Groove as Label).text = c.groove_title()
 	(%Title as Label).text = c.title
 	(%Value as Label).text = "+%d" % c.value
 	(%GenreText as Label).text = genre.title if genre else str(c.genre)
@@ -92,8 +93,8 @@ func _get_drag_data(_at: Vector2) -> Variant:
 		drag_refused.emit(self)
 		return null
 	var preview: DragPreview = (load(DRAG_PREVIEW) as PackedScene).instantiate()
-	# 拿卡片时鼠标在 Clip 第一小节的正中
-	var grab := Vector2(StudioGrid.BAR_W * 0.5 - StudioGrid.PAD.x, StudioGrid.TRACK_H * 0.5 - StudioGrid.PAD.y)
+	# 拿卡片时鼠标在 Clip 的正中
+	var grab: Vector2 = StudioGrid.slot_rect(0, 0).size * 0.5
 	preview.setup(clip, 0, grab)
 	set_drag_preview(preview)
 	return {"kind": &"card", "clip": clip, "card": index, "grab": grab, "preview": preview}

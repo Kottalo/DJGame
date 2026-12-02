@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="RuleData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/rule_data.gd" id="1_d2w6q"]
+
+[resource]
+script = ExtResource("1_d2w6q")
+id = &"riser_miss"
+title = "升调落空"
+kind = 8
+points = -30
+order = 5
+part = &"drum"
+clip = &"riser"

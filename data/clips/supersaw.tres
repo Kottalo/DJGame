@@ -9,7 +9,6 @@ id = &"supersaw"
 title = "超锯齿"
 part = &"lead"
 genre = &"trance"
-bars = 4
 value = 2
 effect = 5
 amount = 2.0

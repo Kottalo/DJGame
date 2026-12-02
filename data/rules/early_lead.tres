@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="RuleData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/rule_data.gd" id="1_svvau"]
+
+[resource]
+script = ExtResource("1_svvau")
+id = &"early_lead"
+title = "旋律太早"
+kind = 11
+points = -15
+order = 2
+part = &"lead"
+section = &"intro"

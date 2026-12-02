@@ -9,6 +9,6 @@ id = &"pluck"
 title = "拨弦"
 part = &"lead"
 genre = &"house"
-value = 4
+value = 3
 audio = ExtResource("1_t2sx8")
 price = 4

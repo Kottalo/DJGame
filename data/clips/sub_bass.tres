@@ -9,7 +9,6 @@ id = &"sub_bass"
 title = "次低音"
 part = &"bass"
 genre = &"techno"
-bars = 8
 effect = 1
 amount = 1.0
 effect_part = &"drum"

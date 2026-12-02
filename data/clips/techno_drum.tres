@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ClipData" format=3]
+
+[ext_resource type="AudioStream" path="res://assets/audio/clips/drum_techno.wav" id="1_6ha5p"]
+[ext_resource type="Script" path="res://scripts/data/clip_data.gd" id="2_kbshs"]
+
+[resource]
+script = ExtResource("2_kbshs")
+id = &"techno_drum"
+title = "工业鼓"
+part = &"drum"
+genre = &"techno"
+groove = &"four"
+value = 2
+effect = 1
+amount = 2.0
+effect_part = &"drum"
+audio = ExtResource("1_6ha5p")
+price = 5

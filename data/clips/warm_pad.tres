@@ -9,7 +9,6 @@ id = &"warm_pad"
 title = "暖铺底"
 part = &"pad"
 genre = &"trance"
-bars = 8
 effect = 6
 amount = 1.0
 audio = ExtResource("1_8mo0v")

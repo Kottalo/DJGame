@@ -3,9 +3,9 @@
 [ext_resource type="Script" path="res://screens/kit/track_head.gd" id="1"]
 
 [node name="TrackHead" type="MarginContainer"]
-custom_minimum_size = Vector2(180, 70)
+custom_minimum_size = Vector2(180, 80)
 offset_right = 180.0
-offset_bottom = 70.0
+offset_bottom = 80.0
 mouse_filter = 2
 theme_override_constants/margin_top = 3
 theme_override_constants/margin_bottom = 3

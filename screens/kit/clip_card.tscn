@@ -42,11 +42,11 @@ layout_mode = 2
 theme_type_variation = &"PartTag"
 text = "♪ 试听中"
 
-[node name="Bars" type="Label" parent="Col/Stripe/Row"]
+[node name="Groove" type="Label" parent="Col/Stripe/Row"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"PartTag"
-text = "4 小节"
+text = "四拍"
 horizontal_alignment = 2
 
 [node name="Body" type="MarginContainer" parent="Col"]

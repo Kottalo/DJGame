@@ -7,7 +7,7 @@
 两种 Clip 声音：
 - 跟着小节走的 Loop（GRID）：4 小节，和弦进行 Am–F–C–G 一小节一个。游戏里第 b 小节放的是 Loop 的第 b % 4 小节，
   所以 Clip 放在哪里都跟和弦对得上。每一小节自成一段：声音不跨过小节线（小节末尾淡到 0），任意拼接都不会爆音。
-- 一次性的（ONESHOT，效果类）：长度就是 Clip 的长度，从 Clip 开头放起（升调、冲击）。
+- 一次性的（ONESHOT，效果类）：长度就是 Clip 的长度（4 小节），从 Clip 开头放起（升调、冲击）。
 
 140 BPM 时一拍 18900 个采样、一小节 75600 个，都是整数，拼接不会越拼越偏。
 以后换成真的音频素材时，只要保持同样的 BPM、调和每小节的长度。
@@ -298,6 +298,31 @@ def drum_dubstep(rng):
     return bars
 
 
+def drum_techno(rng):
+    """工业鼓：四踩底鼓 + 跟在后面的低频轰鸣、反拍上金属味的开镲和敲击、十六分闭镲，第 2、4 拍一下闷的拍手。"""
+    bars = []
+    for b in range(4):
+        x = new_bar()
+        for s in (0, 4, 8, 12):
+            kick(x, s * STEP, 1.0, f0=140.0, f1=44.0, sweep=22.0, decay=6.5, length=0.4)
+            sine_note(x, s * STEP + STEP, STEP * 3 - 200, 44.0, 0.2, partials=((1, 1.0), (2, 0.25)),
+                      attack=0.03, decay=3.0, release=0.04, drive=1.5)
+        for s in range(16):
+            if s % 4 == 2:
+                hat(x, s * STEP, 0.26, rng, open_=True)
+                sine_note(x, s * STEP, STEP * 2, 540.0, 0.1, partials=((1, 1.0), (1.47, 0.7), (2.09, 0.5), (2.76, 0.3)),
+                          decay=26.0, release=0.01)
+            else:
+                hat(x, s * STEP, 0.15 if s % 2 else 0.07, rng)
+        for s in (4, 12):
+            clap(x, s * STEP, 0.32, rng)
+        if b == 3:
+            for s in (14, 15):
+                clap(x, s * STEP, 0.18 + 0.08 * (s - 14), rng)
+        bars.append(finish(x))
+    return bars
+
+
 def bass_trance(rng):
     """滚动贝斯：每拍后三个十六分（踩鼓那一下空出来）。"""
     bars = []
@@ -459,7 +484,8 @@ def vocal_futurebass(rng):
 
 # ---------------------------------------------------------------- 一次性的效果
 
-def fx_riser(rng, bars=2):
+def fx_riser(rng, bars=4):
+    """升调：噪音的带通从低扫到高、越来越响，底下一个往上滑的正弦，铺满整段（4 小节）。"""
     n = bars * BAR
     x = new_bar(n)
     sin, exp = math.sin, math.exp
@@ -480,17 +506,20 @@ def fx_riser(rng, bars=2):
     return [finish(x, 200)]
 
 
-def fx_impact(rng):
-    x = new_bar()
+def fx_impact(rng, bars=4):
+    """冲击：段落第一拍一下重的（下滑的次低音 + 噪音），尾巴拖两三秒，后面是静音。整段 4 小节长。"""
+    n = bars * BAR
+    x = new_bar(n)
     sin, exp = math.sin, math.exp
     ph = 0.0
-    for i in range(BAR):
+    tail = min(n, int(3.2 * SR))
+    for i in range(tail):
         t = i / SR
         ph += TAU * (34.0 + 40.0 * exp(-t * 8.0)) / SR
-        x[i] += 0.9 * sin(ph) * exp(-t * 2.2)
-    noise_hit(x, 0, 0.6, rng, 3.0, hp=0.6, lp=0.25, length=1.6)
-    noise_hit(x, 0, 0.25, rng, 1.2, hp=0.9, lp=0.08, length=1.7)
-    for i in range(BAR):
+        x[i] += 0.9 * sin(ph) * exp(-t * 1.6)
+    noise_hit(x, 0, 0.6, rng, 2.6, hp=0.6, lp=0.25, length=2.4)
+    noise_hit(x, 0, 0.25, rng, 1.0, hp=0.9, lp=0.08, length=3.0)
+    for i in range(tail):
         x[i] = math.tanh(1.3 * x[i])
     return [finish(x, 2000)]
 
@@ -569,6 +598,64 @@ def sfx_lose(rng):
     return [finish(x, 200)]
 
 
+def sfx_coin(rng):
+    """一小节结算时 Clip 往分数条送分：短促、亮的两个音。"""
+    x = new_bar(int(0.13 * SR))
+    sine_note(x, 0, int(0.05 * SR), mtof(95), 0.3, partials=((1, 1.0), (3, 0.2)), decay=20.0, release=0.005)
+    sine_note(x, int(0.045 * SR), len(x) - int(0.045 * SR), mtof(100), 0.3, partials=((1, 1.0), (3, 0.2)), decay=26.0, release=0.01)
+    return [finish(x, 40)]
+
+
+def sfx_bonus(rng):
+    """规则加分：往上跳的两个音，带一点泛音。"""
+    x = new_bar(int(0.38 * SR))
+    for k, m in enumerate((84, 91)):
+        start = int(k * 0.06 * SR)
+        sine_note(x, start, len(x) - start, mtof(m), 0.28, partials=((1, 1.0), (2, 0.35), (4, 0.1)), decay=9.0, release=0.02)
+    return [finish(x, 80)]
+
+
+def sfx_clash(rng):
+    """规则扣分（打架）：低音区挨着的两个音一起响，加一下闷的撞击。"""
+    x = new_bar(int(0.42 * SR))
+    for m in (40, 41):
+        saw_note(x, 0, len(x), mtof(m), 0.3, detunes=(-25.0, 25.0), cutoff=900.0, decay=6.0, release=0.05)
+    noise_hit(x, 0, 0.45, rng, 18.0, hp=0.5, lp=0.3, length=0.2)
+    kick(x, 0, 0.55, f0=120.0, f1=50.0, decay=10.0, length=0.3)
+    return [finish(x, 100)]
+
+
+def sfx_scratch(rng):
+    """搓碟（硬切、冷场）：噪音过带通，中心频率前后来回扫。"""
+    n = int(0.34 * SR)
+    x = new_bar(n)
+    sin = math.sin
+    low = band = 0.0
+    q = 0.25
+    for i in range(n):
+        p = i / n
+        c = 0.5 - 0.5 * math.cos(TAU * 1.5 * p)
+        f = 2.0 * sin(math.pi * (400.0 + 2600.0 * c) / SR)
+        v = rng.uniform(-1.0, 1.0)
+        low += f * band
+        high = v - low - q * band
+        band += f * high
+        env = min(1.0, i / (0.01 * SR)) * (1.0 - p) ** 0.6
+        x[i] = 0.8 * band * env
+    return [finish(x, 80)]
+
+
+def sfx_goal(rng):
+    """分数过了通关线：大三和弦往上跑，最后一个音拖长，上面一层亮的泛音。"""
+    x = new_bar(int(1.3 * SR))
+    for k, m in enumerate((72, 76, 79, 84, 88, 91)):
+        start = int(k * 0.06 * SR)
+        saw_note(x, start, len(x) - start, mtof(m), 0.16, detunes=(-9.0, 9.0), cutoff=3200.0, cutoff_env=2500.0,
+                 env_speed=5.0, decay=2.4, release=0.06)
+    sine_note(x, int(0.3 * SR), len(x) - int(0.3 * SR), mtof(96), 0.12, partials=((1, 1.0), (2, 0.3)), attack=0.05, decay=2.5, release=0.1)
+    return [finish(x, 200)]
+
+
 # ---------------------------------------------------------------- 输出
 
 # 名字 → (怎么做, 响度)。Clip 按平均响度（RMS，dBFS）对齐：鼓最响，铺底、琶音最轻，几轨叠起来大致平衡；
@@ -578,6 +665,7 @@ CLIPS = {
     "drum_house": (drum_house, -14.0),
     "drum_dnb": (drum_dnb, -15.0),
     "drum_dubstep": (drum_dubstep, -15.0),
+    "drum_techno": (drum_techno, -14.5),
     "bass_trance": (bass_trance, -17.0),
     "bass_dubstep": (bass_dubstep, -17.0),
     "bass_techno": (bass_techno, -17.0),
@@ -601,6 +689,11 @@ SFX = {
     "section_fail": (sfx_section_fail, 0.5),
     "win": (sfx_win, 0.5),
     "lose": (sfx_lose, 0.5),
+    "coin": (sfx_coin, 0.3),
+    "bonus": (sfx_bonus, 0.45),
+    "clash": (sfx_clash, 0.5),
+    "scratch": (sfx_scratch, 0.45),
+    "goal": (sfx_goal, 0.5),
 }
 
 

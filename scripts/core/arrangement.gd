@@ -1,6 +1,7 @@
 class_name Arrangement
 extends RefCounted
-## 编排：Tracklist 上摆了哪些 Clip。摆、挪、拿掉都走这里（查放不放得下），变了发 changed。
+## 编排：Tracklist（几轨 × 几段）的每一格放了哪个 Clip。一格放一个，摆、挪、拿掉都走这里，变了发 changed。
+## 挪到有 Clip 的格子：两个互换位置。
 
 signal changed
 
@@ -12,37 +13,37 @@ func _init(p_level: LevelData = null) -> void:
 	level = p_level
 
 
-## 放得下吗：不出界、不和同一轨的别的 Clip 重叠。ignore：挪的时候不算它自己。
-func can_place(clip: ClipData, track: int, start: int, ignore: Placement = null) -> bool:
-	if track < 0 or track >= level.tracks or start < 0 or start + clip.bars > level.bars:
-		return false
-	for p: Placement in placements:
-		if p != ignore and p.overlaps(track, start, clip.bars):
-			return false
-	return true
+func in_range(track: int, slot: int) -> bool:
+	return track >= 0 and track < level.tracks and slot >= 0 and slot < level.slots()
 
 
-## 把起点夹进轨道里：拖到最后几小节时往回靠，不算放不下。
-func clamp_start(clip: ClipData, start: int) -> int:
-	return clampi(start, 0, maxi(0, level.bars - clip.bars))
+## 这一格能不能放新的：在 Tracklist 里，而且空着。
+func can_place(track: int, slot: int) -> bool:
+	return in_range(track, slot) and at(track, slot) == null
 
 
 ## 放一个。放不下返回 null。
-func place(clip: ClipData, track: int, start: int, card: int = -1) -> Placement:
-	if not can_place(clip, track, start):
+func place(clip: ClipData, track: int, slot: int, card: int = -1) -> Placement:
+	if not can_place(track, slot):
 		return null
-	var p := Placement.new(clip, track, start, card)
+	var p := Placement.new(clip, track, slot, card)
 	placements.append(p)
 	changed.emit()
 	return p
 
 
-## 挪到别处。放不下就不动，返回 false。
-func move(p: Placement, track: int, start: int) -> bool:
-	if not can_place(p.clip, track, start, p):
+## 挪到别的格子；那一格有 Clip 的话两个互换。出界返回 false。
+func move(p: Placement, track: int, slot: int) -> bool:
+	if not in_range(track, slot) or not placements.has(p):
 		return false
+	if p.track == track and p.slot == slot:
+		return true
+	var other: Placement = at(track, slot)
+	if other:
+		other.track = p.track
+		other.slot = p.slot
 	p.track = track
-	p.start = start
+	p.slot = slot
 	changed.emit()
 	return true
 
@@ -64,22 +65,22 @@ func is_empty() -> bool:
 	return placements.is_empty()
 
 
-## 第 track 轨第 bar 小节上的 Clip（没有返回 null）。
-func at(track: int, bar: int) -> Placement:
+## 第 track 轨第 slot 段的 Clip（没有返回 null）。
+func at(track: int, slot: int) -> Placement:
 	for p: Placement in placements:
-		if p.track == track and p.covers(bar):
+		if p.track == track and p.slot == slot:
 			return p
 	return null
 
 
+## 第 slot 段的 Clip，按轨道从上到下。
+func column(slot: int) -> Array[Placement]:
+	return Scorer.column(placements, slot)
+
+
 ## 第 bar 小节里在响的 Clip，按轨道从上到下。
 func playing_at(bar: int) -> Array[Placement]:
-	var out: Array[Placement] = []
-	for p: Placement in placements:
-		if p.covers(bar):
-			out.append(p)
-	out.sort_custom(func(a: Placement, b: Placement) -> bool: return a.track < b.track)
-	return out
+	return column(bar / ClipData.BARS)
 
 
 ## 唱片箱里的第 card 张放了几次。

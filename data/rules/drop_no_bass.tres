@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="RuleData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/rule_data.gd" id="1_owaft"]
+
+[resource]
+script = ExtResource("1_owaft")
+id = &"drop_no_bass"
+title = "高潮没低音"
+kind = 12
+points = -20
+order = 6
+part = &"bass"
+section = &"drop"

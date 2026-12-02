@@ -1,6 +1,7 @@
 class_name LevelData
 extends Resource
-## 一场演出（关卡）：给一个 Tracklist（几轨 × 几小节、分几段、哪段有要求）和目标分。一场一个 .tres，在 data/levels/。
+## 一场演出（关卡）：给一个 Tracklist（几轨 × 几段，一段 4 小节；每段是前奏、铺垫……哪段有要求）和目标分（通关线）。
+## 一场一个 .tres，在 data/levels/。Tracklist 的一格 = 一轨里的一段，正好放一个 Clip（Clip 一律 4 小节，ClipData.BARS）。
 
 @export var id: StringName
 ## “第 1 场”
@@ -10,11 +11,21 @@ extends Resource
 @export var bpm: int = 140
 @export var key_name: String = "A 小调"
 @export var bars: int = 16
-@export var tracks: int = 5
-## 目标分：演出结束时总分到了就算过关。
+@export var tracks: int = 4
+## 目标分（通关线）：演出结束时总分到了才算通关。
 @export var target: int = 100
-## 段落（按 start 排好，连起来盖满全部小节）。
+## 段落（按 start 排好，一段 4 小节，连起来盖满全部小节）。
 @export var sections: Array[SectionData] = []
+
+
+## 几段（Tracklist 有几列）。
+func slots() -> int:
+	return bars / ClipData.BARS
+
+
+## 第 slot 段（0 起）是哪个段落（没有返回 null）。
+func section_of(slot: int) -> SectionData:
+	return section_at(slot * ClipData.BARS)
 
 
 ## 这一小节在哪一段（不在任何段里返回 null）。

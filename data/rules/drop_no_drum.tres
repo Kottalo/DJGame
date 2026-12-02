@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="RuleData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/rule_data.gd" id="1_0bjvr"]
+
+[resource]
+script = ExtResource("1_0bjvr")
+id = &"drop_no_drum"
+title = "高潮没鼓"
+kind = 12
+points = -30
+order = 5
+part = &"drum"
+section = &"drop"

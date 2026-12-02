@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="RuleData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/rule_data.gd" id="1_sbph4"]
+
+[resource]
+script = ExtResource("1_sbph4")
+id = &"fade_out"
+title = "收尾渐出"
+kind = 14
+points = 20
+order = 8
+section = &"outro"
+section2 = &"drop"

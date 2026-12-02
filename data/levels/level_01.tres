@@ -30,5 +30,5 @@ script = ExtResource("1_r1f35")
 id = &"level_01"
 title = "第 1 场"
 venue = "地下室"
-target = 250
+target = 400
 sections = Array[ExtResource("2_55y67")]([SubResource("Resource_6jrhh"), SubResource("Resource_edcfl"), SubResource("Resource_vjtlv"), SubResource("Resource_y1woe")])

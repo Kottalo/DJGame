@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="RuleData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/rule_data.gd" id="1_6v2gg"]
+
+[resource]
+script = ExtResource("1_6v2gg")
+id = &"bass_clash"
+title = "低音打架"
+kind = 1
+points = -20
+order = 1
+part = &"bass"

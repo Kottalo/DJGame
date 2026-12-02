@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="RuleData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/rule_data.gd" id="1_mwrof"]
+
+[resource]
+script = ExtResource("1_mwrof")
+id = &"busy_open"
+title = "前奏太满"
+kind = 13
+points = -20
+order = 3
+section = &"intro"

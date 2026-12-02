@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="RuleData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/rule_data.gd" id="1_oqfd7"]
+
+[resource]
+script = ExtResource("1_oqfd7")
+id = &"detonate"
+title = "引爆"
+kind = 4
+points = 40
+order = 1
+clip = &"riser"
+clip2 = &"impact"

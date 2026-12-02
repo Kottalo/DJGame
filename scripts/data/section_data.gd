@@ -1,6 +1,6 @@
 class_name SectionData
 extends Resource
-## 关卡里的一段（前奏、铺垫、高潮……）。放在 LevelData.sections 里（关卡 .tres 的子资源）。
+## 关卡里的一段（前奏、铺垫、高潮……），4 小节，Tracklist 的一列。放在 LevelData.sections 里（关卡 .tres 的子资源）。
 ## 有要求的段落：这一段里只要有一个 Clip 合要求（音部对；写了风格的话风格也要对），就算达成。
 
 const TITLES := {&"intro": "前奏", &"build": "铺垫", &"drop": "高潮", &"break": "间奏", &"outro": "尾声"}
@@ -29,6 +29,11 @@ func has_need() -> bool:
 ## 段落后面那一小节（不含）。
 func end() -> int:
 	return start + bars
+
+
+## 第几段（Tracklist 的第几列，0 起）。
+func slot() -> int:
+	return start / ClipData.BARS
 
 
 func has_bar(bar: int) -> bool:

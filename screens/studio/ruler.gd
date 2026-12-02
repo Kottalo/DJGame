@@ -1,5 +1,6 @@
 extends Control
-## 编排区的小节尺：小节号、拍子刻度；演奏时正在放的小节号亮起来，播放头的位置画一个小三角。宽度和格子一样（StudioGrid.BAR_W）。
+## 编排区的小节尺：小节号、拍子刻度（每段开头的刻度长一点）；演奏时正在放的小节号亮起来，播放头的位置画一个小三角。
+## 宽度和格子一样（StudioGrid.BAR_W）。
 
 @export var number_color := Color(0.42, 0.447, 0.522)
 @export var now_color := Color(0.224, 0.835, 1)
@@ -33,7 +34,8 @@ func _draw() -> void:
 	var base: float = size.y - 7.0
 	for b: int in level.bars:
 		var x: float = b * w
-		draw_line(Vector2(x, size.y - 9.0), Vector2(x, size.y), tick_color, 1.0)
+		var slot_tick: bool = b % ClipData.BARS == 0
+		draw_line(Vector2(x, 2.0 if slot_tick else size.y - 9.0), Vector2(x, size.y), tick_color, 2.0 if slot_tick else 1.0)
 		for k: int in range(1, StudioGrid.BEATS):
 			var bx: float = x + k * w / StudioGrid.BEATS
 			draw_line(Vector2(bx, size.y - 4.0), Vector2(bx, size.y), tick_color, 1.0)
