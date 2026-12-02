@@ -4,6 +4,23 @@
 图片不进仓库（预览图在 `shots/icons_round1.png`，不进 git）；这里只记编号和作者，用到游戏里要署名。
 编号上的链接是 Flaticon 的预览图（512 px）。
 
+## 用户挑定的（2026-12-02，在选项单网页上挑的）
+
+| 音部 | 选 | 是什么 | Flaticon 编号 | 作者 |
+|---|---|---|---|---|
+| Drum | A | 小鼓和鼓棒 | 18726203 | IdeaGrafc |
+| Bass | C | 贝斯吉他 | 11803830 | muh zakaria |
+| Lead | B | 电吉他 | 4570129 | Yellow Frog Factory |
+| Chord | A | 琴键 | 657528 | Stockio |
+| Pad | C | 叠起来的层 | 8860853 | Amazona Adorada |
+| Arp | B | 递增的柱子 | 5444054 | Karacis |
+| Vocal | A | 话筒 | 709682 | Kiranshastry |
+| FX | A | 闪光 | 7711234 | kornkun |
+
+接下来让 SpriteCook 照着这些生成正式的图标（一次一张，先出一张定风格）。
+
+## 全部候选
+
 | 音部 | 候选 | 是什么 | Flaticon 编号 | 名字 | 作者 | 风格 |
 |---|---|---|---|---|---|---|
 | Drum | A | 小鼓和鼓棒 | [18726203](https://cdn-icons-png.flaticon.com/512/18726/18726203.png) | Drum | IdeaGrafc | black fill |

@@ -31,7 +31,12 @@ GitHub：私有仓库 `Kottalo/DJGame`（2026-12-02 建的），分支 `main`。
   黄色的光改成琥珀色（淡黄在深蓝上发橄榄绿）；字放大（用户的屏幕见下面）。Ctrl+D 切发光 / Clip 卡片（渐变、平涂、深色）/ 面板的角 / 背景。
   用户看了说 Clip 卡片“用 B 是对了”（B = 平涂，已经是默认），接着挑图标。
 - 图标（2026-12-02）：第 1 轮候选发给用户了：8 个音部各 4 个（A–D），从 Flaticon 找的黑色单色图标，预览图 `shots/icons_round1.png`（不进 git），
-  编号和作者记在 `docs/ui/icon_candidates.md`。等用户按“音部 + 字母”挑；挑定以后让 SpriteCook 照着生成正式的图标（一次一张），再放进卡片（`NeonTile.set_icon`）。
+  编号和作者记在 `docs/ui/icon_candidates.md`。用户在选项单网页上挑定了（Drum A、Bass C、Lead B、Chord A、Pad C、Arp B、Vocal A、FX A，表在同一个文件）；
+  接着让 SpriteCook 照着生成正式的图标（一次一张，先出一张定风格），再放进卡片（`NeonTile.set_icon`）。
+- Technic（2026-12-02，选项单上用户写的）：不是图标的问题，是 Technic 的牌不好看，**换成唱片的样子，让 SpriteCook 设计**。
+  扣分的规则（打架、冷场、硬切……）留着、一直生效；Technic 用来绕开或者反过来利用它们。DJ 手法当 Technic（Beatmatch、Spinback……）用户这次没选，先不做。
+- 选项单网页（Artifact，只有用户能开）：`https://claude.ai/artifact/M1ZocqakiqYEa1wnXgCVu6`。用户说过“弄个网页来收集我的选项”；
+  用户按保存以后，选择在它的数据库 `picks/latest`（`ArtifactData` get）。页面的源文件和裁好的候选图在临时文件夹，不进仓库。
   还没挑的图标：金币、Technic 栏和 Clip 栏的小图标、轨道头、每张 Technic 自己的图标。
   还没做：字体（给候选挑）、接进编排画面（顺便把代码里的 crate / 唱片箱改名 Clip 栏）、Technic 的数据和商店、Live 开场过渡。
 - 没做：商店和钱币、关卡之间的进度、第 2 场以后的关卡、正式美术和声音。
