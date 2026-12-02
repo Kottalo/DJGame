@@ -199,9 +199,9 @@ func _check_colors() -> void:
 	for clip: ClipData in Game.crate:
 		parts[clip.part] = true
 	ok(boxes.size() == parts.size(), "同音部的卡片共用一份 StyleBox（%d 种音部，%d 份）" % [parts.size(), boxes.size()])
-	var gradient: NeonStyleBox = s.clip_tiles()[0].shape_box()
-	ok(not gradient.fill_top.is_equal_approx(gradient.fill_bottom) and gradient.fill_bottom.get_luminance() < gradient.fill_top.get_luminance(),
-		"渐变：底下比上面深（%s → %s）" % [gradient.fill_top.to_html(false), gradient.fill_bottom.to_html(false)])
+	var flat: NeonStyleBox = s.clip_tiles()[0].shape_box()
+	ok(look.tile == NeonLook.Tile.FLAT and flat.fill_top.is_equal_approx(flat.fill_bottom),
+		"默认是平涂（用户定的）：上下一个颜色（%s）" % flat.fill_top.to_html(false))
 
 
 func _check_hover() -> void:
@@ -262,15 +262,15 @@ func _check_knobs() -> void:
 	ok(is_equal_approx(board.glow_strength, glow_full * 0.5) and is_equal_approx(tile.glow_box().glow_strength, 0.5), "发光弱：一半")
 	s.set_glow(1.0)
 	ok(is_equal_approx(board.glow_strength, glow_full) and is_equal_approx(tile.glow_box().glow_strength, 1.0), "发光强：回到主题里的值")
-	s.set_tile(NeonLook.Tile.FLAT)
-	ok(tile.shape_box().fill_top.is_equal_approx(tile.shape_box().fill_bottom), "Clip 卡片平涂：上下一个颜色")
-	await _check_layout("平涂")
+	s.set_tile(NeonLook.Tile.GRADIENT)
+	ok(tile.shape_box().fill_bottom.get_luminance() < tile.shape_box().fill_top.get_luminance(), "Clip 卡片渐变：底下比上面深")
+	await _check_layout("渐变")
 	s.set_tile(NeonLook.Tile.DARK)
 	ok(tile.shape_box().fill_top.get_luminance() < 0.2 and (tile.get_node("%Name") as Label).self_modulate.is_equal_approx(Color.WHITE),
 		"Clip 卡片深色：深色的底、白字")
 	await _check_layout("深色")
-	s.set_tile(NeonLook.Tile.GRADIENT)
-	ok(not tile.shape_box().fill_top.is_equal_approx(tile.shape_box().fill_bottom), "Clip 卡片渐变：回来")
+	s.set_tile(NeonLook.Tile.FLAT)
+	ok(tile.shape_box().fill_top.is_equal_approx(tile.shape_box().fill_bottom), "Clip 卡片平涂：回来，上下一个颜色")
 	var grid_slot: NeonSlot = null
 	var technic_slot: NeonSlot = null
 	for node: Node in s.get_tree().get_nodes_in_group(&"neon_slot"):
@@ -309,7 +309,7 @@ func _check_debug_panel() -> void:
 	ok(overlay.is_open() and get_tree().paused and panel.has_node("%GlowOff"), "Ctrl+D：打开 mockup 自己的面板，游戏暂停")
 	await _check_layout_of(panel, "调试面板")
 	ok((panel.get_node("%GlowHigh") as Button).button_pressed and (panel.get_node("%BgGrid") as Button).button_pressed
-		and (panel.get_node("%TileGradient") as Button).button_pressed, "按下的按钮对上现在的样子")
+		and (panel.get_node("%TileFlat") as Button).button_pressed, "按下的按钮对上现在的样子")
 	_press(panel.get_node("%GlowOff"))
 	await _frames(2)
 	ok(is_zero_approx(look.glow) and (panel.get_node("%GlowOff") as Button).button_pressed, "按“发光 关”：生效")
@@ -321,7 +321,7 @@ func _check_debug_panel() -> void:
 	ok(look.tile == NeonLook.Tile.DARK and (panel.get_node("%TileDark") as Button).button_pressed, "按“深色”：生效")
 	_press(panel.get_node("%GlowHigh"))
 	_press(panel.get_node("%CornerCut"))
-	_press(panel.get_node("%TileGradient"))
+	_press(panel.get_node("%TileFlat"))
 	await _frames(2)
 	_key(KEY_ESCAPE)
 	await _wait(0.3)

@@ -5,7 +5,7 @@ extends Control
 ## - 形状、描边多粗、光多大在主题的 TileShape / TileGlow（NeonStyleBox）；颜色按音部算（NeonLook.paint），
 ##   每种音部一份上好色的 StyleBox（NeonLook 记着，同音部的卡片共用）。
 ## - 平时光淡一些，鼠标停上去卡片抬起来、亮一点、光亮起来。
-## - 图标还是占位（音部的头一个字母），正式的从 Flaticon 找来给用户挑。
+## - 图标：set_icon() 给一张白色、透明底的贴图（颜色跟着卡片的字）；没给就显示音部的头一个字母（占位）。
 
 const HOVER_LIFT := 6.0
 const HOVER_TIME := 0.14
@@ -55,9 +55,21 @@ func apply_look(look: NeonLook) -> void:
 	(%Genre as Label).self_modulate = Color(paint.ink, 0.85)
 	(%Icon as Control).self_modulate = paint.chip
 	(%Letter as Label).self_modulate = paint.letter
+	(%Glyph as CanvasItem).self_modulate = paint.letter
 	var shadow: Color = TEXT_SHADOW if paint.text_shadow else Color(0, 0, 0, 0)
 	for label: Label in [%Part, %Name, %Genre] as Array[Label]:
 		label.add_theme_color_override(&"font_shadow_color", shadow)
+
+
+## 图标：白色、透明底的贴图（只用它的形状，颜色跟着卡片的字）。给 null 就回到显示字母。
+func set_icon(texture: Texture2D) -> void:
+	(%Glyph as TextureRect).texture = texture
+	(%Glyph as Control).visible = texture != null
+	(%Letter as Control).visible = texture == null
+
+
+func has_icon() -> bool:
+	return (%Glyph as Control).visible
 
 
 func shape_box() -> NeonStyleBox:

@@ -28,14 +28,22 @@ GitHub：私有仓库 `Kottalo/DJGame`（2026-12-02 建的），分支 `main`。
 - 用户要用 StyleBox 把设计图复刻出来，做成 procedural（“免得中途要改细节”）：霓虹 mockup `mockups/neon_studio.tscn`（F6，还没接进游戏），
   照 concept_neon_03 搭，只有样子和悬停。第 1 版用 StyleBoxFlat，用户说“Clip 卡片的光太糟糕，影子也不好，Clip 的角要圆角，整体还是欠缺美感”。
   第 2 版（2026-12-02）：自己写的 `NeonStyleBox`（渐变底色、渐变描边、指数衰减的光）换掉 StyleBoxFlat；Clip 卡片圆角、颜色往蓝紫渐变；
-  黄色的光改成琥珀色（淡黄在深蓝上发橄榄绿）；字放大（用户的屏幕见下面）。Ctrl+D 切发光 / Clip 卡片（渐变、平涂、深色）/ 面板的角 / 背景。等用户看。
-  还没做：正式图标（Flaticon 找来给用户挑）、字体（给候选挑）、接进编排画面（顺便把代码里的 crate / 唱片箱改名 Clip 栏）、Technic 的数据和商店、Live 开场过渡。
+  黄色的光改成琥珀色（淡黄在深蓝上发橄榄绿）；字放大（用户的屏幕见下面）。Ctrl+D 切发光 / Clip 卡片（渐变、平涂、深色）/ 面板的角 / 背景。
+  用户看了说 Clip 卡片“用 B 是对了”（B = 平涂，已经是默认），接着挑图标。
+- 图标（2026-12-02）：第 1 轮候选发给用户了：8 个音部各 4 个（A–D），从 Flaticon 找的黑色单色图标，预览图 `shots/icons_round1.png`（不进 git），
+  编号和作者记在 `docs/ui/icon_candidates.md`。等用户按“音部 + 字母”挑；挑定以后让 SpriteCook 照着生成正式的图标（一次一张），再放进卡片（`NeonTile.set_icon`）。
+  还没挑的图标：金币、Technic 栏和 Clip 栏的小图标、轨道头、每张 Technic 自己的图标。
+  还没做：字体（给候选挑）、接进编排画面（顺便把代码里的 crate / 唱片箱改名 Clip 栏）、Technic 的数据和商店、Live 开场过渡。
 - 没做：商店和钱币、关卡之间的进度、第 2 场以后的关卡、正式美术和声音。
 
 ## 这个项目的规则
 - 叫法（用户定的，2026-12-02）：可以买的、改结算规则的牌叫 **Technic**（不叫 Relic / 遗物 / Joker）；放 Clip 的那一栏叫 **Clip**（不叫 Crate / 唱片箱）。
   画面上的字、新写的代码和文档都用这两个名字。旧代码里的 crate / 唱片箱还没改，接新 UI 时一起改。
-- Clip 卡片是圆角（用户定的，2026-12-02）。面板的角（切角 / 圆角 / 直角）还没定，在霓虹 mockup 的 Ctrl+D 里切。
+- Clip 卡片是圆角、平涂（一整块提亮的音部色；用户定的，2026-12-02）。面板的角（切角 / 圆角 / 直角）还没定，在霓虹 mockup 的 Ctrl+D 里切。
+- 图标照全局规矩来：不自己画，去 Flaticon 找候选。Flaticon 的搜索页用命令抓会被拦（403），用应用里的浏览器打开，
+  读 `li.icon--item` 的 data-id / data-name / data-author_name（`data-premium="0"` 是免费的）；预览图是
+  `https://cdn-icons-png.flaticon.com/512/<编号去掉后三位>/<编号>.png`（128 的把 512 换成 128），能直接下载。
+  图标在游戏里是白色、透明底的贴图，用 modulate 上色（`icon_option.gd` 的 `load_mask` 把黑色的候选图转成这样）。
 - 用户的屏幕是 1366×768：游戏最大化以后只有设计尺寸的 64% 左右（约 1232×693）。字在设计稿上至少 17 px（到屏幕上约 11 px），
   调样子的时候除了 1920×1080 的截图，再按 `--shot-size 1232x693` 截一张看实际的样子。
 - 霓虹 UI 的样子用 `NeonStyleBox`（`mockups/neon/neon_style_box.gd`），不用 StyleBoxFlat 的 shadow 当光（线性淡出，叠在一起发脏）。
@@ -55,6 +63,8 @@ GitHub：私有仓库 `Kottalo/DJGame`（2026-12-02 建的），分支 `main`。
   `python -I tools/offscreen.py GODOT -- --path . res://mockups/neon_studio.tscn -- --shot shots/名字.png`
   可以再带 `--shot-do "set_tile=2;set_corner=1"`（截图前调画面的方法）、`--shot-hover "x,y"`、`--shot-size 1232x693`（用户屏幕上的大小）。
   `--shot` 是 `debug/debug_tools.gd` 里的，任何画面都能截；要真的渲染，所以只通过 `tools/offscreen.py` 跑，不直接跑（会弹窗）。
+- 图标候选的预览图（清单 JSON 的格式见 `mockups/icon_picker.gd`；候选图放在仓库外面）：
+  `python -I tools/offscreen.py GODOT -- --path . res://mockups/icon_picker.tscn -- --icons <清单.json> --shot shots/icons.png`
 - 所有脚本编一遍：`GODOT --headless --path . -s res://tools/parse_scripts.gd`
 - 估一场的分数范围：`GODOT --headless --path . -s res://tools/level_sim.gd -- level_01 [one_use|reuse]`
 - 重新生成占位声音：`python -I tools/gen_audio.py`
@@ -70,6 +80,8 @@ GitHub：私有仓库 `Kottalo/DJGame`（2026-12-02 建的），分支 `main`。
   主题 `neon_theme.tres`（每个面板的形状、渐变、描边、光、字号）、背景 `neon_bg.tres`（shader 参数）、
   `neon_look.gd` / `.tres`（`NeonLook`：旋钮，和 Clip 卡片的颜色怎么从音部颜色算）、小场景（卡片 `neon_tile`、虚线空位 `neon_slot`、段头、轨道头、段得分、Technic）、
   它自己的调试面板（场景有 `debug_panel_scene()` 时 `debug_overlay` 换成它）。
+- `mockups/icon_picker.tscn` + `.gd`：挑图标用的预览画面（每个音部一行，候选放大 + 放进真的 Clip 卡片里）；一行、一格是 `mockups/neon/icon_row`、`icon_option`。
 - `tools/offscreen.py`：在看不见的桌面上跑 Godot（不弹窗截图用）。`shots/`：截图（不进 git）。
+- `docs/ui/icon_candidates.md`：图标候选的 Flaticon 编号和作者（挑定的要署名）。
 - `docs/ui/`：SpriteCook 出的设计图（`docs/.gdignore`：Godot 不导入）。
 - `debug/`：调试工具、调试面板（Ctrl+D）、`checks/`（画面自测）。`tests/`：规则测试。`tools/`：上面的命令。

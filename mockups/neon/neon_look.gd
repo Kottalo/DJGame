@@ -2,7 +2,7 @@ class_name NeonLook
 extends Resource
 ## 霓虹 mockup 的几个“旋钮”（Ctrl+D 里切的就是这些），和 Clip 卡片的颜色怎么从音部颜色算出来。
 ## - Clip 卡片：颜色从音部数据（data/parts/ 的 color）来。paint() 算出一张卡片要用的几个颜色：
-##   渐变（上面是提亮的音部色，往下颜色偏向蓝紫、压暗一些）/ 平涂 / 深色（深色玻璃底、霓虹色的边和字）。
+##   平涂（用户定的默认：一整块提亮的音部色）/ 渐变（往下颜色偏向蓝紫、压暗一些）/ 深色（深色玻璃底、霓虹色的边和字）。
 ## - 发光：主题里每个 NeonStyleBox 的 glow_strength 乘上 glow。
 ## - 面板的角：切角 / 圆角 / 直角（Clip 卡片不跟着变：用户定了 Clip 是圆角）。
 ## - 背景：纯色 / 加光晕 / 光晕加透视网格。
@@ -19,7 +19,8 @@ const NIGHT := Color(0.04, 0.055, 0.15)
 ## 渐变往哪个色相偏（蓝紫）。
 const DEEP_HUE := 0.72
 
-@export var tile: Tile = Tile.GRADIENT
+## 用户定了平涂（2026-12-02）；另外两种还留在 Ctrl+D 里。
+@export var tile: Tile = Tile.FLAT
 ## 音部颜色提亮：饱和度至少这么多、亮度至少这么多（数据里的颜色偏柔和，霓虹要更艳）。灰的（FX）不加饱和度。
 @export_range(0.0, 1.0) var min_saturation: float = 0.74
 @export_range(0.0, 1.0) var min_value: float = 0.98

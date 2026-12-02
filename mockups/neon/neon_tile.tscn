@@ -78,6 +78,23 @@ text = "D"
 horizontal_alignment = 1
 vertical_alignment = 1
 
+[node name="GlyphMargin" type="MarginContainer" parent="Body/Margin/Row/Icon"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 13
+theme_override_constants/margin_top = 13
+theme_override_constants/margin_right = 13
+theme_override_constants/margin_bottom = 13
+
+[node name="Glyph" type="TextureRect" parent="Body/Margin/Row/Icon/GlyphMargin"]
+unique_name_in_owner = true
+visible = false
+texture_filter = 4
+layout_mode = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
 [node name="Text" type="VBoxContainer" parent="Body/Margin/Row"]
 layout_mode = 2
 size_flags_horizontal = 3
