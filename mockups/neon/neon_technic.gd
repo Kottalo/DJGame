@@ -6,7 +6,8 @@ extends Control
 ## - 效果写在 tooltip 里（neon_technic_tip）：固定贴在牌下面，放不下换方向（ui/tip_layer.gd 的 _tooltip_anchor）。
 ## - 鼠标停上去：长条亮一点，唱片外面的光亮起来。
 ## 每张牌一个颜色：唱片的圆标和光、长条（self_modulate 染整块）、名字、tooltip 都用它；圆标上的图标用深色。
-## 霓虹 mockup 里先拿现有的规则当示例；圆标里的图（卡牌那种图片，契合霓虹风格）还没生成，先放名字的头一个字。
+## 有图（set_art：卡牌那种图片，潮流漫画风、粗轮廓线）的牌是画片唱片：图铺满整张唱片，中间一个小孔，没有圆标；
+## 没图的先在圆标里放名字的头一个字。霓虹 mockup 里先拿现有的规则当示例。
 
 ## 圆标上的图标 / 字用这张牌的颜色压暗多少（圆标是亮的，图标用深色才看得清）。
 const MARK_DARKEN := 0.78
@@ -52,7 +53,7 @@ func set_icon(texture: Texture2D) -> void:
 	(%Letter as CanvasItem).visible = texture == null
 
 
-## 圆标上的图（卡牌那种图片，圆形构图）：给了就画在唱片的圆标上、不显示字；给 null 回到纯色圆标 + 字。
+## 唱片上的图（卡牌那种图片，铺满整张、主体在正中间）：给了就铺满整张唱片（画片唱片）、不显示字；给 null 回到纯色圆标 + 字。
 func set_art(texture: Texture2D) -> void:
 	vinyl().set_shader_parameter(&"label_art", texture)
 	vinyl().set_shader_parameter(&"has_art", 1.0 if texture else 0.0)

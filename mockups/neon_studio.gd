@@ -22,7 +22,7 @@ const LOOK := preload("res://mockups/neon/neon_look.tres")
 const PANEL := "res://mockups/neon/neon_debug_panel.tscn"
 ## 示例 Technic：先拿这几条规则来摆样子。
 const SAMPLE_TECHNICS: Array[StringName] = [&"lock_in", &"detonate", &"flow"]
-## 示例 Technic 圆标上的图（卡牌那种图片，SpriteCook 生成；用户定的风格，2026-12-02 先出一张看）。没有的还是字。
+## 示例 Technic 唱片上的图（卡牌那种图片，潮流漫画风、粗轮廓线，SpriteCook 出方形、shader 裁成圆铺满唱片）。没有的还是圆标 + 字。
 const SAMPLE_ART := {&"detonate": preload("res://ui/technic_art/detonate.png")}
 const TECHNIC_SLOTS := 5
 ## 有角的面板（[名字, 类型]）：“面板的角”旋钮换它们的角（切角 / 圆角 / 直角）。

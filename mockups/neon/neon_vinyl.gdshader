@@ -2,6 +2,7 @@ shader_type canvas_item;
 // 一张黑胶唱片（Technic 用）：画在一个正方形的 ColorRect 上，唱片在正中间，四周留出一圈画外面的光。
 // 由外到里：外面一圈这张牌颜色的光 → 唱片边上一圈亮边 → 黑色的纹路（一圈圈细纹 + 两道对着的反光）
 // → 中间彩色的圆标（中心亮、边上暗，往纹路上透一点光）→ 中心的小孔。
+// 有图（has_art）的时候换成画片唱片：图铺满整张唱片，见下面 label_art。
 // 尺寸都是 UV 里的半径（0.5 = 正方形的边）。颜色（accent）每张牌不同，材质是 local_to_scene 的。
 
 uniform vec4 accent : source_color = vec4(1.0, 0.3, 0.8, 1.0);
@@ -22,11 +23,19 @@ uniform float glow = 0.55;
 uniform float glow_size = 0.03;
 // 圆标往纹路上透的光。
 uniform float label_bleed = 0.35;
-// 圆标上的图（卡牌那种图片，SpriteCook 生成的，圆形构图）：has_art 是 1 就画图，不画纯色的圆标。
+// 有图的唱片（画片唱片，用户 2026-12-02 定的）：图（卡牌那种图片，SpriteCook 生成的，铺满整张、主体在正中间）
+// 铺满整张唱片，不画彩色圆标；纹路和反光淡淡地压在图上，边上一圈黑边，中间一个小孔。has_art 是 1 就这样画。
 uniform sampler2D label_art : source_color, filter_linear_mipmap;
 uniform float has_art = 0.0;
-// 图里那个圆的半径（贴图的边是 0.5）：圆标正好框住它。
-uniform float art_radius = 0.47;
+// 唱片框住图的多大一块（从图的中心量的半径，贴图的边是 0.5）。
+uniform float art_radius = 0.46;
+// 中间的小孔（有图的时候）。
+uniform float art_hole = 0.035;
+// 压在图上的纹路、反光多重（比没图的唱片淡，图要看得清）。
+uniform float art_grooves = 0.12;
+uniform float art_sheen = 0.18;
+// 边上那圈黑边多宽。
+uniform float art_edge = 0.026;
 
 void fragment() {
 	vec2 p = UV - 0.5;
@@ -59,15 +68,26 @@ void fragment() {
 
 	// 圆标：中心亮、边上暗，最外面一圈细的深色边。
 	vec3 lab = mix(accent.rgb * 1.2, accent.rgb * 0.78, smoothstep(0.0, label, r));
-	if (has_art > 0.5) {
-		lab = texture(label_art, p / label * art_radius + 0.5).rgb;
-		// 图的边上一圈这张牌颜色的细边。
-		lab = mix(lab, accent.rgb, smoothstep(label - 0.016, label - 0.006, r));
-	}
 	lab = mix(lab, accent.rgb * 0.45, smoothstep(label - 0.006, label - 0.0, r));
 
 	vec3 col = mix(vinyl, lab, label_mask);
 	col = mix(col, vec3(0.02, 0.02, 0.03), hole_mask);
+
+	if (has_art > 0.5) {
+		vec3 art = texture(label_art, p / disc * art_radius + 0.5).rgb;
+		// 纹路（孔边上和黑边里没有）、两道反光。
+		float art_zone = smoothstep(art_hole + 0.02, art_hole + 0.04, r);
+		art *= 1.0 - art_grooves * mix(0.5, fine, fade) * art_zone;
+		art += mix(vec3(1.0), accent.rgb, 0.35) * art_sheen * s * art_zone;
+		// 边上一圈黑边，外面再一圈亮边。
+		art = mix(art, vec3(0.03, 0.03, 0.045), smoothstep(disc - art_edge - aa, disc - art_edge + aa, r));
+		art += vec3(0.16) * rim;
+		// 中间的小孔：一圈黑边（和图的粗轮廓线一样），里面是夜空的深蓝。
+		float hole_ring = 1.0 - smoothstep(art_hole + 0.01 - aa, art_hole + 0.01 + aa, r);
+		art = mix(art, vec3(0.02, 0.02, 0.03), hole_ring);
+		art = mix(art, vec3(0.05, 0.05, 0.13), 1.0 - smoothstep(art_hole - aa, art_hole + aa, r));
+		col = art;
+	}
 
 	// 外面的光（指数衰减，只在唱片外面）。
 	float halo = glow * exp(-max(r - disc, 0.0) / glow_size) * (1.0 - disc_mask) * (1.0 - smoothstep(0.42, 0.5, r));
