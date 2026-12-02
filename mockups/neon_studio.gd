@@ -5,6 +5,7 @@ extends Control
 ##   放在主题 neon_theme.tres 里；背景是一个 shader（neon_bg.tres）。
 ## - 摆的是第 1 场、开局的 Clip、好的示例编排（Demos.GOOD）；每段下面的“段得分”是 Scorer 算的。
 ## - 上面一排 Technic（以前叫遗物 / Relic）：还没有 Technic 的数据，先拿三条现有的规则当示例，后两格空着。
+##   每张是一张唱片 + 写名字的长条（固定圆角，不跟“面板的角”）；效果在 tooltip 里（贴在牌下面，放不下换方向）。
 ## - 下面一排是 Clip（以前叫唱片箱 / Crate）：开局的 Clip，横着滚。
 ## - 只有样子和悬停：不能拖、不能演奏（按 LIVE! 不会开始）。
 ## - Ctrl+D：发光、Clip 卡片（渐变 / 平涂 / 深色）、面板的角、背景几个旋钮（NeonLook）。Clip 卡片固定是圆角（用户定的）。
@@ -21,13 +22,15 @@ const LOOK := preload("res://mockups/neon/neon_look.tres")
 const PANEL := "res://mockups/neon/neon_debug_panel.tscn"
 ## 示例 Technic：先拿这几条规则来摆样子。
 const SAMPLE_TECHNICS: Array[StringName] = [&"lock_in", &"detonate", &"flow"]
+## 示例 Technic 圆标上的图（卡牌那种图片，SpriteCook 生成；用户定的风格，2026-12-02 先出一张看）。没有的还是字。
+const SAMPLE_ART := {&"detonate": preload("res://ui/technic_art/detonate.png")}
 const TECHNIC_SLOTS := 5
 ## 有角的面板（[名字, 类型]）：“面板的角”旋钮换它们的角（切角 / 圆角 / 直角）。
 ## 圆的、胶囊形的（图标、分数章、分数条、要求标签）和 Clip 卡片不在这里。
 const CORNERED := [
 	[&"panel", &"NeonGlass"], [&"panel", &"NeonBoard"], [&"panel", &"NeonTray"], [&"panel", &"TitlePlate"],
 	[&"normal", &"LiveButton"], [&"hover", &"LiveButton"], [&"pressed", &"LiveButton"],
-	[&"panel", &"SectionHead"], [&"panel", &"Technic"], [&"panel", &"TechnicTab"], [&"panel", &"ClipTab"],
+	[&"panel", &"SectionHead"], [&"panel", &"TechnicTab"], [&"panel", &"ClipTab"],
 ]
 ## 背景的旋钮动的几个参数。
 const BG_PARAMS: Array[StringName] = [&"haze_strength", &"grid_strength", &"horizon_glow"]
@@ -99,15 +102,16 @@ func _build_technics() -> void:
 	for i: int in TECHNIC_SLOTS:
 		if i >= SAMPLE_TECHNICS.size():
 			var slot: NeonSlot = SLOT.instantiate()
-			slot.follows_panel = true
 			slot.record = true
 			%Technics.add_child(slot)
 			continue
 		var rule: RuleData = _rule(SAMPLE_TECHNICS[i])
 		var card: Node = TECHNIC.instantiate()
 		%Technics.add_child(card)
-		card.show_technic(rule.title, "%s：%s" % [rule.describe(Game.drum_by), RuleData.points_text(rule.points)],
+		card.show_technic(rule.title, rule.describe(Game.drum_by), RuleData.points_text(rule.points),
 			look.accents[i % look.accents.size()])
+		if SAMPLE_ART.has(rule.id):
+			card.set_art(SAMPLE_ART[rule.id])
 
 
 func _rule(id: StringName) -> RuleData:

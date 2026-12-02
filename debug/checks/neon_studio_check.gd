@@ -5,7 +5,8 @@ extends "res://debug/checks/check_base.gd"
 ## - Tracklist：4 × 4 格（有 Clip 的是卡片，没有的是虚线框），格子一样大；段头、段得分和格子的列对齐，轨道头和格子的行对齐；
 ##   段得分和 Scorer 算的一样；
 ## - Clip 栏：开局的 Clip 都在、一样大、和格子一样高；横着滚，左右边缘渐隐跟着滚动；
-## - Technic：三张示例加两个空位，一样大，说明放得下两行；唱片在牌里、字不压唱片、每张唱片的颜色不同，空位是唱片样子的；
+## - Technic：三张示例加两个空位，一样大；牌上只有名字、一行放得下、留白够；长条固定圆角；唱片在牌里、每张唱片的颜色不同，
+##   空位是唱片样子的；tooltip 固定贴在牌下面、不跟鼠标、内容对得上，靠边时换方向 / 挪回屏幕；
 ## - NeonStyleBox：画出来的网格对得上（点、颜色一样多，序号不越界），光不超出 glow_size，光是越往外淡得越慢的曲线（不是线性）；
 ## - Clip 卡片：圆角，颜色按音部算（NeonLook.paint），亮的底配深色字，同音部的卡片共用一份 StyleBox；
 ## - 悬停：卡片抬起来，移开放下；
@@ -31,6 +32,7 @@ func run(scene: Node) -> void:
 	_check_style_box()
 	_check_colors()
 	await _check_hover()
+	await _check_technic_tip()
 	await _check_fixed_labels()
 	await _check_knobs()
 	await _check_debug_panel()
@@ -132,28 +134,72 @@ func _check_technics() -> void:
 	ok(kids.size() == 5 and cards.size() == 3, "三张示例 Technic、两个空位")
 	var size0: Vector2 = (kids[0] as Control).size
 	ok(kids.all(func(n: Node) -> bool: return (n as Control).size.is_equal_approx(size0)), "一样大：%s" % size0)
-	var lines_ok: bool = true
+	var name_only: bool = true
 	var apart: bool = true
 	var inside: bool = true
 	var colors: Array[Color] = []
 	for card: Node in cards:
-		var desc: Label = card.get_node("%Desc")
-		lines_ok = lines_ok and desc.get_line_count() <= 2
-		var disc: Control = card.get_node("%Disc")
-		var text: Control = card.get_node("%Text")
-		var pill: Control = card.get_node("%Pill")
-		apart = apart and text.get_global_rect().position.x >= disc.get_global_rect().end.x
-		inside = inside and (card as Control).get_global_rect().encloses(disc.get_global_rect()) \
-			and disc.get_global_rect().position.x < pill.get_global_rect().position.x
+		var name_label: Label = card.get_node("%TechnicName")
+		name_only = name_only and card.get_node_or_null("%Desc") == null and name_label.get_line_count() == 1 \
+			and name_label.get_theme_font(&"font").get_string_size(name_label.text, HORIZONTAL_ALIGNMENT_LEFT, -1,
+				name_label.get_theme_font_size(&"font_size")).x <= name_label.size.x
+		var disc: Rect2 = (card.get_node("%Disc") as Control).get_global_rect()
+		var text: Rect2 = (card.get_node("%Text") as Control).get_global_rect()
+		var pill: Rect2 = (card.get_node("%Pill") as Control).get_global_rect()
+		# 留白：字离唱片至少 12，离长条右边至少 16，上下在长条里。
+		apart = apart and text.position.x >= disc.end.x + 12.0 and text.end.x <= pill.end.x - 16.0 \
+			and text.position.y >= pill.position.y and text.end.y <= pill.end.y
+		inside = inside and (card as Control).get_global_rect().encloses(disc) and disc.position.x < pill.position.x
 		var accent: Color = card.vinyl().get_shader_parameter(&"accent")
 		colors.append(accent)
-	ok(lines_ok, "说明整段放得下两行（不靠省略号）")
-	ok(apart and inside, "唱片在牌里、压在长条的左边，字不压到唱片上")
+	ok(name_only, "牌上只有名字，一行放得下（不靠省略号）")
+	ok(apart and inside, "唱片在牌里、压在长条的左边；名字离唱片、长条的边都留了白")
+	var pill: Control = cards[0].get_node("%Pill")
+	var pill_box: NeonStyleBox = pill.get_theme_stylebox(&"panel") as NeonStyleBox
+	ok(pill_box.corner_style == NeonStyleBox.CornerStyle.ROUND and pill_box.corner_radius_top_right >= pill.size.y * 0.5
+		and pill_box.corner_radius_bottom_right >= pill.size.y * 0.5, "长条两头是半圆的圆头")
 	ok(colors.size() == 3 and colors[0] != colors[1] and colors[1] != colors[2] and colors[0] != colors[2],
 		"每张唱片一份材质，颜色各不相同")
 	var slots: Array[Node] = kids.filter(func(n: Node) -> bool: return n is NeonSlot)
-	ok(slots.all(func(n: Node) -> bool: return (n as NeonSlot).record and (n as NeonSlot).follows_panel),
-		"空位是唱片样子的（虚线长条 + 虚线圆）")
+	ok(slots.all(func(n: Node) -> bool: return (n as NeonSlot).record and not (n as NeonSlot).follows_panel),
+		"空位是唱片样子的（虚线长条 + 虚线圆），固定圆角")
+
+
+## Technic 的 tooltip：鼠标停在牌上，tooltip 贴在牌下面（不跟着鼠标），箭头指着牌，说明和分数对得上；移开收起。
+## 摆放的规则（place_beside）另外拿几个靠边的位置查：放不下就换方向，沿边挪回屏幕里。
+func _check_technic_tip() -> void:
+	print("[自测] Technic 的 tooltip")
+	var tips: Node = Game.get_node("TipLayer")
+	var card: Control = s.get_node("%Technics").get_child(0)
+	var rect: Rect2 = card.get_global_rect()
+	await _hover(rect.get_center() + Vector2(40, 0))
+	await _wait(0.75)
+	var frame: Control = tips.frame()
+	var shown: bool = tips.showing() and tips.anchored() and tips.shown_text() == card.tooltip_text
+	ok(shown and card.hovered(), "停在牌上：出来的是固定位置的 tooltip，牌亮起来")
+	if not shown:
+		return
+	var box: Rect2 = frame.get_global_rect()
+	ok(tips.side() == 0 and box.position.y >= rect.end.y and absf(box.get_center().x - rect.get_center().x) < 1.5,
+		"贴在牌下面、对齐牌的中间（框 %s，牌 %s）" % [box, rect])
+	ok(Rect2(Vector2.ZERO, Vector2(1920, 1080)).encloses(box), "tooltip 在屏幕里")
+	var tip: Node = frame.get_child(0)
+	ok((tip.get_node("%TipName") as Label).text == card.title and (tip.get_node("%TipPoints") as Label).text == card.points,
+		"tooltip 写的是这张牌的名字、说明和分数")
+	await _hover(rect.get_center() + Vector2(-30, 4))
+	await _frames(2)
+	ok(frame.get_global_rect().position.is_equal_approx(box.position), "鼠标在牌上挪动，tooltip 不跟着动")
+	await _hover(Vector2(960, 1075))
+	await _wait(0.25)
+	ok(not tips.showing() and not card.hovered(), "移开：收起，牌暗回去")
+	var screen := Vector2(1920, 1080)
+	var size := Vector2(380, 180)
+	var low: Dictionary = TipLayer.place_beside(Rect2(800, 950, 300, 104), size, screen, 0, 2.0, 8.0)
+	ok(low.side == 1, "牌在最下面：tooltip 换到上面")
+	var corner: Dictionary = TipLayer.place_beside(Rect2(1800, 20, 110, 104), size, screen, 0, 2.0, 8.0)
+	ok(corner.side == 0 and is_equal_approx((corner.pos as Vector2).x, screen.x - size.x - 8.0), "牌在右上角：还在下面，往左挪回屏幕")
+	var tall: Dictionary = TipLayer.place_beside(Rect2(1700, 0, 200, 1080), size, screen, 0, 2.0, 8.0)
+	ok(tall.side == 3, "上下都放不下、右边也放不下：放左边")
 	var title: Label = s.get_node("Margin/Rows/TechnicRow/TechnicTab/Text")
 	var clip_title: Label = s.get_node("Margin/Rows/ClipArea/ClipTab/Text")
 	ok(title.text == "Technic" and clip_title.text == "Clip", "两个栏叫 Technic 和 Clip")
@@ -311,7 +357,7 @@ func _check_knobs() -> void:
 	var grid_slot: NeonSlot = null
 	var technic_slot: NeonSlot = null
 	for node: Node in s.get_tree().get_nodes_in_group(&"neon_slot"):
-		if (node as NeonSlot).follows_panel:
+		if (node as NeonSlot).record:
 			technic_slot = node
 		else:
 			grid_slot = node
@@ -320,7 +366,8 @@ func _check_knobs() -> void:
 	await _check_layout("面板圆角")
 	s.set_corner(NeonLook.PanelCorner.SQUARE)
 	ok(board.corner_radius_top_left == 0 and live.corner_radius_top_left == 0, "面板直角：外框、LIVE 没有角")
-	ok(technic_slot.corner == NeonLook.PanelCorner.SQUARE, "Technic 的空位跟着变直角")
+	ok(technic_slot.corner == NeonLook.PanelCorner.ROUND and _sb(&"Technic").corner_style == NeonStyleBox.CornerStyle.ROUND,
+		"面板直角：Technic 的长条和空位还是圆角")
 	ok(tile.shape_box().corner_style == NeonStyleBox.CornerStyle.ROUND and tile.shape_box().corner_radius_top_left >= 8
 		and grid_slot.corner == NeonLook.PanelCorner.ROUND, "面板怎么切，Clip 卡片和 Tracklist 的空格都还是圆角")
 	await _check_layout("面板直角")

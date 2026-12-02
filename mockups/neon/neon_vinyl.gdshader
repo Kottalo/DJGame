@@ -22,6 +22,11 @@ uniform float glow = 0.55;
 uniform float glow_size = 0.03;
 // 圆标往纹路上透的光。
 uniform float label_bleed = 0.35;
+// 圆标上的图（卡牌那种图片，SpriteCook 生成的，圆形构图）：has_art 是 1 就画图，不画纯色的圆标。
+uniform sampler2D label_art : source_color, filter_linear_mipmap;
+uniform float has_art = 0.0;
+// 图里那个圆的半径（贴图的边是 0.5）：圆标正好框住它。
+uniform float art_radius = 0.47;
 
 void fragment() {
 	vec2 p = UV - 0.5;
@@ -54,7 +59,12 @@ void fragment() {
 
 	// 圆标：中心亮、边上暗，最外面一圈细的深色边。
 	vec3 lab = mix(accent.rgb * 1.2, accent.rgb * 0.78, smoothstep(0.0, label, r));
-	lab = mix(lab, accent.rgb * 0.45, smoothstep(label - 0.012, label - 0.002, r));
+	if (has_art > 0.5) {
+		lab = texture(label_art, p / label * art_radius + 0.5).rgb;
+		// 图的边上一圈这张牌颜色的细边。
+		lab = mix(lab, accent.rgb, smoothstep(label - 0.016, label - 0.006, r));
+	}
+	lab = mix(lab, accent.rgb * 0.45, smoothstep(label - 0.006, label - 0.0, r));
 
 	vec3 col = mix(vinyl, lab, label_mask);
 	col = mix(col, vec3(0.02, 0.02, 0.03), hole_mask);

@@ -40,6 +40,13 @@ GitHub：私有仓库 `Kottalo/DJGame`（2026-12-02 建的），分支 `main`。
   第 1 张设计图 `docs/ui/concept_neon_04_technic_vinyl.png`（图 `78b25cd8-c375-4388-83fd-969a057d4bd1`，从 concept_neon_03 改的：每张 Technic 是一张黑胶唱片，
   中间发光的彩色圆标放图标，唱片压在一块圆角长条的左边、条上写名字和效果；空位是虚线圆 + 虚线长条；“RELICS”改成 TECHNIC、“CRATE”改成 CLIP），
   用户说“做得非常好”。已经照着做进霓虹 mockup：唱片是 shader（`mockups/neon/neon_vinyl.gdshader`），长条是主题的 Technic，空位是 `NeonSlot.record`。
+  用户接着定的（2026-12-02）：长条两头是半圆的圆头（不跟“面板的角”）；牌上只写名字，留白要够；效果放进 tooltip——
+  固定贴在牌旁边（先下面，放不下换对面再换左右，沿边挪回屏幕：`TipLayer.place_beside`，控件给 `_tooltip_anchor()` 就是这种）。
+  tooltip 的样子交给 SpriteCook 设计：`docs/ui/concept_neon_05_technic_tip.png`（图 `59ebc6f3-9605-4eeb-818f-f86535e3e25c`：
+  粉色霓虹面板、左边一张大唱片露出来、名字、TECHNIC 小标签、说明、黄色分数牌），**照着做时改成圆角**。现在 mockup 里是我先搭的占位样子（`neon_technic_tip`）。
+  唱片圆标上放“卡牌那种图片，契合我们的风格”（只用在 Technic 的圆标，音部图标不换）：SpriteCook 生成，第 1 张“引爆”
+  （图 `862bfbae-3126-40bd-8034-9b6e5f4dccf1`，`ui/technic_art/detonate.png`，shader 的 `label_art`），等用户看。
+  注意：SpriteCook 下载下来的图可能是 JPEG（扩展名却是 .png），Godot 按扩展名读会卡死；先看文件头。
   扣分的规则（打架、冷场、硬切……）留着、一直生效；Technic 用来绕开或者反过来利用它们。DJ 手法当 Technic（Beatmatch、Spinback……）用户这次没选，先不做。
 - 选项单网页（Artifact，只有用户能开）：`https://claude.ai/artifact/M1ZocqakiqYEa1wnXgCVu6`。用户说过“弄个网页来收集我的选项”；
   用户按保存以后，选择在它的数据库 `picks/latest`（`ArtifactData` get）。页面的源文件和裁好的候选图在临时文件夹，不进仓库。
@@ -51,6 +58,8 @@ GitHub：私有仓库 `Kottalo/DJGame`（2026-12-02 建的），分支 `main`。
 - 叫法（用户定的，2026-12-02）：可以买的、改结算规则的牌叫 **Technic**（不叫 Relic / 遗物 / Joker）；放 Clip 的那一栏叫 **Clip**（不叫 Crate / 唱片箱）。
   画面上的字、新写的代码和文档都用这两个名字。旧代码里的 crate / 唱片箱还没改，接新 UI 时一起改。
 - Clip 卡片是圆角、平涂（一整块提亮的音部色；用户定的，2026-12-02）。面板的角（切角 / 圆角 / 直角）还没定，在霓虹 mockup 的 Ctrl+D 里切。
+- tooltip 一律圆角，不要切角（用户原话：“tooltip就圆角，别再弄那个钝角了，难看死了”，2026-12-02）。SpriteCook 的设计图里是切角的，照着做时也改圆角。
+  Technic 的长条两头是半圆。
 - 图标照全局规矩来：不自己画，去 Flaticon 找候选。Flaticon 的搜索页用命令抓会被拦（403），用应用里的浏览器打开，
   读 `li.icon--item` 的 data-id / data-name / data-author_name（`data-premium="0"` 是免费的）；预览图是
   `https://cdn-icons-png.flaticon.com/512/<编号去掉后三位>/<编号>.png`（128 的把 512 换成 128），能直接下载。
@@ -89,7 +98,8 @@ GitHub：私有仓库 `Kottalo/DJGame`（2026-12-02 建的），分支 `main`。
 - `screens/studio.tscn` + `studio.gd`：编排画面。`screens/studio/`：格子、小节尺、唱片箱、`GigClock`。
 - `screens/kit/`：小场景（卡片、轨道上的 Clip、段落、轨道头、每段的结算格 `segment_cell` 和它的小牌子 `rule_chip`、组合行、规则行 `rule_row`、
   分数条 `score_meter`、金币 `coin`、粒子 `burst`、飘字和横幅 `float_plate`、结果面板、tooltip）和小工具（`Fx`、`KitScroll`、`FitPlate`）。
-- `ui/theme.tres`：所有样式；`ui/tip_layer`：tooltip 层；`ui/icons/`：定下来的图标（白色遮罩）。`CREDITS.md`：别人的素材的署名。
+- `ui/theme.tres`：所有样式；`ui/tip_layer`：tooltip 层（跟着鼠标的，和固定贴在控件旁边的）；`ui/icons/`：定下来的图标（白色遮罩）；
+  `ui/technic_art/`：Technic 圆标上的图。`CREDITS.md`：别人的素材的署名。
 - `mockups/`：还没接进游戏的 mockup。`neon_studio.tscn` + `.gd`：霓虹 UI；`mockups/neon/`：`neon_style_box.gd`（`NeonStyleBox`：脚本画的 StyleBox）、
   主题 `neon_theme.tres`（每个面板的形状、渐变、描边、光、字号）、背景 `neon_bg.tres`（shader 参数）、
   `neon_look.gd` / `.tres`（`NeonLook`：旋钮，和 Clip 卡片的颜色怎么从音部颜色算）、小场景（卡片 `neon_tile`、虚线空位 `neon_slot`、段头、轨道头、段得分、

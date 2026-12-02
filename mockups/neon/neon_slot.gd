@@ -4,8 +4,8 @@ extends Control
 ## 线的颜色、粗细、虚线多长、加号多大在主题的 NeonSlot 这一类（colors / constants）。
 ## 角：Tracklist 的空格固定是圆角（和 Clip 卡片一样，半径是主题的 corner）；
 ## Technic 的空位（follows_panel）跟着面板的角（NeonLook.corner，半径是主题的 panel_corner）。
-## Technic 的空位（record）照唱片的样子：虚线长条和 Technic 的长条一样高（上下缩进主题的 record_inset），
-## 正中间一个虚线圆（放唱片的位置），加号在圆里。
+## Technic 的空位（record）照唱片的样子：虚线长条和 Technic 的长条一样高（上下缩进主题的 record_inset）、
+## 一样是固定圆角（半径是主题的 record_corner），正中间一个虚线圆（放唱片的位置），加号在圆里。
 
 ## 跟着面板的角（Technic 的空位）。不勾就是固定圆角（Tracklist 的空格）。
 @export var follows_panel: bool = false
@@ -31,7 +31,7 @@ func set_corner(value: NeonLook.PanelCorner) -> void:
 
 func _draw() -> void:
 	var width: float = get_theme_constant(&"line_width", &"NeonSlot")
-	var radius: float = get_theme_constant(&"panel_corner" if follows_panel else &"corner", &"NeonSlot")
+	var radius: float = get_theme_constant(&"record_corner" if record else &"panel_corner" if follows_panel else &"corner", &"NeonSlot")
 	var inset: float = get_theme_constant(&"record_inset", &"NeonSlot") if record else 0.0
 	var rect := Rect2(Vector2(width * 0.5, width * 0.5 + inset), size - Vector2(width, width + inset * 2.0))
 	var points: PackedVector2Array = outline(rect, radius, corner)
