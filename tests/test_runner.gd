@@ -120,6 +120,11 @@ func _test_data() -> void:
 			_eq(c.audio.data.size() / n, ClipData.BARS, "%s 的声音有 4 小节" % c.id)
 		if c.effect != ClipData.Effect.NONE:
 			_check(c.describe() != "", "%s 有特效说明" % c.id)
+		for other: StringName in c.stacks_with:
+			var path: String = "res://data/clips/%s.tres" % other
+			_check(ResourceLoader.exists(path), "%s 的特例 %s 存在" % [c.id, other])
+			if ResourceLoader.exists(path):
+				_eq((load(path) as ClipData).part, c.part, "%s 的特例 %s 同音部" % [c.id, other])
 	_eq(_clip("sub_bass").describe(), "同一段每多 1 个 Drum：每小节 +1", "次低音的说明")
 	_eq(_fake("机率", 3, ClipData.Effect.CHANCE, 2.0, 0.33).describe(), "33% 机率：这一段 ×2", "机率翻倍的说明")
 	_eq(_clip("supersaw").describe(), "放在高潮：自己的分 ×2", "超锯齿的说明")
@@ -311,7 +316,12 @@ func _test_stack_rules() -> void:
 	_eq(hit.title(), "鼓打架 ×3", "写成“鼓打架 ×3”")
 	var crowd: Scorer.Rulebook = _book(["bass_clash", "lead_clash"])
 	_eq(_hits([_p("rolling_bass", 0, 0), _p("wobble", 1, 0)], crowd, 0), [["bass_clash", -20]], "两个贝斯：低音打架")
-	_eq(_hits([_p("rolling_bass", 0, 0), _p("wobble", 1, 0), _p("sub_bass", 2, 0)], crowd, 0), [["bass_clash", -40]], "三个贝斯：多两个")
+	_eq(_hits([_p("sub_bass", 0, 0), _p("wobble", 1, 0)], crowd, 0), [["bass_clash", -20]], "次低音 + 摇摆贝斯：打架")
+	_eq(_hits([_p("rolling_bass", 0, 0), _p("sub_bass", 1, 0)], crowd, 0), [], "次低音 + 滚动贝斯：特例，叠在一起不打架")
+	_eq(_hits([_p("rolling_bass", 0, 0), _p("wobble", 1, 0), _p("sub_bass", 2, 0)], crowd, 0), [["bass_clash", -20]], "三个贝斯，两个是特例：多一个")
+	_eq(_hits([_p("rolling_bass", 0, 0), _p("rolling_bass", 1, 0)], crowd, 0), [["bass_clash", -20]], "同一张叠两次不是特例")
+	_check(Scorer.stacks_ok(_clip("sub_bass"), _clip("rolling_bass")) and Scorer.stacks_ok(_clip("rolling_bass"), _clip("sub_bass")), "特例两边都认")
+	_eq(_clip("sub_bass").stack_text(), "能和滚动贝斯叠在一起，不算打架", "特例的说明")
 	_eq(_hits([_p("supersaw", 0, 0), _p("pluck", 1, 0)], crowd, 0), [["lead_clash", -15]], "两个主音：旋律打架")
 	_eq(_hits([_p("supersaw", 0, 0), _p("rolling_bass", 1, 0)], crowd, 0), [], "一个主音一个贝斯：没事")
 	var lock: Scorer.Rulebook = _book(["lock_in"])

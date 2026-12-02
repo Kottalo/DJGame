@@ -10,5 +10,6 @@ title = "滚动贝斯"
 part = &"bass"
 genre = &"trance"
 value = 3
+stacks_with = Array[StringName]([&"sub_bass"])
 audio = ExtResource("1_40cmp")
 price = 4

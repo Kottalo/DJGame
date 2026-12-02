@@ -41,8 +41,11 @@ static func tag_text(c: ClipData) -> String:
 ## 一张 Clip 的 tooltip（轨道上的、Clip 栏的都用它）。
 static func make_tip(c: ClipData, tint: Color) -> Control:
 	var tip: NeonTechnicTip = TIP.instantiate()
-	var effect: String = c.describe()
-	tip.show_technic(c.title, effect if effect != "" else "没有特效", "每小节 +%d" % c.value, tint, tag_text(c))
+	var lines: PackedStringArray = []
+	for line: String in [c.describe(), c.stack_text()]:
+		if line != "":
+			lines.append(line)
+	tip.show_technic(c.title, "\n".join(lines) if not lines.is_empty() else "没有特效", "每小节 +%d" % c.value, tint, tag_text(c))
 	return tip
 
 

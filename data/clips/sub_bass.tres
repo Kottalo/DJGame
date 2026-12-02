@@ -12,5 +12,6 @@ genre = &"techno"
 effect = 1
 amount = 1.0
 effect_part = &"drum"
+stacks_with = Array[StringName]([&"rolling_bass"])
 audio = ExtResource("1_a406n")
 price = 5

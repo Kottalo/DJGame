@@ -204,7 +204,7 @@ static func combos_at(active: Array[Placement], combos: Array[ComboData]) -> Arr
 
 ## 两个鼓合不来吗。同一个 Clip 不算（一样的 Loop 叠在一起只是更响）。
 static func drums_clash(a: ClipData, b: ClipData, by: StringName) -> bool:
-	if a.id == b.id:
+	if a.id == b.id or stacks_ok(a, b):
 		return false
 	match by:
 		&"genre":
@@ -212,6 +212,31 @@ static func drums_clash(a: ClipData, b: ClipData, by: StringName) -> bool:
 		&"any":
 			return true
 	return a.groove != b.groove
+
+
+## 两张 Clip 是不是特例：能叠在同一段、不算打架（ClipData.stacks_with，哪一边写了都算）。
+static func stacks_ok(a: ClipData, b: ClipData) -> bool:
+	return a.stacks_with.has(b.id) or b.stacks_with.has(a.id)
+
+
+## 同一段里同音部的几张，最多有几张两两都是特例（能一起叠）。一段最多 4 张，挨个组合试。
+static func largest_stack(list: Array[Placement]) -> int:
+	var n: int = list.size()
+	var best: int = mini(n, 1)
+	for mask: int in range(1, 1 << n):
+		var picked: Array[Placement] = []
+		for i: int in n:
+			if mask & (1 << i):
+				picked.append(list[i])
+		if picked.size() <= best:
+			continue
+		var ok: bool = true
+		for i: int in picked.size():
+			for j: int in range(i + 1, picked.size()):
+				ok = ok and stacks_ok(picked[i].clip, picked[j].clip)
+		if ok:
+			best = picked.size()
+	return best
 
 
 ## 前一段到这一段，鼓整套换成合不来的了吗（两段都有鼓，而且前后没有一对合得来）。
@@ -373,9 +398,11 @@ static func _end_hit(rule: RuleData, level: LevelData, cols: Array, slot: int, b
 						hit.add([drums[i], drums[j]])
 			return hit if hit.count > 0 else null
 		RuleData.Kind.CROWD:
+			# 多出来的：除了能一起叠的那几张（特例），每多一张算一次
 			var those: Array[Placement] = _of_part(cur, rule.part)
-			if those.size() >= 2:
-				return RuleHit.new(rule).add(those, those.size() - 1)
+			var extra: int = those.size() - largest_stack(those)
+			if extra > 0:
+				return RuleHit.new(rule).add(those, extra)
 		RuleData.Kind.LOCK:
 			for a: Placement in _of_part(cur, rule.part):
 				for b: Placement in _of_part(cur, rule.part2):

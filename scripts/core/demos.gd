@@ -15,10 +15,11 @@ const GOOD := [
 
 ## 前奏放满、有主音；铺垫两个鼓打架、鼓整套换掉又没有 FX（硬切）；高潮空着（冷场、没鼓没低音、要求没达成）；
 ## 尾声两个贝斯打架、升调放在最后一段（落空）。
+## （滚动贝斯和次低音是特例、叠在一起不算打架，所以尾声叠的是滚动贝斯和摇摆贝斯。）
 const BAD := [
-	[&"four_floor", 0, 0], [&"wobble", 1, 0], [&"pluck", 2, 0], [&"stabs", 3, 0],
+	[&"four_floor", 0, 0], [&"sub_bass", 1, 0], [&"pluck", 2, 0], [&"stabs", 3, 0],
 	[&"halftime", 0, 1], [&"amen_break", 1, 1], [&"supersaw", 2, 1],
-	[&"techno_drum", 0, 3], [&"rolling_bass", 1, 3], [&"sub_bass", 2, 3], [&"riser", 3, 3],
+	[&"techno_drum", 0, 3], [&"rolling_bass", 1, 3], [&"wobble", 2, 3], [&"riser", 3, 3],
 ]
 
 

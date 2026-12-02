@@ -44,6 +44,12 @@ enum Effect {
 ## IN_SECTION 看哪种段落（SectionData.kind：intro / build / drop / break / outro）。
 @export var effect_section: StringName
 
+@export_group("叠")
+## 特例：能和这些 Clip（id）叠在同一段，不算打架（低音打架、旋律打架、鼓打架都不算）。
+## 同音部叠在一起一般要扣分（用户定的）；只给真的叠得好听的（音域、节奏错开）开特例。写在一边就够（Scorer.stacks_ok 两边都看），
+## 两边都写 tooltip 两边都会提。
+@export var stacks_with: Array[StringName] = []
+
 @export_group("声音")
 ## 不是 oneshot：4 小节的 Loop（和弦进行 Am–F–C–G），第 b 小节放 Loop 的第 b % 4 小节，放在哪都对得上和弦。
 ## oneshot（效果类）：4 小节长，从 Clip 开头放起。
@@ -75,6 +81,18 @@ func describe() -> String:
 		Effect.NEXT:
 			return "下一段 ×%s" % _num(amount)
 	return ""
+
+
+## 特例的说明（能和哪几张叠）。没有返回空字符串。
+func stack_text() -> String:
+	var names: PackedStringArray = []
+	for id: StringName in stacks_with:
+		var path: String = "res://data/clips/%s.tres" % id
+		var other: ClipData = load(path) as ClipData if ResourceLoader.exists(path) else null
+		names.append(other.title if other else str(id))
+	if names.is_empty():
+		return ""
+	return "能和%s叠在一起，不算打架" % "、".join(names)
 
 
 ## 鼓的节奏型的名字（不是鼓返回空字符串）。
