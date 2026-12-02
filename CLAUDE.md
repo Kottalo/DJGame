@@ -39,7 +39,7 @@ GitHub：私有仓库 `Kottalo/DJGame`（2026-12-02 建的），分支 `main`。
 - Technic（2026-12-02，选项单上用户写的）：不是图标的问题，是 Technic 的牌不好看，**换成唱片的样子，让 SpriteCook 设计**。
   第 1 张设计图 `docs/ui/concept_neon_04_technic_vinyl.png`（图 `78b25cd8-c375-4388-83fd-969a057d4bd1`，从 concept_neon_03 改的：每张 Technic 是一张黑胶唱片，
   中间发光的彩色圆标放图标，唱片压在一块圆角长条的左边、条上写名字和效果；空位是虚线圆 + 虚线长条；“RELICS”改成 TECHNIC、“CRATE”改成 CLIP），
-  用户说“做得非常好”。已经照着做进霓虹 mockup：唱片是 shader（`mockups/neon/neon_vinyl.gdshader`），长条是主题的 Technic，空位是 `NeonSlot.record`。
+  用户说“做得非常好”。已经照着做进霓虹 mockup：唱片是 shader（`ui/neon/neon_vinyl.gdshader`），长条是主题的 Technic，空位是 `NeonSlot.record`。
   用户接着定的（2026-12-02）：长条两头是半圆的圆头（不跟“面板的角”）；牌上只写名字，留白要够；效果放进 tooltip——
   固定贴在牌旁边（先下面，放不下换对面再换左右，沿边挪回屏幕：`TipLayer.place_beside`，控件给 `_tooltip_anchor()` 就是这种）。
   tooltip 的样子交给 SpriteCook 设计：`docs/ui/concept_neon_05_technic_tip.png`（图 `59ebc6f3-9605-4eeb-818f-f86535e3e25c`：
@@ -53,13 +53,19 @@ GitHub：私有仓库 `Kottalo/DJGame`（2026-12-02 建的），分支 `main`。
 - 选项单网页（Artifact，只有用户能开）：`https://claude.ai/artifact/M1ZocqakiqYEa1wnXgCVu6`。用户说过“弄个网页来收集我的选项”；
   用户按保存以后，选择在它的数据库 `picks/latest`（`ArtifactData` get）。页面的源文件和裁好的候选图在临时文件夹，不进仓库。
   还没挑的图标：金币、Technic 栏和 Clip 栏的小图标、轨道头、每张 Technic 自己的图标。
-  还没做：字体（给候选挑）、接进编排画面（顺便把代码里的 crate / 唱片箱改名 Clip 栏）、Technic 的数据和商店、Live 开场过渡。
-- 没做：商店和钱币、关卡之间的进度、第 2 场以后的关卡、正式美术和声音。
+  还没做：字体（给候选挑）、Technic 的数据和商店、Live 开场过渡。
+- 霓虹 UI 接进游戏（2026-12-02，用户：“图片我们暂时先不完成，先完成游戏框架”“把现在的样式融入到我们的游戏里吧”，
+  还有“拖动 Clip 的时候要随着鼠标的动量有物理惯性……游戏整体不要死板板……得分的动态也要让玩家感到有活力……反馈感满满”）：
+  霓虹的零件搬到 `ui/neon/`；编排画面 `screens/studio.tscn` 换成霓虹布局（照 mockup：顶栏、Technic 一排、Tracklist 一格一张卡片、段得分、横着滚的 Clip 栏），
+  规则表拿掉了（规则以后是 Technic；现在 Technic 一排摆三条规则当示例，只是样子，算到它时那张牌亮一下；结算还是用全部规则）。
+  拖着走的 Clip 带惯性（`DragPreview`：弹簧跟手、按横向速度歪、停下来回正），放下去从手上飞进格子、压扁弹回。
+  还没换的：飘字、横幅、提示、结果面板、文字 tooltip 还是旧样子（`ui/theme.tres`）；整体的动感（背景跟拍子动、演奏时唱片转……）。下一步做得分的演出。
+- 没做：商店和钱币（顶栏的钱币先显示 `Game.coins`）、关卡之间的进度、第 2 场以后的关卡、正式美术和声音。
 
 ## 这个项目的规则
 - 叫法（用户定的，2026-12-02）：可以买的、改结算规则的牌叫 **Technic**（不叫 Relic / 遗物 / Joker）；放 Clip 的那一栏叫 **Clip**（不叫 Crate / 唱片箱）。
-  画面上的字、新写的代码和文档都用这两个名字。旧代码里的 crate / 唱片箱还没改，接新 UI 时一起改。
-- Clip 卡片是圆角、平涂（一整块提亮的音部色；用户定的，2026-12-02）。面板的角（切角 / 圆角 / 直角）还没定，在霓虹 mockup 的 Ctrl+D 里切。
+  画面上的字、新写的代码和文档都用这两个名字。旧代码里还有 crate（`Game.crate`、`CrateData`、`crate_panel.gd`、`%Crate`），画面上的字已经改了，代码以后改。
+- Clip 卡片是圆角、平涂（一整块提亮的音部色；用户定的，2026-12-02）。面板的角（切角 / 圆角 / 直角）还没定，在霓虹 mockup 的 Ctrl+D 里切（游戏里用主题的切角）。
 - tooltip 一律圆角，不要切角（用户原话：“tooltip就圆角，别再弄那个钝角了，难看死了”，2026-12-02）。SpriteCook 的设计图里是切角的，照着做时也改圆角。
   Technic 的长条两头是半圆。
 - Technic 唱片上的图（用户定的，2026-12-02）：**潮流漫画风、很粗的统一黑色轮廓线**（像贴纸），平涂大色块（荧光绿、粉、青、黄、深蓝底），
@@ -75,7 +81,7 @@ GitHub：私有仓库 `Kottalo/DJGame`（2026-12-02 建的），分支 `main`。
   Flaticon 的要署名，记进 `CREDITS.md`。
 - 用户的屏幕是 1366×768：游戏最大化以后只有设计尺寸的 64% 左右（约 1232×693）。字在设计稿上至少 17 px（到屏幕上约 11 px），
   调样子的时候除了 1920×1080 的截图，再按 `--shot-size 1232x693` 截一张看实际的样子。
-- 霓虹 UI 的样子用 `NeonStyleBox`（`mockups/neon/neon_style_box.gd`），不用 StyleBoxFlat 的 shadow 当光（线性淡出，叠在一起发脏）。
+- 霓虹 UI 的样子用 `NeonStyleBox`（`ui/neon/neon_style_box.gd`），不用 StyleBoxFlat 的 shadow 当光（线性淡出，叠在一起发脏）。
   黄色的东西发光用琥珀色（`Color(1, 0.58, 0.1)`），不用黄色。
 - 数值都在 `data/` 的 `.tres` 里（音部、风格、组合、规则、Clip、关卡、开局唱片箱），改数值改那里，不写在代码里。定通关线前用 `tools/level_sim.gd` 估分。
 - Tracklist 一格 = 一轨里的一段（4 小节），一格只放一个 Clip；Clip 一律 `ClipData.BARS` = 4 小节。
@@ -86,11 +92,12 @@ GitHub：私有仓库 `Kottalo/DJGame`（2026-12-02 建的），分支 `main`。
 
 ## 命令（在项目根目录；GODOT 见全局 CLAUDE.md）
 - 规则测试：`GODOT --headless --path . res://tests/test_runner.tscn`
-- 编排画面自测（拖放、布局、演奏、调试面板、tooltip）：`GODOT --headless --path . res://screens/studio.tscn -- --check`
+- 编排画面自测（布局对齐、拖放和惯性、演奏、调试面板、tooltip）：`GODOT --headless --path . res://screens/studio.tscn -- --check`
 - 霓虹 mockup 自测（布局、对齐、Clip 栏滚动、NeonStyleBox、旋钮、调试面板）：`GODOT --headless --path . res://mockups/neon_studio.tscn -- --check`
 - 不弹窗截图（Godot 开在一个看不见的 Windows 桌面上，真的渲染；用户的屏幕上什么都不出现，不抢焦点、不出声）：
-  `python -I tools/offscreen.py GODOT -- --path . res://mockups/neon_studio.tscn -- --shot shots/名字.png`
-  可以再带 `--shot-do "set_tile=2;set_corner=1"`（截图前调画面的方法）、`--shot-hover "x,y"`、`--shot-size 1232x693`（用户屏幕上的大小）。
+  `python -I tools/offscreen.py GODOT -- --path . res://screens/studio.tscn -- --shot shots/名字.png`
+  可以再带 `--shot-do "demo_good;play"`（截图前调画面的方法，霓虹 mockup 的像 `set_tile=2`）、`--shot-wait 秒`（演奏中的截图等几秒）、
+  `--shot-hover "x,y"`、`--shot-size 1232x693`（用户屏幕上的大小）。
   `--shot` 是 `debug/debug_tools.gd` 里的，任何画面都能截；要真的渲染，所以只通过 `tools/offscreen.py` 跑，不直接跑（会弹窗）。
 - 图标候选的预览图（清单 JSON 的格式见 `mockups/icon_picker.gd`；候选图放在仓库外面）：
   `python -I tools/offscreen.py GODOT -- --path . res://mockups/icon_picker.tscn -- --icons <清单.json> --shot shots/icons.png`
@@ -102,16 +109,20 @@ GitHub：私有仓库 `Kottalo/DJGame`（2026-12-02 建的），分支 `main`。
 ## 文件索引
 - `scripts/data/`：数据类（`ClipData` 和它的特效、`ComboData`、`RuleData`（叠 / 接 / 位置的规则）、`SectionData`、`LevelData`、`Catalog` 按 id 找音部 / 风格）。
 - `scripts/core/`：`game.gd`（自动加载 Game：数据、规则开关、音效、tooltip 层）、`arrangement.gd`（编排：放、挪、互换、拿掉）、`scorer.gd`（结算）、`demos.gd`（两套示例编排）、`mixdown.gd`（拼声音）、`waveform.gd`（波形）。
-- `screens/studio.tscn` + `studio.gd`：编排画面。`screens/studio/`：格子、小节尺、唱片箱、`GigClock`。
-- `screens/kit/`：小场景（卡片、轨道上的 Clip、段落、轨道头、每段的结算格 `segment_cell` 和它的小牌子 `rule_chip`、组合行、规则行 `rule_row`、
-  分数条 `score_meter`、金币 `coin`、粒子 `burst`、飘字和横幅 `float_plate`、结果面板、tooltip）和小工具（`Fx`、`KitScroll`、`FitPlate`）。
-- `ui/theme.tres`：所有样式；`ui/tip_layer`：tooltip 层（跟着鼠标的，和固定贴在控件旁边的）；`ui/icons/`：定下来的图标（白色遮罩）；
-  `ui/technic_art/`：Technic 唱片上的图（方形，shader 裁圆）。`CREDITS.md`：别人的素材的署名。
-- `mockups/`：还没接进游戏的 mockup。`neon_studio.tscn` + `.gd`：霓虹 UI；`mockups/neon/`：`neon_style_box.gd`（`NeonStyleBox`：脚本画的 StyleBox）、
+- `screens/studio.tscn` + `studio.gd`：编排画面（霓虹）。`screens/studio/`：格子 `grid.gd`（`StudioGrid`：一格多大、缝多宽、播放头怎么走、落地动画）、
+  Clip 栏接“拖回来拿掉” `crate_panel.gd`、`GigClock`。
+- `screens/kit/`：编排画面的小场景，霓虹的继承 `ui/neon/` 的零件：Clip 栏的卡片 `clip_card`、轨道上的 Clip `clip_block`（都继承 `neon_tile`）、
+  拖着走的那张 `drag_preview`（惯性）、段头 `section_head`、轨道头 `track_head`、段得分 `segment_cell`、分数条 `score_meter`；
+  还是旧样子的：金币 `coin`、粒子 `burst`、飘字和横幅 `float_plate`、结果面板、文字 tooltip；小工具（`Fx`、`KitScroll`、`FitPlate`）。
+- `ui/neon/`：霓虹 UI 的零件（游戏和 mockup 共用）：`neon_style_box.gd`（`NeonStyleBox`：脚本画的 StyleBox）、
   主题 `neon_theme.tres`（每个面板的形状、渐变、描边、光、字号）、背景 `neon_bg.tres`（shader 参数）、
-  `neon_look.gd` / `.tres`（`NeonLook`：旋钮，和 Clip 卡片的颜色怎么从音部颜色算）、小场景（卡片 `neon_tile`、虚线空位 `neon_slot`、段头、轨道头、段得分、
-  Technic `neon_technic`（唱片：`neon_vinyl.gdshader`））、
-  它自己的调试面板（场景有 `debug_panel_scene()` 时 `debug_overlay` 换成它）。
+  `neon_look.gd` / `.tres`（`NeonLook`：旋钮，和 Clip 卡片的颜色怎么从音部颜色算）、卡片 `neon_tile`（`NeonTile`）、虚线空位 `neon_slot`、
+  Technic `neon_technic`（`NeonTechnic`，唱片：`neon_vinyl.gdshader`）和它的 tooltip `neon_technic_tip`（Clip 的 tooltip 也用它）、横着滚的框 `neon_hscroll`；
+  mockup 才用的段头、轨道头、段得分（`neon_section_head` 等）。
+- `ui/theme.tres`：旧样式（飘字、横幅、结果面板、文字 tooltip、调试面板还在用）；`ui/tip_layer`：tooltip 层（跟着鼠标的，和固定贴在控件旁边的）；
+  `ui/icons/`：定下来的图标（白色遮罩）；`ui/technic_art/`：Technic 唱片上的图（方形，shader 裁圆；`RuleData.art` 指着它）。`CREDITS.md`：别人的素材的署名。
+- `mockups/`：还没接进游戏的 mockup。`neon_studio.tscn` + `.gd`：霓虹 UI 的样子和旋钮（它自己的调试面板 `mockups/neon/neon_debug_panel`：
+  场景有 `debug_panel_scene()` 时 `debug_overlay` 换成它）。
 - `mockups/icon_picker.tscn` + `.gd`：挑图标用的预览画面（每个音部一行，候选放大 + 放进真的 Clip 卡片里）；一行、一格是 `mockups/neon/icon_row`、`icon_option`。
 - `tools/offscreen.py`：在看不见的桌面上跑 Godot（不弹窗截图用）。`shots/`：截图（不进 git）。
 - `docs/ui/icon_candidates.md`：图标候选的 Flaticon 编号和作者（挑定的要署名）。

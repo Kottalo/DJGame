@@ -6,7 +6,9 @@ extends MarginContainer
 ## - 外面一圈 margin 留给指向牌的小箭头（%Pointer 画）：tooltip 层摆好以后用 set_side 告诉它在哪边、指向哪一点。
 ## - 自己画框（tooltip 层的外框这时不画），主题用霓虹的（tooltip 层的外框是项目主题）。
 
-func show_technic(title: String, text: String, points: String, color: Color) -> void:
+## tag：名字旁边的小标签（Technic 写“TECHNIC”；Clip 的 tooltip 写音部、风格）。
+func show_technic(title: String, text: String, points: String, color: Color, tag: String = "TECHNIC") -> void:
+	(%Tag as Label).text = tag
 	(%Body as CanvasItem).self_modulate = color
 	(%TipName as Label).text = title
 	(%TipName as CanvasItem).self_modulate = color.lerp(Color.WHITE, 0.35)

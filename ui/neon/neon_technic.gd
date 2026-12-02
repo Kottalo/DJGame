@@ -1,3 +1,4 @@
+class_name NeonTechnic
 extends Control
 ## 一张 Technic（可以买的、改结算规则的牌），做成一张黑胶唱片（用户 2026-12-02 定的样子：docs/ui/concept_neon_04_technic_vinyl.png）。
 ## 节点在 neon_technic.tscn：
@@ -11,7 +12,7 @@ extends Control
 
 ## 圆标上的图标 / 字用这张牌的颜色压暗多少（圆标是亮的，图标用深色才看得清）。
 const MARK_DARKEN := 0.78
-const TIP := preload("res://mockups/neon/neon_technic_tip.tscn")
+const TIP := preload("res://ui/neon/neon_technic_tip.tscn")
 const HOVER_TIME := 0.14
 ## 悬停时长条亮多少（乘在颜色上）、唱片外面的光多亮（平时是材质里的值）。
 const HOVER_BRIGHT := 1.18
@@ -23,6 +24,7 @@ var points: String = ""
 
 var _glow_idle: float = 0.0
 var _hover: Tween
+var _flashes: int = 0
 
 
 func _ready() -> void:
@@ -71,6 +73,34 @@ func vinyl() -> ShaderMaterial:
 
 func hovered() -> bool:
 	return (%Pill as CanvasItem).modulate.r > 1.01
+
+
+## 这张牌在结算里起作用了：长条一下亮起来、唱片的光冲高、整张弹一下，再慢慢回去。strength 0–1。
+func flash(strength: float = 1.0) -> void:
+	if _hover:
+		_hover.kill()
+	var hot: float = 1.0 + 0.6 * strength
+	var pill: CanvasItem = %Pill
+	pill.modulate = Color(hot, hot, hot)
+	vinyl().set_shader_parameter(&"glow", 1.0 + 0.8 * strength)
+	pivot_offset = Vector2(size.y * 0.5, size.y * 0.5)
+	scale = Vector2.ONE * (1.0 + 0.08 * strength)
+	_flashes += 1
+	var back: float = HOVER_BRIGHT if is_hovered() else 1.0
+	_hover = create_tween().set_parallel().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	_hover.tween_property(pill, "modulate", Color(back, back, back), 0.45)
+	_hover.tween_method(func(v: float) -> void: vinyl().set_shader_parameter(&"glow", v),
+		1.0 + 0.8 * strength, HOVER_GLOW if is_hovered() else _glow_idle, 0.6)
+	_hover.tween_property(self, "scale", Vector2.ONE, 0.35).set_trans(Tween.TRANS_BACK)
+
+
+## 起作用过几次（自测看这个）。
+func flashes() -> int:
+	return _flashes
+
+
+func is_hovered() -> bool:
+	return get_global_rect().has_point(get_global_mouse_position()) and is_visible_in_tree()
 
 
 func _make_custom_tooltip(for_text: String) -> Object:

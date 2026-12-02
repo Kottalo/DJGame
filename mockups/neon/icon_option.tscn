@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://mockups/neon/icon_option.gd" id="1"]
-[ext_resource type="PackedScene" path="res://mockups/neon/neon_tile.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://ui/neon/neon_tile.tscn" id="2"]
 
 [node name="IconOption" type="HBoxContainer"]
 offset_right = 426.0

@@ -1,10 +1,11 @@
 class_name ClipCard
-extends PanelContainer
-## 唱片箱里的一张 Clip：色条（音部、鼓的节奏型）、名字、每响一小节给的分、风格、特效。节点在 clip_card.tscn。
+extends NeonTile
+## Clip 栏里的一张 Clip。样子是霓虹的 Clip 卡片（场景继承 ui/neon/neon_tile.tscn），节点在 clip_card.tscn：
+## 多了“已放上”的那一层（%Mask）和右上角的“试听中”（%Listen）。特效写在 tooltip 里（贴在卡片上面，ClipBlock.make_tip）。
 ## Clip 一律 4 小节（占 Tracklist 一格），所以不写长度。
-## - 拖到轨道上就是放（落点由格子 StudioGrid 接，拖的东西的格式见 grid.gd）；点一下试听，再点一下停。
-## - 一场只能放一次（Game.one_use）时，放上去以后盖上“已放上轨道”，拖不动（拖了抖一下，发 drag_refused）。
-## - 也拿来当 tooltip（轨道上的 Clip 停住时）：as_tooltip() 以后不接鼠标、不显示状态。
+## - 拖到轨道上就是放（落点由格子 StudioGrid 接，拖的东西的格式见 grid.gd）；拖着走的那张带惯性（DragPreview）。
+## - 点一下试听，再点一下停。
+## - 一场只能放一次（Game.one_use）时，放上去以后盖上“已放上”，拖不动（拖了抖一下，发 drag_refused）。
 
 ## 点了一下（没拖）：画面放 / 停试听。
 signal listen_requested(card: ClipCard)
@@ -14,8 +15,7 @@ signal drag_refused(card: ClipCard)
 const DRAG_PREVIEW := "res://screens/kit/drag_preview.tscn"
 const MASK_FADE := 0.15
 
-var clip: ClipData
-## 唱片箱里的第几张（-1：不是唱片箱里的，比如 tooltip）。
+## Clip 栏里的第几张。
 var index: int = -1
 ## 已经放上轨道了（一场只能放一次时才会是 true）。
 var used: bool = false
@@ -24,29 +24,16 @@ var locked: bool = false
 
 var _press := Vector2(-1, -1)
 var _mask_tween: Tween
+var _listen_tween: Tween
 
 
-func show_clip(c: ClipData, i: int = -1) -> void:
-	clip = c
+func show_card(c: ClipData, i: int) -> void:
 	index = i
-	var part: PartData = Catalog.part(c.part)
-	var genre: GenreData = Catalog.genre(c.genre)
-	(%Stripe as Control).self_modulate = part.color if part else Color.WHITE
-	(%Part as Label).text = part.tag() if part else str(c.part).to_upper()
-	(%Groove as Label).text = c.groove_title()
-	(%Title as Label).text = c.title
-	(%Value as Label).text = "+%d" % c.value
-	(%GenreText as Label).text = genre.title if genre else str(c.genre)
-	var genre_color: Color = genre.color if genre else Color.WHITE
-	(%Genre as Control).self_modulate = genre_color
-	(%GenreText as Control).modulate = genre_color
-	var effect: String = c.describe()
-	(%Effect as Label).text = effect
-	(%Effect as Control).visible = effect != ""
-	(%NoEffect as Control).visible = effect == ""
+	show_clip(c)
+	tooltip_text = c.title
 
 
-## 盖上 / 拿掉“已放上轨道”。
+## 盖上 / 拿掉“已放上”。
 func set_used(value: bool, animate: bool = true) -> void:
 	if value == used:
 		return
@@ -65,24 +52,24 @@ func set_used(value: bool, animate: bool = true) -> void:
 		_mask_tween.tween_callback(mask.hide)
 
 
-## 试听中：色条上写着“试听中”，外框亮着。
+## 试听中：右上角挂着“试听中”，跟着呼吸一样一亮一暗；卡片的光一直亮着。
 func set_listening(on: bool) -> void:
-	(%Listen as Control).visible = on
-	(%Hover as Control).visible = on or _hovered()
+	var tag: Control = %Listen
+	tag.visible = on
+	if _listen_tween:
+		_listen_tween.kill()
+		_listen_tween = null
+	if on:
+		flash(0.8)
+		_listen_tween = create_tween().set_loops()
+		_listen_tween.tween_property(tag, "modulate:a", 0.55, 0.45).set_trans(Tween.TRANS_SINE)
+		_listen_tween.tween_property(tag, "modulate:a", 1.0, 0.45).set_trans(Tween.TRANS_SINE)
+	else:
+		tag.modulate.a = 1.0
 
 
-## 当 tooltip 用：不接鼠标，不显示状态。
-func as_tooltip() -> void:
-	_ignore_mouse(self)
-	(%Mask as Control).visible = false
-	(%Hover as Control).visible = false
-
-
-func _ignore_mouse(node: Node) -> void:
-	if node is Control:
-		(node as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
-	for child: Node in node.get_children():
-		_ignore_mouse(child)
+func listening() -> bool:
+	return (%Listen as Control).visible
 
 
 func _get_drag_data(_at: Vector2) -> Variant:
@@ -93,10 +80,11 @@ func _get_drag_data(_at: Vector2) -> Variant:
 		drag_refused.emit(self)
 		return null
 	var preview: DragPreview = (load(DRAG_PREVIEW) as PackedScene).instantiate()
-	# 拿卡片时鼠标在 Clip 的正中
-	var grab: Vector2 = StudioGrid.slot_rect(0, 0).size * 0.5
-	preview.setup(clip, 0, grab)
+	# 拿卡片时手捏在卡片的正中（拖着走的那张是 Tracklist 一格那么大）
+	var grab: Vector2 = StudioGrid.CELL * 0.5
+	preview.setup(clip, grab)
 	set_drag_preview(preview)
+	Game.sfx("place", -9.0, 1.35)
 	return {"kind": &"card", "clip": clip, "card": index, "grab": grab, "preview": preview}
 
 
@@ -113,11 +101,16 @@ func _gui_input(event: InputEvent) -> void:
 		_press = Vector2(-1, -1)
 
 
-func _notification(what: int) -> void:
-	if what == NOTIFICATION_MOUSE_ENTER or what == NOTIFICATION_MOUSE_EXIT:
-		if is_node_ready() and mouse_filter != MOUSE_FILTER_IGNORE:
-			(%Hover as Control).visible = what == NOTIFICATION_MOUSE_ENTER or (%Listen as Control).visible
+func _make_custom_tooltip(_for_text: String) -> Object:
+	if clip == null:
+		return null
+	return ClipBlock.make_tip(clip, paint.glow if paint else Color.WHITE)
 
 
-func _hovered() -> bool:
-	return get_global_rect().has_point(get_global_mouse_position())
+## tooltip 贴在卡片上面（Clip 栏在画面最下面）。
+func _tooltip_anchor() -> Rect2:
+	return get_global_rect()
+
+
+func _tooltip_side() -> int:
+	return TipLayer.Side.TOP

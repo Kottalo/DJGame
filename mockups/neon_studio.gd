@@ -1,7 +1,7 @@
 extends Control
 ## 霓虹 UI 的 mockup（F6 打开，还没接进游戏）：照 docs/ui/concept_neon_03.png，用 Godot 的 StyleBox 搭出来，
 ## 以后改细节改参数就行，不用再出图。节点在 neon_studio.tscn，小场景在 mockups/neon/。
-## - 样子都是 NeonStyleBox（mockups/neon/neon_style_box.gd：脚本画的 StyleBox，渐变底色、渐变描边、柔和的光），
+## - 样子都是 NeonStyleBox（ui/neon/neon_style_box.gd：脚本画的 StyleBox，渐变底色、渐变描边、柔和的光），
 ##   放在主题 neon_theme.tres 里；背景是一个 shader（neon_bg.tres）。
 ## - 摆的是第 1 场、开局的 Clip、好的示例编排（Demos.GOOD）；每段下面的“段得分”是 Scorer 算的。
 ## - 上面一排 Technic（以前叫遗物 / Relic）：还没有 Technic 的数据，先拿三条现有的规则当示例，后两格空着。
@@ -9,21 +9,20 @@ extends Control
 ## - 下面一排是 Clip（以前叫唱片箱 / Crate）：开局的 Clip，横着滚。
 ## - 只有样子和悬停：不能拖、不能演奏（按 LIVE! 不会开始）。
 ## - Ctrl+D：发光、Clip 卡片（渐变 / 平涂 / 深色）、面板的角、背景几个旋钮（NeonLook）。Clip 卡片固定是圆角（用户定的）。
-## 细节在哪里改：形状、边框、光、字号 → mockups/neon/neon_theme.tres；背景的颜色、光晕、网格 → neon_bg.tres；
+## 细节在哪里改：形状、边框、光、字号 → ui/neon/neon_theme.tres；背景的颜色、光晕、网格 → neon_bg.tres；
 ## 卡片的颜色怎么从音部颜色算 → neon_look.gd / neon_look.tres。
 
-const TILE := preload("res://mockups/neon/neon_tile.tscn")
-const SLOT := preload("res://mockups/neon/neon_slot.tscn")
-const HEAD := preload("res://mockups/neon/neon_section_head.tscn")
-const TRACK := preload("res://mockups/neon/neon_track.tscn")
-const SEG := preload("res://mockups/neon/neon_seg_score.tscn")
-const TECHNIC := preload("res://mockups/neon/neon_technic.tscn")
-const LOOK := preload("res://mockups/neon/neon_look.tres")
+const TILE := preload("res://ui/neon/neon_tile.tscn")
+const SLOT := preload("res://ui/neon/neon_slot.tscn")
+const HEAD := preload("res://ui/neon/neon_section_head.tscn")
+const TRACK := preload("res://ui/neon/neon_track.tscn")
+const SEG := preload("res://ui/neon/neon_seg_score.tscn")
+const TECHNIC := preload("res://ui/neon/neon_technic.tscn")
+const LOOK := preload("res://ui/neon/neon_look.tres")
 const PANEL := "res://mockups/neon/neon_debug_panel.tscn"
 ## 示例 Technic：先拿这几条规则来摆样子。
 const SAMPLE_TECHNICS: Array[StringName] = [&"lock_in", &"detonate", &"flow"]
 ## 示例 Technic 唱片上的图（卡牌那种图片，潮流漫画风、粗轮廓线，SpriteCook 出方形、shader 裁成圆铺满唱片）。没有的还是圆标 + 字。
-const SAMPLE_ART := {&"detonate": preload("res://ui/technic_art/detonate.png")}
 const TECHNIC_SLOTS := 5
 ## 有角的面板（[名字, 类型]）：“面板的角”旋钮换它们的角（切角 / 圆角 / 直角）。
 ## 圆的、胶囊形的（图标、分数章、分数条、要求标签）和 Clip 卡片不在这里。
@@ -110,8 +109,8 @@ func _build_technics() -> void:
 		%Technics.add_child(card)
 		card.show_technic(rule.title, rule.describe(Game.drum_by), RuleData.points_text(rule.points),
 			look.accents[i % look.accents.size()])
-		if SAMPLE_ART.has(rule.id):
-			card.set_art(SAMPLE_ART[rule.id])
+		if rule.art:
+			card.set_art(rule.art)
 
 
 func _rule(id: StringName) -> RuleData:

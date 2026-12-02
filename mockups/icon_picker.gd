@@ -7,7 +7,7 @@ extends Control
 ## 出图：python -I tools/offscreen.py GODOT -- --path . res://mockups/icon_picker.tscn -- --icons <清单.json> --shot shots/icons.png
 
 const ROW := preload("res://mockups/neon/icon_row.tscn")
-const LOOK := preload("res://mockups/neon/neon_look.tres")
+const LOOK := preload("res://ui/neon/neon_look.tres")
 
 
 func _ready() -> void:

@@ -1,8 +1,8 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://mockups/neon/neon_technic_tip.gd" id="1"]
-[ext_resource type="Theme" path="res://mockups/neon/neon_theme.tres" id="2"]
-[ext_resource type="Script" path="res://mockups/neon/neon_tip_pointer.gd" id="3"]
+[ext_resource type="Script" path="res://ui/neon/neon_technic_tip.gd" id="1"]
+[ext_resource type="Theme" path="res://ui/neon/neon_theme.tres" id="2"]
+[ext_resource type="Script" path="res://ui/neon/neon_tip_pointer.gd" id="3"]
 
 [sub_resource type="Gradient" id="rule_gradient"]
 offsets = PackedFloat32Array(0, 1)

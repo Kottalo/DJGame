@@ -2,15 +2,26 @@
 
 [ext_resource type="Script" path="res://screens/kit/drag_preview.gd" id="1"]
 [ext_resource type="PackedScene" path="res://screens/kit/clip_block.tscn" id="2"]
+[ext_resource type="Theme" path="res://ui/neon/neon_theme.tres" id="3"]
 
 [node name="DragPreview" type="Control"]
 layout_mode = 3
 anchors_preset = 0
 mouse_filter = 2
+theme = ExtResource("3")
 script = ExtResource("1")
 
-[node name="Block" parent="." instance=ExtResource("2")]
+[node name="Shadow" type="Panel" parent="."]
 unique_name_in_owner = true
-modulate = Color(1, 1, 1, 0.85)
 layout_mode = 0
+offset_right = 402.0
+offset_bottom = 106.0
+mouse_filter = 2
+theme_type_variation = &"DragShadow"
+
+[node name="Card" parent="." instance=ExtResource("2")]
+unique_name_in_owner = true
+layout_mode = 0
+offset_right = 402.0
+offset_bottom = 106.0
 mouse_filter = 2

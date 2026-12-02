@@ -1,11 +1,11 @@
 class_name ScoreMeter
-extends HBoxContainer
-## 顶栏右边的大号分数条：左边是总分，右边一条粗的进度条，条上一道“通关线”（到了才算通关）。节点在 score_meter.tscn。
+extends PanelContainer
+## 顶栏的大号分数条（霓虹）：“分数 123 ━━━━━│━━ 通关线 400”。条上一道白色的通关线（到了才算通关）。节点在 score_meter.tscn。
 ## - 加分：浅色的一截先跳到新的位置，实心的跟着涨过去，分数滚上去、弹一下。
 ## - 扣分：实心的先缩回来，红的一截亮一下再消掉，分数掉下来、变红、抖一下。
-## - 第一次过线：线和条变绿，线上的牌子写“过线”，发 reached（画面放音效、爆金色的粒子）。
+## - 第一次过线：条变金色，线亮绿，右边的通关分变绿、弹一下，发 reached（画面放音效、爆金色的粒子）。
 ## 满格是通关线的 1 / NOTCH_AT 倍（通关线在 72% 的地方，超过多少看得出来）；再多就停在满格。
-## 条里的几块按锚点摆（anchor_right = 比例），条变宽变窄跟着变。
+## 条里的几块按锚点摆（anchor_right = 比例），条变宽变窄跟着变。还差多少写在 tooltip 里（status_text）。
 
 signal reached
 
@@ -14,14 +14,12 @@ const RISE := 0.35
 const DRAIN := 0.55
 
 @onready var _number: Label = %Number
-@onready var _bar: Control = %Bar
+@onready var _inner: Control = %Inner
 @onready var _fill: Panel = %Fill
 @onready var _gain: Panel = %Gain
 @onready var _drain: Panel = %Drain
 @onready var _notch: Panel = %Notch
-@onready var _tag: FitPlate = %Tag
-@onready var _tag_text: Label = %TagText
-@onready var _status: Label = %Status
+@onready var _target: Label = %Target
 
 var target: int = 1
 var value: int = 0
@@ -29,6 +27,7 @@ var value: int = 0
 var passed: bool = false
 
 var _shown: float = 0.0
+var _status: String = ""
 var _roll: Tween
 var _fill_tween: Tween
 var _drain_tween: Tween
@@ -57,10 +56,9 @@ func reset() -> void:
 	_drain.offset_left = 0.0
 	_drain.modulate.a = 0.0
 	_fill.theme_type_variation = &"MeterFill"
-	_notch.theme_type_variation = &"MeterNotch"
-	_tag.theme_type_variation = &"NotchPlate"
-	_tag_text.text = "通关线 %d" % target
-	_tag.fit()
+	_notch.theme_type_variation = &"MeterMark"
+	_target.theme_type_variation = &"ScoreTarget"
+	_target.text = str(target)
 	_status_text()
 
 
@@ -91,14 +89,13 @@ func frac(v: float) -> float:
 
 ## 实心那一截的右端（画面坐标）：Clip 送分的金币飞到这里。
 func head_global() -> Vector2:
-	var rect: Rect2 = _bar.get_global_rect()
+	var rect: Rect2 = _inner.get_global_rect()
 	return Vector2(rect.position.x + rect.size.x * _fill.anchor_right, rect.get_center().y)
 
 
 ## 通关线（画面坐标）。
 func notch_global() -> Vector2:
-	var rect: Rect2 = _bar.get_global_rect()
-	return Vector2(rect.position.x + rect.size.x * NOTCH_AT, rect.get_center().y)
+	return _notch.get_global_rect().get_center()
 
 
 func number_text() -> String:
@@ -106,7 +103,7 @@ func number_text() -> String:
 
 
 func status_text() -> String:
-	return _status.text
+	return _status
 
 
 func fill_ratio() -> float:
@@ -169,31 +166,26 @@ func _hurt() -> void:
 func _reach() -> void:
 	passed = true
 	_fill.theme_type_variation = &"MeterFillFull"
-	_notch.theme_type_variation = &"MeterNotchHit"
-	_tag.theme_type_variation = &"NotchPlateHit"
-	_tag_text.text = "过线 ✓"
-	_tag.fit()
-	Fx.pop(_tag, 1.4, 0.3)
-	Fx.pop(_notch, 1.6, 0.3)
+	_notch.theme_type_variation = &"MeterMarkHit"
+	_target.theme_type_variation = &"ScoreTargetHit"
+	Fx.pop(_target, 1.5, 0.3)
+	Fx.pop(_notch, 1.8, 0.3)
 	reached.emit()
 
 
 func _unreach() -> void:
 	passed = false
 	_fill.theme_type_variation = &"MeterFill"
-	_notch.theme_type_variation = &"MeterNotch"
-	_tag.theme_type_variation = &"NotchPlate"
-	_tag_text.text = "通关线 %d" % target
-	_tag.fit()
+	_notch.theme_type_variation = &"MeterMark"
+	_target.theme_type_variation = &"ScoreTarget"
 
 
 func _status_text() -> void:
 	if passed:
-		_status.text = "过线了，多 %d" % (value - target)
-		_status.theme_type_variation = &"MeterStatusGood"
+		_status = "过线了，多 %d" % (value - target)
 	else:
-		_status.text = "离通关线还差 %d" % (target - value)
-		_status.theme_type_variation = &"MeterStatus"
+		_status = "离通关线还差 %d" % (target - value)
+	tooltip_text = "分数\n%s" % _status
 
 
 ## 这一截的右边放在条的 f（0–1）处（左边不动；按锚点摆，偏移归零）。

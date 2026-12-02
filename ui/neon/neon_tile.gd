@@ -15,12 +15,15 @@ const HOVER_BRIGHT := 1.12
 ## 平时光的透明度（悬停时是 1）。
 const GLOW_IDLE := 0.55
 const TEXT_SHADOW := Color(0, 0, 0, 0.3)
+## 游戏里用的样子（霓虹 mockup 会传它自己调过的）。
+const DEFAULT_LOOK := preload("res://ui/neon/neon_look.tres")
 
 var clip: ClipData
 ## 现在用的颜色（自测查颜色用）。
 var paint: NeonLook.Paint
 
 var _hover_tween: Tween
+var _flash_tween: Tween
 
 @onready var _body: Control = %Body
 @onready var _glow: Panel = %Glow
@@ -34,7 +37,9 @@ func _ready() -> void:
 	mouse_exited.connect(_set_hover.bind(false))
 
 
-func show_clip(c: ClipData, look: NeonLook) -> void:
+func show_clip(c: ClipData, look: NeonLook = null) -> void:
+	if look == null:
+		look = DEFAULT_LOOK
 	clip = c
 	var part: PartData = Catalog.part(c.part)
 	var genre: GenreData = Catalog.genre(c.genre)
@@ -84,6 +89,26 @@ func glow_box() -> NeonStyleBox:
 
 func hovered() -> bool:
 	return _body.position.y < -0.5
+
+
+## 卡片的那一层（悬停抬起、跟着拍子跳的是它）。
+func body() -> Control:
+	return _body
+
+
+## 外面的光亮一下再暗回去（strength 0–1），卡片跟着鼓一下（跟拍子、算到分的时候）。
+## color 不给就用这张卡片自己的颜色。
+func flash(strength: float, color: Color = Color(0, 0, 0, 0), time: float = 0.32) -> void:
+	if _flash_tween:
+		_flash_tween.kill()
+	_glow.self_modulate = Color.WHITE if color.a == 0.0 else color
+	_glow.modulate.a = maxf(_glow.modulate.a, minf(1.0, GLOW_IDLE + strength))
+	_body.pivot_offset = _body.size * 0.5
+	_body.scale = Vector2.ONE * (1.0 + 0.045 * strength)
+	_flash_tween = create_tween().set_parallel()
+	_flash_tween.tween_property(_glow, "modulate:a", 1.0 if hovered() else GLOW_IDLE, time).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	_flash_tween.tween_property(_body, "scale", Vector2.ONE, time).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_flash_tween.chain().tween_property(_glow, "self_modulate", Color.WHITE, 0.2)
 
 
 func _set_hover(on: bool) -> void:

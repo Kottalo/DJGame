@@ -1,140 +1,56 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://screens/kit/clip_card.gd" id="1"]
+[ext_resource type="PackedScene" path="res://ui/neon/neon_tile.tscn" id="1"]
+[ext_resource type="Script" path="res://screens/kit/clip_card.gd" id="2"]
 
-[node name="ClipCard" type="PanelContainer"]
-custom_minimum_size = Vector2(188, 160)
-offset_right = 188.0
-offset_bottom = 160.0
-mouse_filter = 1
-mouse_default_cursor_shape = 2
-theme_type_variation = &"Card"
-script = ExtResource("1")
-
-[node name="Col" type="VBoxContainer" parent="."]
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = 0
-
-[node name="Stripe" type="PanelContainer" parent="Col"]
-unique_name_in_owner = true
-layout_mode = 2
-mouse_filter = 2
-theme_type_variation = &"Stripe"
-
-[node name="Row" type="HBoxContainer" parent="Col/Stripe"]
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = 6
-
-[node name="Part" type="Label" parent="Col/Stripe/Row"]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_horizontal = 3
-theme_type_variation = &"PartTag"
-text = "DRUM"
-clip_text = true
-
-[node name="Listen" type="Label" parent="Col/Stripe/Row"]
-unique_name_in_owner = true
-visible = false
-layout_mode = 2
-theme_type_variation = &"PartTag"
-text = "♪ 试听中"
-
-[node name="Groove" type="Label" parent="Col/Stripe/Row"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_type_variation = &"PartTag"
-text = "四拍"
-horizontal_alignment = 2
-
-[node name="Body" type="MarginContainer" parent="Col"]
-layout_mode = 2
-size_flags_vertical = 3
-mouse_filter = 2
-theme_override_constants/margin_left = 10
-theme_override_constants/margin_top = 7
-theme_override_constants/margin_right = 10
-theme_override_constants/margin_bottom = 8
-
-[node name="Col" type="VBoxContainer" parent="Col/Body"]
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = 5
-
-[node name="TitleRow" type="HBoxContainer" parent="Col/Body/Col"]
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = 6
-
-[node name="Title" type="Label" parent="Col/Body/Col/TitleRow"]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_horizontal = 3
-theme_type_variation = &"CardTitle"
-text = "四踩鼓"
-clip_text = true
-
-[node name="Value" type="Label" parent="Col/Body/Col/TitleRow"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(36, 0)
-layout_mode = 2
-theme_type_variation = &"CardValue"
-text = "+2"
-horizontal_alignment = 2
-
-[node name="Genre" type="PanelContainer" parent="Col/Body/Col"]
-unique_name_in_owner = true
-layout_mode = 2
+[node name="ClipCard" instance=ExtResource("1")]
 size_flags_horizontal = 0
-mouse_filter = 2
-theme_type_variation = &"GenreChip"
+size_flags_vertical = 0
+mouse_default_cursor_shape = 6
+script = ExtResource("2")
 
-[node name="GenreText" type="Label" parent="Col/Body/Col/Genre"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_type_variation = &"GenreText"
-text = "House"
-
-[node name="Effect" type="Label" parent="Col/Body/Col"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(160, 0)
-layout_mode = 2
-size_flags_vertical = 3
-theme_type_variation = &"CardEffect"
-text = "同小节有 Bass：+3"
-autowrap_mode = 3
-
-[node name="NoEffect" type="Label" parent="Col/Body/Col"]
+[node name="Mask" type="Panel" parent="Body" index="3"]
 unique_name_in_owner = true
 visible = false
-layout_mode = 2
-theme_type_variation = &"FaintLabel"
-text = "没有特效"
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_type_variation = &"TileMask"
 
-[node name="Mask" type="PanelContainer" parent="."]
+[node name="MaskText" type="Label" parent="Body/Mask"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_type_variation = &"TileMaskText"
+text = "已放上"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Listen" type="PanelContainer" parent="Body" index="4"]
 unique_name_in_owner = true
 visible = false
-layout_mode = 2
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -12.0
+offset_top = -11.0
+offset_right = -12.0
+offset_bottom = -11.0
+grow_horizontal = 0
 mouse_filter = 2
-theme_type_variation = &"UsedMask"
+theme_type_variation = &"ListenTag"
 
-[node name="Badge" type="PanelContainer" parent="Mask"]
+[node name="ListenText" type="Label" parent="Body/Listen"]
 layout_mode = 2
-size_flags_horizontal = 4
-size_flags_vertical = 4
-mouse_filter = 2
-theme_type_variation = &"UsedBadge"
-
-[node name="BadgeText" type="Label" parent="Mask/Badge"]
-layout_mode = 2
-theme_type_variation = &"DimLabel"
-text = "已放上轨道"
-
-[node name="Hover" type="Panel" parent="."]
-unique_name_in_owner = true
-visible = false
-layout_mode = 2
-mouse_filter = 2
-theme_type_variation = &"HoverFrame"
+theme_type_variation = &"ListenText"
+text = "试听中"
+horizontal_alignment = 1
+vertical_alignment = 1

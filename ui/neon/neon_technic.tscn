@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://mockups/neon/neon_technic.gd" id="1"]
-[ext_resource type="Shader" path="res://mockups/neon/neon_vinyl.gdshader" id="2"]
+[ext_resource type="Script" path="res://ui/neon/neon_technic.gd" id="1"]
+[ext_resource type="Shader" path="res://ui/neon/neon_vinyl.gdshader" id="2"]
 
 [sub_resource type="ShaderMaterial" id="Vinyl"]
 resource_local_to_scene = true

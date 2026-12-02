@@ -28,6 +28,8 @@ var rules: Array[RuleData] = []
 var crate: Array[ClipData] = []
 ## 现在这一场。
 var level: LevelData
+## 钱币（买 Clip、Technic 用；商店还没做，顶栏先显示）。
+var coins: int = 0
 
 ## ---- 还没定的规则（mockup：Ctrl+D 调试面板里切）----
 ## true：唱片箱里每张 Clip 一场只能放一次（像卡牌）；false：像 FL Studio 那样想放几次放几次。

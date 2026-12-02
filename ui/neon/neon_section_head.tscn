@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://mockups/neon/neon_section_head.gd" id="1"]
+[ext_resource type="Script" path="res://ui/neon/neon_section_head.gd" id="1"]
 
 [node name="NeonSectionHead" type="PanelContainer"]
 custom_minimum_size = Vector2(0, 44)

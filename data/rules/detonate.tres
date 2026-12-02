@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="RuleData" format=3]
 
 [ext_resource type="Script" path="res://scripts/data/rule_data.gd" id="1_oqfd7"]
+[ext_resource type="Texture2D" path="res://ui/technic_art/detonate.png" id="2_art"]
 
 [resource]
 script = ExtResource("1_oqfd7")
@@ -9,5 +10,6 @@ title = "引爆"
 kind = 4
 points = 40
 order = 1
+art = ExtResource("2_art")
 clip = &"riser"
 clip2 = &"impact"

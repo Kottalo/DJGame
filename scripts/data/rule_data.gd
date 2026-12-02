@@ -36,6 +36,8 @@ const GROUP_TITLES := {Group.STACK: "叠", Group.CHAIN: "接", Group.PLACE: "位
 @export var points: int = 10
 ## 规则表里的顺序（同一类里）。
 @export var order: int = 0
+## 当 Technic 时唱片上的图（方形、铺满，shader 裁成圆；ui/technic_art/）。没有就是纯色圆标 + 名字的头一个字。
+@export var art: Texture2D
 
 @export_group("参数")
 ## 音部 id（CROWD、LOCK、TRANSITION / HARD_CUT 的垫着的音部、LEADS_NOWHERE 后面要有的音部、HAS_PART、LACKS_PART）。
