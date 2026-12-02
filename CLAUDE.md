@@ -83,6 +83,7 @@ GitHub：私有仓库 `Kottalo/DJGame`（2026-12-02 建的），分支 `main`。
   调样子的时候除了 1920×1080 的截图，再按 `--shot-size 1232x693` 截一张看实际的样子。
 - 霓虹 UI 的样子用 `NeonStyleBox`（`ui/neon/neon_style_box.gd`），不用 StyleBoxFlat 的 shadow 当光（线性淡出，叠在一起发脏）。
   黄色的东西发光用琥珀色（`Color(1, 0.58, 0.1)`），不用黄色。
+- 分数条满格就是通关线：必须满了才算通关，条上不画别的线（用户定的，2026-12-02：“这个不要，必须满了才算通关”，指的是原来 72% 处那道线）。
 - 数值都在 `data/` 的 `.tres` 里（音部、风格、组合、规则、Clip、关卡、开局唱片箱），改数值改那里，不写在代码里。定通关线前用 `tools/level_sim.gd` 估分。
 - Tracklist 一格 = 一轨里的一段（4 小节），一格只放一个 Clip；Clip 一律 `ClipData.BARS` = 4 小节。
 - 分数在按下演奏时用 `Scorer.evaluate` 一次算好（带种子，机率类特效也定了），画面只是跟着进度放出来，所以画面上的分和结算一定对得上（自测查这一点）。改结算只改 `scripts/core/scorer.gd`。

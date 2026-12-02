@@ -1,15 +1,14 @@
 class_name ScoreMeter
 extends PanelContainer
-## 顶栏的大号分数条（霓虹）：“分数 123 ━━━━━│━━ 通关线 400”。条上一道白色的通关线（到了才算通关）。节点在 score_meter.tscn。
+## 顶栏的大号分数条（霓虹）：“分数 123 ━━━━━━━ 通关线 400”。节点在 score_meter.tscn。
+## 满格就是通关线（用户定的，2026-12-02：“必须满了才算通关”，条上不画别的线）；超过了停在满格。
 ## - 加分：浅色的一截先跳到新的位置，实心的跟着涨过去，分数滚上去、弹一下。
 ## - 扣分：实心的先缩回来，红的一截亮一下再消掉，分数掉下来、变红、抖一下。
-## - 第一次过线：条变金色，线亮绿，右边的通关分变绿、弹一下，发 reached（画面放音效、爆金色的粒子）。
-## 满格是通关线的 1 / NOTCH_AT 倍（通关线在 72% 的地方，超过多少看得出来）；再多就停在满格。
+## - 第一次涨满：条变金色、弹一下，右边的通关分变绿、弹一下，发 reached（画面放音效、在条的右端爆金色的粒子）。
 ## 条里的几块按锚点摆（anchor_right = 比例），条变宽变窄跟着变。还差多少写在 tooltip 里（status_text）。
 
 signal reached
 
-const NOTCH_AT := 0.72
 const RISE := 0.35
 const DRAIN := 0.55
 
@@ -18,7 +17,7 @@ const DRAIN := 0.55
 @onready var _fill: Panel = %Fill
 @onready var _gain: Panel = %Gain
 @onready var _drain: Panel = %Drain
-@onready var _notch: Panel = %Notch
+@onready var _bar: Control = %Bar
 @onready var _target: Label = %Target
 
 var target: int = 1
@@ -56,7 +55,7 @@ func reset() -> void:
 	_drain.offset_left = 0.0
 	_drain.modulate.a = 0.0
 	_fill.theme_type_variation = &"MeterFill"
-	_notch.theme_type_variation = &"MeterMark"
+	_bar.scale = Vector2.ONE
 	_target.theme_type_variation = &"ScoreTarget"
 	_target.text = str(target)
 	_status_text()
@@ -82,9 +81,9 @@ func add(n: int) -> void:
 	_status_text()
 
 
-## v 分在条上的比例（0–1）。
+## v 分在条上的比例（0–1）：到了通关线就是满格。
 func frac(v: float) -> float:
-	return clampf(v / (target / NOTCH_AT), 0.0, 1.0)
+	return clampf(v / target, 0.0, 1.0)
 
 
 ## 实心那一截的右端（画面坐标）：Clip 送分的金币飞到这里。
@@ -93,9 +92,10 @@ func head_global() -> Vector2:
 	return Vector2(rect.position.x + rect.size.x * _fill.anchor_right, rect.get_center().y)
 
 
-## 通关线（画面坐标）。
-func notch_global() -> Vector2:
-	return _notch.get_global_rect().get_center()
+## 条的右端：满格、通关线（画面坐标）。
+func goal_global() -> Vector2:
+	var rect: Rect2 = _inner.get_global_rect()
+	return Vector2(rect.end.x, rect.get_center().y)
 
 
 func number_text() -> String:
@@ -166,17 +166,15 @@ func _hurt() -> void:
 func _reach() -> void:
 	passed = true
 	_fill.theme_type_variation = &"MeterFillFull"
-	_notch.theme_type_variation = &"MeterMarkHit"
 	_target.theme_type_variation = &"ScoreTargetHit"
 	Fx.pop(_target, 1.5, 0.3)
-	Fx.pop(_notch, 1.8, 0.3)
+	Fx.pop(_bar, 1.06, 0.3)
 	reached.emit()
 
 
 func _unreach() -> void:
 	passed = false
 	_fill.theme_type_variation = &"MeterFill"
-	_notch.theme_type_variation = &"MeterMark"
 	_target.theme_type_variation = &"ScoreTarget"
 
 

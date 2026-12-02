@@ -45,9 +45,6 @@ func _ready() -> void:
 	level = Game.level
 	(%Title as Label).text = "%s · %s" % [level.title, level.venue]
 	(%Target as Label).text = str(level.target)
-	var mark: Control = %Mark
-	mark.anchor_left = ScoreMeter.NOTCH_AT
-	mark.anchor_right = ScoreMeter.NOTCH_AT
 	arrangement = Arrangement.new(level)
 	Demos.place(arrangement, Game.crate, Demos.GOOD)
 	result = Scorer.evaluate(level, arrangement.placements, Game.rulebook(), 1, false)
@@ -120,11 +117,11 @@ func _rule(id: StringName) -> RuleData:
 	return null
 
 
-## 分数条：数字、填到哪（通关线在 ScoreMeter.NOTCH_AT 那里，和编排画面一样）。
+## 分数条：数字、填到哪（满格就是通关线，和编排画面一样）。
 func set_score(points: int) -> void:
 	(%Score as Label).text = str(points)
 	var fill: Control = %Fill
-	fill.anchor_right = clampf(points / (level.target / ScoreMeter.NOTCH_AT), 0.0, 1.0)
+	fill.anchor_right = clampf(float(points) / level.target, 0.0, 1.0)
 	fill.visible = points > 0
 
 

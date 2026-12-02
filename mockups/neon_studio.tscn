@@ -138,19 +138,6 @@ grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("4")
 
-[node name="Mark" type="Panel" parent="Margin/Rows/TopBar/ScorePanel/Row/Meter"]
-unique_name_in_owner = true
-layout_mode = 1
-anchor_left = 0.72
-anchor_right = 0.72
-anchor_bottom = 1.0
-offset_left = -3.0
-offset_top = -7.0
-offset_right = 3.0
-offset_bottom = 7.0
-mouse_filter = 2
-theme_type_variation = &"MeterMark"
-
 [node name="TargetCaption" type="Label" parent="Margin/Rows/TopBar/ScorePanel/Row"]
 layout_mode = 2
 theme_type_variation = &"CyanCaption"

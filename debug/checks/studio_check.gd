@@ -45,6 +45,7 @@ func run(scene: Node) -> void:
 	await _check_reuse()
 	await _check_listen()
 	await _check_fixed_labels()
+	await _check_meter()
 	await _check_preview()
 	await _check_play_good()
 	await _check_play_bad()
@@ -292,6 +293,30 @@ func _check_fixed_labels() -> void:
 	ok(moved.is_empty(), "段落要求的记号 ✓ / ! / ✗ 换来换去，后面的字不动（动了的：%s）" % ("没有" if moved.is_empty() else "、".join(moved)))
 
 
+## 分数条：满格就是通关线（条上没有别的线）；差 1 分不满、不算过，到了才满、才过。
+func _check_meter() -> void:
+	print("[自测] 分数条：满了才通关")
+	ok(not meter.has_node("%Notch") and meter.find_children("*", "Panel", true, false).all(
+		func(p: Node) -> bool: return (p as Control).theme_type_variation != &"MeterMark"), "条上没有通关线的记号")
+	var t: int = level.target
+	meter.setup(t)
+	meter.add(t - 1)
+	await _wait(0.5)
+	ok(not meter.passed and meter.fill_ratio() < 1.0 and meter.fill_ratio() > 0.95,
+		"%d / %d 分：差 1 分，条没满（%.3f），不算过" % [t - 1, t, meter.fill_ratio()])
+	meter.add(1)
+	await _wait(0.5)
+	ok(meter.passed and is_equal_approx(meter.fill_ratio(), 1.0), "%d / %d 分：条满了，算过" % [t, t])
+	meter.add(t)
+	await _wait(0.5)
+	ok(meter.passed and is_equal_approx(meter.fill_ratio(), 1.0), "超过通关线：停在满格")
+	meter.add(-t - 1)
+	await _wait(0.9)
+	ok(not meter.passed and meter.fill_ratio() < 1.0, "扣回通关线以下：不满，不算过（%.3f）" % meter.fill_ratio())
+	meter.setup(t)
+	await _frames(2)
+
+
 ## 给 label 换上每一种字：它自己的框、others 的框都不能动。
 func _same_layout(label: Control, texts: Array, others: Array) -> void:
 	var old_text: String = label.text
@@ -448,6 +473,8 @@ func _check_after_play(result: Scorer.Result, w: Watch, what: String) -> void:
 	var number: String = "%d" % result.total if result.total >= 0 else "−%d" % -result.total
 	ok(meter.number_text() == number, "%s：分数条的数字滚到 %s" % [what, meter.number_text()])
 	ok(meter.passed == (result.total >= level.target), "%s：%s通关线（%s）" % [what, "过了" if meter.passed else "没过", meter.status_text()])
+	ok(is_equal_approx(meter.fill_ratio(), clampf(float(result.total) / level.target, 0.0, 1.0)) and (meter.fill_ratio() >= 1.0) == meter.passed,
+		"%s：条填到 %.2f，%s" % [what, meter.fill_ratio(), "满了，过了" if meter.passed else "没满，没过"])
 	# 横幅、是 Technic 的那张亮
 	var missing: PackedStringArray = []
 	var hit_ids: Dictionary = {}

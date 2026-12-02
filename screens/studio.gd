@@ -573,7 +573,7 @@ func _settle_step(seg: Scorer.SegmentResult) -> void:
 func _on_reached() -> void:
 	if mode != Mode.PLAY:
 		return
-	var at: Vector2 = _to_float(_meter.notch_global())
+	var at: Vector2 = _to_float(_meter.goal_global())
 	_burst(at, GOLD, 72, 1.2)
 	_banner("过了通关线！", at + Vector2(0.0, 64.0), FloatPlate.Look.GOOD_BIG, 1.0, 1.4)
 	_flash_screen(0.18)
