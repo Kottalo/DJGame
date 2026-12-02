@@ -19,7 +19,8 @@ GitHub：私有仓库 `Kottalo/DJGame`（2026-12-02 建的），分支 `main`。
   顶栏的大号分数条和通关线（到了才通关）；得分的演出（金币、横幅、红框抖、震屏、粒子）。还没定的在 Ctrl+D 里切。
 - 用户接着要的（2026-12-02）：规则改成可以买的遗物（像 Joker / Relic），不再常驻；UI 不要像 DAW 那么死板，要有 DJ 游戏的感觉；
   按演奏要有 Live Performance 的开场过渡（欢呼声）；Tracklist 的内容放大。UI 方向用户选了“潮流漫画 / 杂志风”（粗黑描边、网点、斜色块、贴纸字、爆炸框）。
-  SpriteCook 出的设计图：`docs/ui/concept_comic_01.png`（UI kit `6621de3b-57e6-4e58-8cca-b3e04afae4f5`，图 `26e65cba-b040-4b4d-a6fb-1e111b56e7b9`），等用户说要改什么。
+  SpriteCook 出的设计图（UI kit `6621de3b-57e6-4e58-8cca-b3e04afae4f5`）：第 1 版 `docs/ui/concept_comic_01.png`（图 `26e65cba-b040-4b4d-a6fb-1e111b56e7b9`），
+  用户说“太散了，要 solid 一些”；第 2 版 `docs/ui/concept_comic_02.png`（图 `c544996b-75e5-461b-b8c9-64625ee8f94e`：背景压暗、四块大面板对齐、Tracklist 连成一整块、唱片箱卡片放正），等用户反馈。
 - 没做：商店和钱币、关卡之间的进度、第 2 场以后的关卡、正式美术和声音。
 
 ## 这个项目的规则
