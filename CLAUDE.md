@@ -26,13 +26,20 @@ GitHub：私有仓库 `Kottalo/DJGame`（2026-12-02 建的），分支 `main`。
   `docs/ui/concept_neon_02.png`（图 `ec875ab3-ba2a-47e4-8dd7-6f686cf64085`：去掉音箱和两边装饰，只有 LIVE! 和 Tracklist 外框发光，格子平涂、小图标）。用户说“方向对了，要增加美感”：
   `docs/ui/concept_neon_03.png`（图 `053d7b28-2787-476c-981f-187036a7e0f4`：卡片渐变 + 顶部高光 + 边缘微光，磨砂玻璃面板，Tracklist 后面一层紫蓝光晕，音部标签加字距）。
 - 用户要用 StyleBox 把设计图复刻出来，做成 procedural（“免得中途要改细节”）：霓虹 mockup `mockups/neon_studio.tscn`（F6，还没接进游戏），
-  照 concept_neon_03 搭，只有样子和悬停，Ctrl+D 切发光 / 质感 / 角 / 背景。等用户试。还没做：正式图标（Flaticon 找来给用户挑）、字体（给候选挑）、
-  接进编排画面（顺便把代码里的 crate / 唱片箱改名 Clip 栏）、Technic 的数据和商店、Live 开场过渡。
+  照 concept_neon_03 搭，只有样子和悬停。第 1 版用 StyleBoxFlat，用户说“Clip 卡片的光太糟糕，影子也不好，Clip 的角要圆角，整体还是欠缺美感”。
+  第 2 版（2026-12-02）：自己写的 `NeonStyleBox`（渐变底色、渐变描边、指数衰减的光）换掉 StyleBoxFlat；Clip 卡片圆角、颜色往蓝紫渐变；
+  黄色的光改成琥珀色（淡黄在深蓝上发橄榄绿）；字放大（用户的屏幕见下面）。Ctrl+D 切发光 / Clip 卡片（渐变、平涂、深色）/ 面板的角 / 背景。等用户看。
+  还没做：正式图标（Flaticon 找来给用户挑）、字体（给候选挑）、接进编排画面（顺便把代码里的 crate / 唱片箱改名 Clip 栏）、Technic 的数据和商店、Live 开场过渡。
 - 没做：商店和钱币、关卡之间的进度、第 2 场以后的关卡、正式美术和声音。
 
 ## 这个项目的规则
 - 叫法（用户定的，2026-12-02）：可以买的、改结算规则的牌叫 **Technic**（不叫 Relic / 遗物 / Joker）；放 Clip 的那一栏叫 **Clip**（不叫 Crate / 唱片箱）。
   画面上的字、新写的代码和文档都用这两个名字。旧代码里的 crate / 唱片箱还没改，接新 UI 时一起改。
+- Clip 卡片是圆角（用户定的，2026-12-02）。面板的角（切角 / 圆角 / 直角）还没定，在霓虹 mockup 的 Ctrl+D 里切。
+- 用户的屏幕是 1366×768：游戏最大化以后只有设计尺寸的 64% 左右（约 1232×693）。字在设计稿上至少 17 px（到屏幕上约 11 px），
+  调样子的时候除了 1920×1080 的截图，再按 `--shot-size 1232x693` 截一张看实际的样子。
+- 霓虹 UI 的样子用 `NeonStyleBox`（`mockups/neon/neon_style_box.gd`），不用 StyleBoxFlat 的 shadow 当光（线性淡出，叠在一起发脏）。
+  黄色的东西发光用琥珀色（`Color(1, 0.58, 0.1)`），不用黄色。
 - 数值都在 `data/` 的 `.tres` 里（音部、风格、组合、规则、Clip、关卡、开局唱片箱），改数值改那里，不写在代码里。定通关线前用 `tools/level_sim.gd` 估分。
 - Tracklist 一格 = 一轨里的一段（4 小节），一格只放一个 Clip；Clip 一律 `ClipData.BARS` = 4 小节。
 - 分数在按下演奏时用 `Scorer.evaluate` 一次算好（带种子，机率类特效也定了），画面只是跟着进度放出来，所以画面上的分和结算一定对得上（自测查这一点）。改结算只改 `scripts/core/scorer.gd`。
@@ -43,7 +50,11 @@ GitHub：私有仓库 `Kottalo/DJGame`（2026-12-02 建的），分支 `main`。
 ## 命令（在项目根目录；GODOT 见全局 CLAUDE.md）
 - 规则测试：`GODOT --headless --path . res://tests/test_runner.tscn`
 - 编排画面自测（拖放、布局、演奏、调试面板、tooltip）：`GODOT --headless --path . res://screens/studio.tscn -- --check`
-- 霓虹 mockup 自测（布局、对齐、Clip 栏滚动、旋钮、调试面板）：`GODOT --headless --path . res://mockups/neon_studio.tscn -- --check`
+- 霓虹 mockup 自测（布局、对齐、Clip 栏滚动、NeonStyleBox、旋钮、调试面板）：`GODOT --headless --path . res://mockups/neon_studio.tscn -- --check`
+- 不弹窗截图（Godot 开在一个看不见的 Windows 桌面上，真的渲染；用户的屏幕上什么都不出现，不抢焦点、不出声）：
+  `python -I tools/offscreen.py GODOT -- --path . res://mockups/neon_studio.tscn -- --shot shots/名字.png`
+  可以再带 `--shot-do "set_tile=2;set_corner=1"`（截图前调画面的方法）、`--shot-hover "x,y"`、`--shot-size 1232x693`（用户屏幕上的大小）。
+  `--shot` 是 `debug/debug_tools.gd` 里的，任何画面都能截；要真的渲染，所以只通过 `tools/offscreen.py` 跑，不直接跑（会弹窗）。
 - 所有脚本编一遍：`GODOT --headless --path . -s res://tools/parse_scripts.gd`
 - 估一场的分数范围：`GODOT --headless --path . -s res://tools/level_sim.gd -- level_01 [one_use|reuse]`
 - 重新生成占位声音：`python -I tools/gen_audio.py`
@@ -55,8 +66,10 @@ GitHub：私有仓库 `Kottalo/DJGame`（2026-12-02 建的），分支 `main`。
 - `screens/kit/`：小场景（卡片、轨道上的 Clip、段落、轨道头、每段的结算格 `segment_cell` 和它的小牌子 `rule_chip`、组合行、规则行 `rule_row`、
   分数条 `score_meter`、金币 `coin`、粒子 `burst`、飘字和横幅 `float_plate`、结果面板、tooltip）和小工具（`Fx`、`KitScroll`、`FitPlate`）。
 - `ui/theme.tres`：所有样式；`ui/tip_layer`：tooltip 层。
-- `mockups/`：还没接进游戏的 mockup。`neon_studio.tscn` + `.gd`：霓虹 UI；`mockups/neon/`：它的主题 `neon_theme.tres`（形状、边框、光、字号）、
-  背景 `neon_bg.tres`（shader 参数）、旋钮 `neon_look.tres`（`NeonLook`）、小场景（卡片 `neon_tile`、虚线空位 `neon_slot`、段头、轨道头、段得分、Technic）、
+- `mockups/`：还没接进游戏的 mockup。`neon_studio.tscn` + `.gd`：霓虹 UI；`mockups/neon/`：`neon_style_box.gd`（`NeonStyleBox`：脚本画的 StyleBox）、
+  主题 `neon_theme.tres`（每个面板的形状、渐变、描边、光、字号）、背景 `neon_bg.tres`（shader 参数）、
+  `neon_look.gd` / `.tres`（`NeonLook`：旋钮，和 Clip 卡片的颜色怎么从音部颜色算）、小场景（卡片 `neon_tile`、虚线空位 `neon_slot`、段头、轨道头、段得分、Technic）、
   它自己的调试面板（场景有 `debug_panel_scene()` 时 `debug_overlay` 换成它）。
+- `tools/offscreen.py`：在看不见的桌面上跑 Godot（不弹窗截图用）。`shots/`：截图（不进 git）。
 - `docs/ui/`：SpriteCook 出的设计图（`docs/.gdignore`：Godot 不导入）。
 - `debug/`：调试工具、调试面板（Ctrl+D）、`checks/`（画面自测）。`tests/`：规则测试。`tools/`：上面的命令。

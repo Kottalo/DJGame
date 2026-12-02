@@ -1,345 +1,476 @@
 [gd_resource type="Theme" format=3]
 
+[ext_resource type="Script" path="res://mockups/neon/neon_style_box.gd" id="1"]
+
+[sub_resource type="SystemFont" id="Font_cjk"]
+font_names = PackedStringArray("Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", "Noto Sans SC")
+
+[sub_resource type="SystemFont" id="Font_cjk_bold"]
+font_names = PackedStringArray("Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", "Noto Sans SC")
+font_weight = 700
+
 [sub_resource type="SystemFont" id="Font_semi"]
 font_names = PackedStringArray("Bahnschrift", "Segoe UI")
 font_weight = 600
+fallbacks = Array[Font]([SubResource("Font_cjk")])
 
 [sub_resource type="SystemFont" id="Font_bold"]
 font_names = PackedStringArray("Bahnschrift", "Segoe UI")
 font_weight = 700
+fallbacks = Array[Font]([SubResource("Font_cjk_bold")])
 
 [sub_resource type="FontVariation" id="Font_tag"]
 base_font = SubResource("Font_semi")
 spacing_glyph = 3
 
-[sub_resource type="StyleBoxFlat" id="Glass"]
+[sub_resource type="FontVariation" id="Font_caption"]
+base_font = SubResource("Font_bold")
+spacing_glyph = 2
+
+[sub_resource type="StyleBoxEmpty" id="Empty"]
+
+[sub_resource type="StyleBox" id="Glass"]
+script = ExtResource("1")
 content_margin_left = 18.0
 content_margin_top = 8.0
 content_margin_right = 18.0
 content_margin_bottom = 8.0
-bg_color = Color(0.055, 0.075, 0.18, 0.8)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.42, 0.58, 1, 0.4)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
-corner_detail = 1
-shadow_color = Color(0, 0, 0, 0.35)
-shadow_size = 14
-shadow_offset = Vector2(0, 6)
+corner_style = 1
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+fill_top = Color(0.09, 0.12, 0.28, 0.8)
+fill_bottom = Color(0.045, 0.065, 0.17, 0.84)
+border_width = 1.25
+border_top = Color(0.66, 0.8, 1, 0.6)
+border_bottom = Color(0.42, 0.55, 1, 0.2)
 
-[sub_resource type="StyleBoxFlat" id="Board"]
+[sub_resource type="StyleBox" id="Board"]
+script = ExtResource("1")
 content_margin_left = 22.0
 content_margin_top = 16.0
 content_margin_right = 22.0
 content_margin_bottom = 14.0
-bg_color = Color(0.035, 0.05, 0.13, 0.86)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(1, 0.89, 0.23, 0.95)
-corner_radius_top_left = 18
-corner_radius_top_right = 18
-corner_radius_bottom_right = 18
-corner_radius_bottom_left = 18
-corner_detail = 1
-shadow_color = Color(1, 0.89, 0.23, 0.3)
-shadow_size = 22
-
-[sub_resource type="StyleBoxFlat" id="Tray"]
-content_margin_left = 18.0
-content_margin_top = 30.0
-content_margin_right = 18.0
-content_margin_bottom = 8.0
-bg_color = Color(0.045, 0.06, 0.15, 0.94)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.55, 0.45, 1, 0.6)
-corner_radius_top_left = 14
-corner_radius_top_right = 14
-corner_radius_bottom_right = 14
-corner_radius_bottom_left = 14
-corner_detail = 1
-shadow_color = Color(0.5, 0.35, 1, 0.25)
-shadow_size = 16
-
-[sub_resource type="StyleBoxFlat" id="TitlePlate"]
-content_margin_left = 30.0
-content_margin_top = 6.0
-content_margin_right = 40.0
-content_margin_bottom = 6.0
-bg_color = Color(1, 0.89, 0.23, 1)
-corner_radius_top_right = 24
-corner_radius_bottom_left = 24
-corner_detail = 1
-shadow_color = Color(1, 0.89, 0.23, 0.25)
-shadow_size = 12
-
-[sub_resource type="StyleBoxFlat" id="MeterTrack"]
-bg_color = Color(0.02, 0.04, 0.11, 1)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.16, 0.85, 1, 0.9)
-corner_radius_top_left = 6
-corner_radius_top_right = 6
-corner_radius_bottom_right = 6
-corner_radius_bottom_left = 6
-corner_detail = 1
-shadow_color = Color(0.16, 0.85, 1, 0.35)
-shadow_size = 10
-
-[sub_resource type="StyleBoxFlat" id="MeterFill"]
-bg_color = Color(0.16, 0.85, 1, 1)
-corner_radius_top_left = 4
-corner_radius_top_right = 4
-corner_radius_bottom_right = 4
-corner_radius_bottom_left = 4
-corner_detail = 1
-
-[sub_resource type="StyleBoxFlat" id="MeterMark"]
-bg_color = Color(1, 1, 1, 1)
-corner_radius_top_left = 2
-corner_radius_top_right = 2
-corner_radius_bottom_right = 2
-corner_radius_bottom_left = 2
-shadow_color = Color(0.7, 0.95, 1, 0.9)
-shadow_size = 8
-
-[sub_resource type="StyleBoxFlat" id="CoinRing"]
-bg_color = Color(1, 0.89, 0.23, 0.12)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 3
-border_color = Color(1, 0.89, 0.23, 1)
-corner_radius_top_left = 22
-corner_radius_top_right = 22
-corner_radius_bottom_right = 22
-corner_radius_bottom_left = 22
-corner_detail = 10
-
-[sub_resource type="StyleBoxFlat" id="Live_normal"]
-content_margin_left = 24.0
-content_margin_top = 2.0
-content_margin_right = 24.0
-content_margin_bottom = 6.0
-bg_color = Color(1, 0.89, 0.23, 1)
-corner_radius_top_left = 24
-corner_radius_top_right = 24
-corner_radius_bottom_right = 24
-corner_radius_bottom_left = 24
-corner_detail = 1
-shadow_color = Color(1, 0.89, 0.23, 0.5)
-shadow_size = 18
-
-[sub_resource type="StyleBoxFlat" id="Live_hover"]
-content_margin_left = 24.0
-content_margin_top = 2.0
-content_margin_right = 24.0
-content_margin_bottom = 6.0
-bg_color = Color(1, 0.95, 0.55, 1)
-corner_radius_top_left = 24
-corner_radius_top_right = 24
-corner_radius_bottom_right = 24
-corner_radius_bottom_left = 24
-corner_detail = 1
-shadow_color = Color(1, 0.89, 0.23, 0.7)
-shadow_size = 28
-
-[sub_resource type="StyleBoxFlat" id="Live_pressed"]
-content_margin_left = 24.0
-content_margin_top = 4.0
-content_margin_right = 24.0
-content_margin_bottom = 4.0
-bg_color = Color(0.9, 0.76, 0.1, 1)
-corner_radius_top_left = 24
-corner_radius_top_right = 24
-corner_radius_bottom_right = 24
-corner_radius_bottom_left = 24
-corner_detail = 1
-shadow_color = Color(1, 0.89, 0.23, 0.35)
-shadow_size = 8
-
-[sub_resource type="StyleBoxEmpty" id="Empty"]
-
-[sub_resource type="StyleBoxFlat" id="SectionHead"]
-content_margin_left = 16.0
-content_margin_top = 4.0
-content_margin_right = 10.0
-content_margin_bottom = 4.0
-bg_color = Color(1, 0.89, 0.23, 1)
-corner_radius_top_left = 10
-corner_radius_bottom_right = 16
-corner_detail = 1
-shadow_color = Color(1, 0.89, 0.23, 0.18)
-shadow_size = 8
-
-[sub_resource type="StyleBoxFlat" id="NeedTag"]
-content_margin_left = 12.0
-content_margin_top = 2.0
-content_margin_right = 12.0
-content_margin_bottom = 3.0
-bg_color = Color(1, 0.18, 0.69, 1)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
-corner_detail = 1
-shadow_color = Color(1, 0.18, 0.69, 0.45)
-shadow_size = 8
-
-[sub_resource type="StyleBoxFlat" id="TrackRing"]
-bg_color = Color(0.16, 0.85, 1, 0.1)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.16, 0.85, 1, 0.9)
-corner_radius_top_left = 24
-corner_radius_top_right = 24
-corner_radius_bottom_right = 24
-corner_radius_bottom_left = 24
-corner_detail = 10
-
-[sub_resource type="StyleBoxFlat" id="TileShape"]
-bg_color = Color(1, 1, 1, 1)
-corner_radius_top_left = 12
-corner_radius_top_right = 12
-corner_radius_bottom_right = 12
-corner_radius_bottom_left = 12
-corner_detail = 1
-
-[sub_resource type="StyleBoxFlat" id="TileGlow"]
-bg_color = Color(1, 1, 1, 0)
-corner_radius_top_left = 12
-corner_radius_top_right = 12
-corner_radius_bottom_right = 12
-corner_radius_bottom_left = 12
-corner_detail = 1
-shadow_color = Color(1, 1, 1, 0.42)
-shadow_size = 16
-
-[sub_resource type="StyleBoxFlat" id="TileIcon"]
-bg_color = Color(0, 0, 0, 0.22)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(1, 1, 1, 0.6)
-corner_radius_top_left = 28
-corner_radius_top_right = 28
-corner_radius_bottom_right = 28
-corner_radius_bottom_left = 28
-corner_detail = 10
-
-[sub_resource type="StyleBoxFlat" id="TilePoints"]
-content_margin_left = 8.0
-content_margin_top = 4.0
-content_margin_right = 8.0
-content_margin_bottom = 4.0
-bg_color = Color(0.03, 0.05, 0.14, 0.85)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(1, 1, 1, 0.7)
-corner_radius_top_left = 19
-corner_radius_top_right = 19
-corner_radius_bottom_right = 19
-corner_radius_bottom_left = 19
-corner_detail = 10
-
-[sub_resource type="StyleBoxFlat" id="Technic"]
-content_margin_left = 16.0
-content_margin_top = 10.0
-content_margin_right = 14.0
-content_margin_bottom = 10.0
-bg_color = Color(0.09, 0.11, 0.24, 0.9)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(1, 1, 1, 0.9)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
-corner_detail = 1
-shadow_color = Color(1, 1, 1, 0.3)
-shadow_size = 12
-
-[sub_resource type="StyleBoxFlat" id="TechnicTab"]
-content_margin_left = 20.0
-content_margin_top = 6.0
-content_margin_right = 24.0
-content_margin_bottom = 6.0
-bg_color = Color(0.04, 0.06, 0.15, 0.9)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(1, 0.89, 0.23, 1)
-corner_radius_top_left = 4
-corner_radius_top_right = 20
-corner_radius_bottom_right = 4
-corner_radius_bottom_left = 20
-corner_detail = 1
-
-[sub_resource type="StyleBoxFlat" id="SegBadge"]
-content_margin_left = 6.0
-content_margin_top = 3.0
-content_margin_right = 6.0
-content_margin_bottom = 3.0
-bg_color = Color(0.03, 0.05, 0.14, 0.9)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(1, 0.89, 0.23, 1)
+corner_style = 1
 corner_radius_top_left = 20
 corner_radius_top_right = 20
 corner_radius_bottom_right = 20
 corner_radius_bottom_left = 20
-corner_detail = 10
+fill_top = Color(0.055, 0.075, 0.2, 0.88)
+fill_bottom = Color(0.03, 0.045, 0.125, 0.92)
+border_width = 1.75
+border_top = Color(0.8, 0.9, 1, 0.95)
+border_bottom = Color(0.5, 0.68, 1, 0.75)
+glow_size = 28.0
+glow_color = Color(0.3, 0.5, 1, 0.5)
+glow_falloff = 4.2
+inner_glow_size = 26.0
+inner_glow_strength = 0.3
 
-[sub_resource type="StyleBoxFlat" id="ClipTab"]
+[sub_resource type="StyleBox" id="Tray"]
+script = ExtResource("1")
+content_margin_left = 18.0
+content_margin_top = 30.0
+content_margin_right = 18.0
+content_margin_bottom = 8.0
+corner_style = 1
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
+fill_top = Color(0.06, 0.075, 0.19, 0.9)
+fill_bottom = Color(0.035, 0.045, 0.125, 0.94)
+border_width = 1.25
+border_top = Color(0.7, 0.64, 1, 0.65)
+border_bottom = Color(0.45, 0.4, 1, 0.25)
+glow_size = 18.0
+glow_color = Color(0.45, 0.35, 1, 0.32)
+glow_falloff = 4.2
+inner_glow_size = 16.0
+inner_glow_strength = 0.25
+
+[sub_resource type="StyleBox" id="TitlePlate"]
+script = ExtResource("1")
+content_margin_left = 30.0
+content_margin_top = 6.0
+content_margin_right = 40.0
+content_margin_bottom = 6.0
+corner_style = 1
+corner_radius_top_right = 24
+corner_radius_bottom_left = 24
+fill_top = Color(1, 0.93, 0.38, 1)
+fill_bottom = Color(1, 0.77, 0.12, 1)
+border_width = 1.25
+border_top = Color(1, 1, 0.86, 0.95)
+border_bottom = Color(1, 0.82, 0.25, 0)
+glow_size = 20.0
+glow_color = Color(1, 0.58, 0.1, 0.42)
+glow_falloff = 5.0
+
+[sub_resource type="StyleBox" id="MeterTrack"]
+script = ExtResource("1")
+corner_style = 0
+corner_radius_top_left = 15
+corner_radius_top_right = 15
+corner_radius_bottom_right = 15
+corner_radius_bottom_left = 15
+fill_top = Color(0.015, 0.03, 0.09, 0.92)
+fill_bottom = Color(0.03, 0.05, 0.14, 0.92)
+border_width = 1.5
+border_top = Color(0.4, 0.92, 1, 0.95)
+border_bottom = Color(0.16, 0.7, 1, 0.75)
+glow_size = 12.0
+glow_color = Color(0.16, 0.85, 1, 0.32)
+glow_falloff = 4.5
+
+[sub_resource type="StyleBox" id="MeterFill"]
+script = ExtResource("1")
+corner_style = 0
+corner_radius_top_left = 11
+corner_radius_top_right = 11
+corner_radius_bottom_right = 11
+corner_radius_bottom_left = 11
+fill_top = Color(0.5, 0.96, 1, 1)
+fill_bottom = Color(0.1, 0.7, 1, 1)
+glow_size = 10.0
+glow_color = Color(0.16, 0.85, 1, 0.5)
+
+[sub_resource type="StyleBox" id="MeterMark"]
+script = ExtResource("1")
+corner_style = 0
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+fill_top = Color(1, 1, 1, 1)
+fill_bottom = Color(0.82, 0.95, 1, 1)
+glow_size = 14.0
+glow_color = Color(0.7, 0.95, 1, 0.85)
+
+[sub_resource type="StyleBox" id="CoinDisc"]
+script = ExtResource("1")
+corner_style = 0
+corner_radius_top_left = 22
+corner_radius_top_right = 22
+corner_radius_bottom_right = 22
+corner_radius_bottom_left = 22
+corner_detail = 16
+fill_top = Color(1, 0.94, 0.42, 1)
+fill_bottom = Color(1, 0.72, 0.1, 1)
+border_width = 2.0
+border_top = Color(1, 1, 0.82, 0.95)
+border_bottom = Color(0.86, 0.56, 0.05, 0.9)
+glow_size = 10.0
+glow_color = Color(1, 0.58, 0.1, 0.35)
+glow_falloff = 4.5
+
+[sub_resource type="StyleBox" id="CoinInner"]
+script = ExtResource("1")
+corner_style = 0
+corner_radius_top_left = 13
+corner_radius_top_right = 13
+corner_radius_bottom_right = 13
+corner_radius_bottom_left = 13
+corner_detail = 14
+draw_fill = false
+border_width = 2.0
+border_top = Color(0.78, 0.5, 0.04, 0.75)
+border_bottom = Color(0.9, 0.62, 0.08, 0.75)
+
+[sub_resource type="StyleBox" id="Live_normal"]
+script = ExtResource("1")
+content_margin_left = 24.0
+content_margin_top = 2.0
+content_margin_right = 24.0
+content_margin_bottom = 6.0
+corner_style = 1
+corner_radius_top_left = 26
+corner_radius_top_right = 26
+corner_radius_bottom_right = 26
+corner_radius_bottom_left = 26
+fill_top = Color(1, 0.93, 0.38, 1)
+fill_bottom = Color(1, 0.77, 0.12, 1)
+border_width = 1.5
+border_top = Color(1, 1, 0.86, 0.95)
+border_bottom = Color(1, 0.82, 0.25, 0)
+glow_size = 30.0
+glow_color = Color(1, 0.58, 0.1, 0.55)
+glow_falloff = 4.5
+ring_gap = 6.0
+ring_width = 1.5
+ring_color = Color(0.3, 0.9, 1, 0.75)
+
+[sub_resource type="StyleBox" id="Live_hover"]
+script = ExtResource("1")
+content_margin_left = 24.0
+content_margin_top = 2.0
+content_margin_right = 24.0
+content_margin_bottom = 6.0
+corner_style = 1
+corner_radius_top_left = 26
+corner_radius_top_right = 26
+corner_radius_bottom_right = 26
+corner_radius_bottom_left = 26
+fill_top = Color(1, 0.98, 0.62, 1)
+fill_bottom = Color(1, 0.85, 0.26, 1)
+border_width = 1.5
+border_top = Color(1, 1, 0.86, 0.95)
+border_bottom = Color(1, 0.82, 0.25, 0)
+glow_size = 42.0
+glow_color = Color(1, 0.62, 0.14, 0.75)
+glow_falloff = 4.0
+ring_gap = 6.0
+ring_width = 2.0
+ring_color = Color(0.45, 0.95, 1, 1)
+
+[sub_resource type="StyleBox" id="Live_pressed"]
+script = ExtResource("1")
+content_margin_left = 24.0
+content_margin_top = 5.0
+content_margin_right = 24.0
+content_margin_bottom = 3.0
+corner_style = 1
+corner_radius_top_left = 26
+corner_radius_top_right = 26
+corner_radius_bottom_right = 26
+corner_radius_bottom_left = 26
+fill_top = Color(0.97, 0.82, 0.18, 1)
+fill_bottom = Color(0.9, 0.68, 0.05, 1)
+border_width = 1.25
+border_top = Color(1, 0.95, 0.6, 0.7)
+border_bottom = Color(1, 0.82, 0.25, 0)
+glow_size = 16.0
+glow_color = Color(1, 0.58, 0.1, 0.4)
+glow_falloff = 4.5
+ring_gap = 4.0
+ring_width = 1.5
+ring_color = Color(0.3, 0.9, 1, 0.5)
+
+[sub_resource type="StyleBox" id="SectionHead"]
+script = ExtResource("1")
+content_margin_left = 16.0
+content_margin_top = 4.0
+content_margin_right = 10.0
+content_margin_bottom = 4.0
+corner_style = 1
+corner_radius_top_left = 10
+corner_radius_bottom_right = 18
+fill_top = Color(1, 0.93, 0.38, 1)
+fill_bottom = Color(1, 0.77, 0.12, 1)
+border_width = 1.0
+border_top = Color(1, 1, 0.86, 0.95)
+border_bottom = Color(1, 0.82, 0.25, 0)
+glow_size = 12.0
+glow_color = Color(1, 0.58, 0.1, 0.22)
+glow_falloff = 5.0
+
+[sub_resource type="StyleBox" id="NeedTag"]
+script = ExtResource("1")
+content_margin_left = 12.0
+content_margin_top = 2.0
+content_margin_right = 12.0
+content_margin_bottom = 3.0
+corner_style = 0
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+fill_top = Color(1, 0.36, 0.78, 1)
+fill_bottom = Color(0.88, 0.1, 0.6, 1)
+border_width = 1.0
+border_top = Color(1, 0.8, 0.94, 0.9)
+border_bottom = Color(1, 0.4, 0.8, 0)
+glow_size = 10.0
+glow_color = Color(1, 0.18, 0.69, 0.5)
+glow_falloff = 4.5
+
+[sub_resource type="StyleBox" id="TrackRing"]
+script = ExtResource("1")
+corner_style = 0
+corner_radius_top_left = 24
+corner_radius_top_right = 24
+corner_radius_bottom_right = 24
+corner_radius_bottom_left = 24
+corner_detail = 16
+fill_top = Color(0.16, 0.85, 1, 0.18)
+fill_bottom = Color(0.16, 0.85, 1, 0.05)
+border_width = 1.75
+border_top = Color(0.45, 0.93, 1, 0.95)
+border_bottom = Color(0.16, 0.7, 1, 0.6)
+glow_size = 10.0
+glow_color = Color(0.16, 0.85, 1, 0.3)
+
+[sub_resource type="StyleBox" id="TileShape"]
+script = ExtResource("1")
+corner_style = 0
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+corner_detail = 12
+fill_top = Color(0.2, 0.7, 1, 1)
+fill_bottom = Color(0.15, 0.35, 0.8, 1)
+border_width = 1.5
+border_top = Color(1, 1, 1, 0.8)
+border_bottom = Color(1, 1, 1, 0.3)
+glow_color = Color(1, 1, 1, 0.5)
+inner_glow_size = 14.0
+inner_glow_strength = 0.3
+
+[sub_resource type="StyleBox" id="TileGlow"]
+script = ExtResource("1")
+corner_style = 0
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+corner_detail = 12
+draw_fill = false
+glow_size = 18.0
+glow_color = Color(1, 1, 1, 0.55)
+glow_falloff = 4.5
+
+[sub_resource type="StyleBox" id="TileIcon"]
+script = ExtResource("1")
+corner_style = 0
+corner_radius_top_left = 32
+corner_radius_top_right = 32
+corner_radius_bottom_right = 32
+corner_radius_bottom_left = 32
+corner_detail = 16
+fill_top = Color(1, 1, 1, 0.32)
+fill_bottom = Color(1, 1, 1, 0.12)
+border_width = 1.5
+border_top = Color(1, 1, 1, 0.9)
+border_bottom = Color(1, 1, 1, 0.4)
+
+[sub_resource type="StyleBox" id="TilePoints"]
+script = ExtResource("1")
+content_margin_left = 8.0
+content_margin_top = 4.0
+content_margin_right = 8.0
+content_margin_bottom = 4.0
+corner_style = 0
+corner_radius_top_left = 22
+corner_radius_top_right = 22
+corner_radius_bottom_right = 22
+corner_radius_bottom_left = 22
+corner_detail = 14
+fill_top = Color(0.03, 0.05, 0.14, 0.82)
+fill_bottom = Color(0.02, 0.03, 0.1, 0.9)
+border_width = 1.5
+border_top = Color(1, 1, 1, 0.8)
+border_bottom = Color(1, 1, 1, 0.4)
+
+[sub_resource type="StyleBox" id="Technic"]
+script = ExtResource("1")
+content_margin_left = 16.0
+content_margin_top = 10.0
+content_margin_right = 14.0
+content_margin_bottom = 10.0
+corner_style = 1
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+fill_top = Color(0.22, 0.22, 0.26, 0.94)
+fill_bottom = Color(0.08, 0.08, 0.11, 0.96)
+border_width = 1.75
+border_top = Color(1, 1, 1, 1)
+border_bottom = Color(1, 1, 1, 0.5)
+glow_size = 16.0
+glow_color = Color(1, 1, 1, 0.42)
+glow_falloff = 4.5
+inner_glow_size = 16.0
+inner_glow_strength = 0.3
+
+[sub_resource type="StyleBox" id="TechnicIcon"]
+script = ExtResource("1")
+corner_style = 0
+corner_radius_top_left = 28
+corner_radius_top_right = 28
+corner_radius_bottom_right = 28
+corner_radius_bottom_left = 28
+corner_detail = 16
+fill_top = Color(1, 1, 1, 0.2)
+fill_bottom = Color(1, 1, 1, 0.06)
+border_width = 1.5
+border_top = Color(1, 1, 1, 1)
+border_bottom = Color(1, 1, 1, 0.5)
+
+[sub_resource type="StyleBox" id="TechnicTab"]
+script = ExtResource("1")
+content_margin_left = 20.0
+content_margin_top = 6.0
+content_margin_right = 24.0
+content_margin_bottom = 6.0
+corner_style = 1
+corner_radius_top_right = 20
+corner_radius_bottom_left = 20
+fill_top = Color(0.065, 0.085, 0.21, 0.88)
+fill_bottom = Color(0.035, 0.05, 0.13, 0.92)
+border_width = 1.75
+border_top = Color(1, 0.93, 0.4, 1)
+border_bottom = Color(1, 0.77, 0.12, 0.8)
+glow_size = 12.0
+glow_color = Color(1, 0.58, 0.1, 0.2)
+glow_falloff = 5.0
+
+[sub_resource type="StyleBox" id="SegBadge"]
+script = ExtResource("1")
+content_margin_left = 6.0
+content_margin_top = 3.0
+content_margin_right = 6.0
+content_margin_bottom = 3.0
+corner_style = 0
+corner_radius_top_left = 22
+corner_radius_top_right = 22
+corner_radius_bottom_right = 22
+corner_radius_bottom_left = 22
+corner_detail = 14
+fill_top = Color(0.03, 0.05, 0.14, 0.9)
+fill_bottom = Color(0.03, 0.05, 0.14, 0.9)
+border_width = 1.75
+border_top = Color(1, 0.93, 0.4, 1)
+border_bottom = Color(1, 0.77, 0.12, 0.85)
+glow_size = 8.0
+glow_color = Color(1, 0.58, 0.1, 0.25)
+
+[sub_resource type="StyleBox" id="ClipTab"]
+script = ExtResource("1")
 content_margin_left = 22.0
 content_margin_top = 4.0
 content_margin_right = 32.0
 content_margin_bottom = 4.0
-bg_color = Color(1, 0.89, 0.23, 1)
-corner_radius_top_left = 4
+corner_style = 1
 corner_radius_top_right = 18
-corner_detail = 1
-shadow_color = Color(1, 0.89, 0.23, 0.25)
-shadow_size = 10
+fill_top = Color(1, 0.93, 0.38, 1)
+fill_bottom = Color(1, 0.77, 0.12, 1)
+border_width = 1.0
+border_top = Color(1, 1, 0.86, 0.95)
+border_bottom = Color(1, 0.82, 0.25, 0)
+glow_size = 12.0
+glow_color = Color(1, 0.58, 0.1, 0.25)
+glow_falloff = 5.0
 
 [sub_resource type="StyleBoxFlat" id="HScroll_track"]
-content_margin_left = 2.0
-content_margin_top = 2.0
-content_margin_right = 2.0
-content_margin_bottom = 2.0
-bg_color = Color(0.06, 0.09, 0.22, 0.7)
-corner_radius_top_left = 4
-corner_radius_top_right = 4
-corner_radius_bottom_right = 4
-corner_radius_bottom_left = 4
+content_margin_left = 1.0
+content_margin_top = 1.0
+content_margin_right = 1.0
+content_margin_bottom = 1.0
+bg_color = Color(0.06, 0.09, 0.22, 0.6)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
 
 [sub_resource type="StyleBoxFlat" id="HScroll_grabber"]
 content_margin_left = 3.0
 content_margin_top = 3.0
 content_margin_right = 3.0
 content_margin_bottom = 3.0
-bg_color = Color(0.32, 0.45, 0.95, 0.75)
+bg_color = Color(0.4, 0.52, 1, 0.65)
 corner_radius_top_left = 3
 corner_radius_top_right = 3
 corner_radius_bottom_right = 3
@@ -370,18 +501,24 @@ corner_radius_bottom_left = 3
 [resource]
 default_font = SubResource("Font_semi")
 default_font_size = 18
-CoinRing/base_type = &"Panel"
-CoinRing/styles/panel = SubResource("CoinRing")
-CoinText/base_type = &"Label"
-CoinText/colors/font_color = Color(0.92, 0.95, 1, 1)
-CoinText/font_sizes/font_size = 34
-CoinText/fonts/font = SubResource("Font_bold")
 ClipTab/base_type = &"PanelContainer"
 ClipTab/styles/panel = SubResource("ClipTab")
 ClipTabText/base_type = &"Label"
 ClipTabText/colors/font_color = Color(0.035, 0.05, 0.14, 1)
-ClipTabText/font_sizes/font_size = 24
+ClipTabText/font_sizes/font_size = 25
 ClipTabText/fonts/font = SubResource("Font_bold")
+CoinDisc/base_type = &"Panel"
+CoinDisc/styles/panel = SubResource("CoinDisc")
+CoinInner/base_type = &"Panel"
+CoinInner/styles/panel = SubResource("CoinInner")
+CoinText/base_type = &"Label"
+CoinText/colors/font_color = Color(0.92, 0.95, 1, 1)
+CoinText/font_sizes/font_size = 32
+CoinText/fonts/font = SubResource("Font_bold")
+CyanCaption/base_type = &"Label"
+CyanCaption/colors/font_color = Color(0.16, 0.85, 1, 1)
+CyanCaption/font_sizes/font_size = 18
+CyanCaption/fonts/font = SubResource("Font_caption")
 HScrollBar/styles/grabber = SubResource("HScroll_grabber")
 HScrollBar/styles/grabber_highlight = SubResource("HScroll_hover")
 HScrollBar/styles/grabber_pressed = SubResource("HScroll_pressed")
@@ -393,7 +530,7 @@ LiveButton/colors/font_focus_color = Color(0.035, 0.05, 0.14, 1)
 LiveButton/colors/font_hover_color = Color(0.035, 0.05, 0.14, 1)
 LiveButton/colors/font_hover_pressed_color = Color(0.035, 0.05, 0.14, 1)
 LiveButton/colors/font_pressed_color = Color(0.035, 0.05, 0.14, 1)
-LiveButton/font_sizes/font_size = 60
+LiveButton/font_sizes/font_size = 58
 LiveButton/fonts/font = SubResource("Font_bold")
 LiveButton/styles/disabled = SubResource("Live_normal")
 LiveButton/styles/focus = SubResource("Empty")
@@ -410,74 +547,77 @@ MeterTrack/styles/panel = SubResource("MeterTrack")
 NeedTag/base_type = &"PanelContainer"
 NeedTag/styles/panel = SubResource("NeedTag")
 NeedText/base_type = &"Label"
-NeedText/colors/font_color = Color(0.1, 0.02, 0.12, 1)
-NeedText/font_sizes/font_size = 15
+NeedText/colors/font_color = Color(1, 1, 1, 1)
+NeedText/font_sizes/font_size = 17
 NeedText/fonts/font = SubResource("Font_semi")
 NeonBoard/base_type = &"PanelContainer"
 NeonBoard/styles/panel = SubResource("Board")
 NeonCaption/base_type = &"Label"
 NeonCaption/colors/font_color = Color(1, 0.89, 0.23, 1)
-NeonCaption/font_sizes/font_size = 15
-NeonCaption/fonts/font = SubResource("Font_tag")
+NeonCaption/font_sizes/font_size = 18
+NeonCaption/fonts/font = SubResource("Font_caption")
 NeonGlass/base_type = &"PanelContainer"
 NeonGlass/styles/panel = SubResource("Glass")
 NeonSlot/colors/fill = Color(0.05, 0.08, 0.2, 0.35)
-NeonSlot/colors/line = Color(0.42, 0.58, 1, 0.5)
-NeonSlot/colors/plus = Color(0.42, 0.62, 1, 0.75)
-NeonSlot/constants/corner = 12
+NeonSlot/colors/line = Color(0.45, 0.6, 1, 0.5)
+NeonSlot/colors/plus = Color(0.45, 0.64, 1, 0.75)
+NeonSlot/constants/corner = 14
 NeonSlot/constants/dash = 10
 NeonSlot/constants/gap = 7
 NeonSlot/constants/line_width = 2
-NeonSlot/constants/plus_size = 30
-NeonSlot/constants/plus_width = 4
-NeonTicks/colors/tick = Color(0.16, 0.85, 1, 0.35)
-NeonTicks/constants/tick_length = 10
+NeonSlot/constants/panel_corner = 12
+NeonSlot/constants/plus_size = 26
+NeonSlot/constants/plus_width = 3
+NeonTicks/colors/tick = Color(0.16, 0.85, 1, 0.3)
+NeonTicks/constants/tick_length = 8
 NeonTicks/constants/tick_width = 1
 NeonTray/base_type = &"PanelContainer"
 NeonTray/styles/panel = SubResource("Tray")
-Technic/base_type = &"PanelContainer"
-Technic/styles/panel = SubResource("Technic")
-TechnicName/base_type = &"Label"
-TechnicName/colors/font_color = Color(1, 1, 1, 1)
-TechnicName/font_sizes/font_size = 20
-TechnicName/fonts/font = SubResource("Font_bold")
-TechnicTab/base_type = &"PanelContainer"
-TechnicTab/styles/panel = SubResource("TechnicTab")
-TechnicTabText/base_type = &"Label"
-TechnicTabText/colors/font_color = Color(1, 0.89, 0.23, 1)
-TechnicTabText/font_sizes/font_size = 26
-TechnicTabText/fonts/font = SubResource("Font_bold")
-TechnicText/base_type = &"Label"
-TechnicText/colors/font_color = Color(0.82, 0.87, 1, 1)
-TechnicText/font_sizes/font_size = 15
-TechnicText/fonts/font = SubResource("Font_semi")
 ScoreNumber/base_type = &"Label"
 ScoreNumber/colors/font_color = Color(1, 0.89, 0.23, 1)
-ScoreNumber/font_sizes/font_size = 52
+ScoreNumber/font_sizes/font_size = 46
 ScoreNumber/fonts/font = SubResource("Font_bold")
 ScoreTarget/base_type = &"Label"
 ScoreTarget/colors/font_color = Color(0.16, 0.85, 1, 1)
-ScoreTarget/font_sizes/font_size = 30
+ScoreTarget/font_sizes/font_size = 34
 ScoreTarget/fonts/font = SubResource("Font_bold")
 SectionHead/base_type = &"PanelContainer"
 SectionHead/styles/panel = SubResource("SectionHead")
 SectionName/base_type = &"Label"
 SectionName/colors/font_color = Color(0.035, 0.05, 0.14, 1)
-SectionName/font_sizes/font_size = 24
+SectionName/font_sizes/font_size = 26
 SectionName/fonts/font = SubResource("Font_bold")
 SegBadge/base_type = &"PanelContainer"
 SegBadge/styles/panel = SubResource("SegBadge")
 SegCaption/base_type = &"Label"
 SegCaption/colors/font_color = Color(1, 0.89, 0.23, 1)
-SegCaption/font_sizes/font_size = 15
-SegCaption/fonts/font = SubResource("Font_tag")
+SegCaption/font_sizes/font_size = 18
+SegCaption/fonts/font = SubResource("Font_caption")
 SegNumber/base_type = &"Label"
 SegNumber/colors/font_color = Color(1, 0.89, 0.23, 1)
-SegNumber/font_sizes/font_size = 21
+SegNumber/font_sizes/font_size = 24
 SegNumber/fonts/font = SubResource("Font_bold")
+Technic/base_type = &"PanelContainer"
+Technic/styles/panel = SubResource("Technic")
+TechnicIcon/base_type = &"PanelContainer"
+TechnicIcon/styles/panel = SubResource("TechnicIcon")
+TechnicName/base_type = &"Label"
+TechnicName/colors/font_color = Color(1, 1, 1, 1)
+TechnicName/font_sizes/font_size = 23
+TechnicName/fonts/font = SubResource("Font_bold")
+TechnicTab/base_type = &"PanelContainer"
+TechnicTab/styles/panel = SubResource("TechnicTab")
+TechnicTabText/base_type = &"Label"
+TechnicTabText/colors/font_color = Color(1, 0.89, 0.23, 1)
+TechnicTabText/font_sizes/font_size = 28
+TechnicTabText/fonts/font = SubResource("Font_bold")
+TechnicText/base_type = &"Label"
+TechnicText/colors/font_color = Color(0.84, 0.88, 1, 1)
+TechnicText/font_sizes/font_size = 17
+TechnicText/fonts/font = SubResource("Font_semi")
 TileGenre/base_type = &"Label"
-TileGenre/colors/font_color = Color(1, 1, 1, 0.85)
-TileGenre/font_sizes/font_size = 15
+TileGenre/colors/font_color = Color(1, 1, 1, 1)
+TileGenre/font_sizes/font_size = 19
 TileGenre/fonts/font = SubResource("Font_semi")
 TileGlow/base_type = &"Panel"
 TileGlow/styles/panel = SubResource("TileGlow")
@@ -485,21 +625,21 @@ TileIcon/base_type = &"PanelContainer"
 TileIcon/styles/panel = SubResource("TileIcon")
 TileLetter/base_type = &"Label"
 TileLetter/colors/font_color = Color(1, 1, 1, 1)
-TileLetter/font_sizes/font_size = 24
+TileLetter/font_sizes/font_size = 27
 TileLetter/fonts/font = SubResource("Font_bold")
 TileName/base_type = &"Label"
 TileName/colors/font_color = Color(1, 1, 1, 1)
-TileName/font_sizes/font_size = 22
+TileName/font_sizes/font_size = 28
 TileName/fonts/font = SubResource("Font_bold")
 TilePart/base_type = &"Label"
-TilePart/colors/font_color = Color(1, 1, 1, 0.78)
-TilePart/font_sizes/font_size = 14
+TilePart/colors/font_color = Color(1, 1, 1, 1)
+TilePart/font_sizes/font_size = 17
 TilePart/fonts/font = SubResource("Font_tag")
 TilePoints/base_type = &"PanelContainer"
 TilePoints/styles/panel = SubResource("TilePoints")
 TilePointsText/base_type = &"Label"
 TilePointsText/colors/font_color = Color(1, 1, 1, 1)
-TilePointsText/font_sizes/font_size = 17
+TilePointsText/font_sizes/font_size = 20
 TilePointsText/fonts/font = SubResource("Font_bold")
 TileShape/base_type = &"Panel"
 TileShape/styles/panel = SubResource("TileShape")
@@ -511,7 +651,7 @@ TitleText/font_sizes/font_size = 30
 TitleText/fonts/font = SubResource("Font_bold")
 TrackName/base_type = &"Label"
 TrackName/colors/font_color = Color(0.9, 0.94, 1, 1)
-TrackName/font_sizes/font_size = 18
+TrackName/font_sizes/font_size = 19
 TrackName/fonts/font = SubResource("Font_semi")
 TrackNum/base_type = &"Label"
 TrackNum/colors/font_color = Color(0.16, 0.85, 1, 1)
@@ -519,3 +659,12 @@ TrackNum/font_sizes/font_size = 22
 TrackNum/fonts/font = SubResource("Font_bold")
 TrackRing/base_type = &"Panel"
 TrackRing/styles/panel = SubResource("TrackRing")
+TileGenre/colors/font_shadow_color = Color(0, 0, 0, 0.3)
+TileGenre/constants/shadow_offset_x = 0
+TileGenre/constants/shadow_offset_y = 1
+TileName/colors/font_shadow_color = Color(0, 0, 0, 0.3)
+TileName/constants/shadow_offset_x = 0
+TileName/constants/shadow_offset_y = 1
+TilePart/colors/font_shadow_color = Color(0, 0, 0, 0.3)
+TilePart/constants/shadow_offset_x = 0
+TilePart/constants/shadow_offset_y = 1

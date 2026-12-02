@@ -6,10 +6,12 @@ extends "res://debug/checks/check_base.gd"
 ##   段得分和 Scorer 算的一样；
 ## - Clip 栏：开局的 Clip 都在、一样大、和格子一样高；横着滚，左右边缘渐隐跟着滚动；
 ## - Technic：三张示例加两个空位，一样大，说明最多两行；
-## - 卡片的颜色是音部颜色提亮的，亮的底配深色字；质感参数跟着 NeonLook；
+## - NeonStyleBox：画出来的网格对得上（点、颜色一样多，序号不越界），光不超出 glow_size，光是越往外淡得越慢的曲线（不是线性）；
+## - Clip 卡片：圆角，颜色按音部算（NeonLook.paint），亮的底配深色字，同音部的卡片共用一份 StyleBox；
 ## - 悬停：卡片抬起来，移开放下；
 ## - 会变的字（分数、段得分）宽度固定，换字旁边不动；
-## - 旋钮：发光、质感、角、背景每一档都改到主题的 StyleBox / 材质上，切回来回到原来的值；
+## - 旋钮：发光、Clip 卡片（渐变 / 平涂 / 深色）、面板的角、背景每一档都改到主题的 StyleBox / 材质上，切回来回到原来的值；
+##   面板的角怎么切，Clip 卡片和 Tracklist 的空格都还是圆角；
 ## - Ctrl+D 打开的是 mockup 自己的面板，按钮生效，Esc 关上。
 
 var s: Control
@@ -25,6 +27,7 @@ func run(scene: Node) -> void:
 	_check_board()
 	await _check_clip_bar()
 	_check_technics()
+	_check_style_box()
 	_check_colors()
 	await _check_hover()
 	await _check_fixed_labels()
@@ -138,19 +141,67 @@ func _check_technics() -> void:
 	ok(title.text == "Technic" and clip_title.text == "Clip", "两个栏叫 Technic 和 Clip")
 
 
+func _check_style_box() -> void:
+	print("[自测] NeonStyleBox")
+	var glow: NeonStyleBox = _sb(&"TileGlow")
+	var rect := Rect2(0, 0, 320, 104)
+	var worst: String = ""
+	for box: NeonStyleBox in s.neon_boxes():
+		var mesh: Array = box.call(&"_build", rect)
+		var pts: PackedVector2Array = mesh[0]
+		var cols: PackedColorArray = mesh[1]
+		var idx: PackedInt32Array = mesh[2]
+		var reach: float = maxf(box.glow_size, box.ring_gap + box.ring_width if box.ring_width > 0.0 else 0.0) + box.aa + 0.01
+		var bounds: Rect2 = rect.grow(reach)
+		var inside: bool = true
+		for p: Vector2 in pts:
+			inside = inside and bounds.has_point(p)
+		var in_range: bool = true
+		for i: int in idx:
+			in_range = in_range and i >= 0 and i < pts.size()
+		if pts.size() != cols.size() or idx.size() % 3 != 0 or idx.is_empty() or not inside or not in_range:
+			worst = "%s 点 %d 颜色 %d 序号 %d 范围内 %s" % [box.resource_path, pts.size(), cols.size(), idx.size(), inside]
+	ok(worst == "", "主题里 %d 个 NeonStyleBox 的网格都对得上，不超出该画的范围（%s）" % [s.neon_boxes().size(), "都对" if worst == "" else worst])
+	# 光的曲线：一半远的地方已经淡到不到四分之一（线性的话是一半）
+	var mesh: Array = glow.call(&"_build", rect)
+	var pts: PackedVector2Array = mesh[0]
+	var cols: PackedColorArray = mesh[1]
+	var edge_a: float = 0.0
+	var mid_a: float = -1.0
+	for i: int in pts.size():
+		var out: float = -pts[i].y
+		if absf(pts[i].x - glow.corner_radius_top_left) < 0.01 and out >= 0.0:
+			if out < 0.01:
+				edge_a = maxf(edge_a, cols[i].a)
+			elif absf(out - glow.glow_size * 0.5) < glow.glow_size * 0.12:
+				mid_a = maxf(mid_a, cols[i].a)
+	ok(edge_a > 0.0 and mid_a >= 0.0 and mid_a < edge_a * 0.3, "光往外淡得快：贴边 %.2f，一半远的地方 %.3f（不是线性的色带）" % [edge_a, mid_a])
+
+
 func _check_colors() -> void:
-	print("[自测] 颜色和质感")
+	print("[自测] Clip 卡片的颜色")
 	var right: bool = true
+	var rounded: bool = true
 	var dark: int = 0
+	var boxes: Dictionary = {}
 	for tile: NeonTile in s.clip_tiles():
-		var want: Color = look.neon(Catalog.part(tile.clip.part).color)
-		right = right and tile.tint.is_equal_approx(want) and (tile.get_node("%Shape") as CanvasItem).self_modulate.is_equal_approx(want)
-		right = right and tile.ink().is_equal_approx(look.ink_on(want))
-		dark += 1 if tile.ink() == NeonLook.INK_DARK else 0
-	ok(right, "卡片的颜色是音部颜色提亮的，字的深浅按底色挑（深色字 %d 张）" % dark)
-	var mat: ShaderMaterial = (s.clip_tiles()[0].get_node("%Shape") as CanvasItem).material as ShaderMaterial
-	ok(is_equal_approx(mat.get_shader_parameter(&"shine"), look.shine) and is_equal_approx(mat.get_shader_parameter(&"height"), s.clip_tiles()[0].size.y),
-		"卡片材质：高光 %.2f、高度 %d" % [mat.get_shader_parameter(&"shine"), int(mat.get_shader_parameter(&"height"))])
+		var want: NeonLook.Paint = look.paint(Catalog.part(tile.clip.part).color)
+		var shape: NeonStyleBox = tile.shape_box()
+		right = right and shape.fill_top.is_equal_approx(want.top) and shape.fill_bottom.is_equal_approx(want.bottom)
+		right = right and Color(tile.glow_box().glow_color, 1.0).is_equal_approx(want.glow)
+		right = right and (tile.get_node("%Name") as Label).self_modulate.is_equal_approx(want.ink)
+		rounded = rounded and shape.corner_style == NeonStyleBox.CornerStyle.ROUND and shape.corner_radius_top_left >= 8
+		dark += 1 if want.ink == NeonLook.INK_DARK else 0
+		boxes[shape] = true
+	ok(right, "卡片的底色、光、字的颜色都是按音部算的（深色字 %d 张，白字 %d 张）" % [dark, s.clip_tiles().size() - dark])
+	ok(rounded, "Clip 卡片是圆角")
+	var parts: Dictionary = {}
+	for clip: ClipData in Game.crate:
+		parts[clip.part] = true
+	ok(boxes.size() == parts.size(), "同音部的卡片共用一份 StyleBox（%d 种音部，%d 份）" % [parts.size(), boxes.size()])
+	var gradient: NeonStyleBox = s.clip_tiles()[0].shape_box()
+	ok(not gradient.fill_top.is_equal_approx(gradient.fill_bottom) and gradient.fill_bottom.get_luminance() < gradient.fill_top.get_luminance(),
+		"渐变：底下比上面深（%s → %s）" % [gradient.fill_top.to_html(false), gradient.fill_bottom.to_html(false)])
 
 
 func _check_hover() -> void:
@@ -162,10 +213,10 @@ func _check_hover() -> void:
 			break
 	await _hover(tile.get_global_rect().get_center())
 	await _wait(0.25)
-	ok(tile.hovered(), "鼠标停在格子里的卡片上：抬起来")
+	ok(tile.hovered() and (tile.get_node("%Glow") as CanvasItem).modulate.a > 0.95, "鼠标停在格子里的卡片上：抬起来，光亮起来")
 	await _hover(Vector2(960, 1075))
 	await _wait(0.25)
-	ok(not tile.hovered(), "移开：放下")
+	ok(not tile.hovered() and (tile.get_node("%Glow") as CanvasItem).modulate.a < 0.7, "移开：放下，光淡回去")
 
 
 func _check_fixed_labels() -> void:
@@ -193,38 +244,51 @@ func _check_fixed_labels() -> void:
 	await _check_layout("分数换过以后")
 
 
-func _sb(type_name: StringName, item: StringName = &"panel") -> StyleBoxFlat:
-	return s.theme.get_stylebox(item, type_name) as StyleBoxFlat
+func _sb(type_name: StringName, item: StringName = &"panel") -> NeonStyleBox:
+	return s.theme.get_stylebox(item, type_name) as NeonStyleBox
 
 
 func _check_knobs() -> void:
 	print("[自测] 旋钮")
-	var board: StyleBoxFlat = _sb(&"NeonBoard")
-	var shape: StyleBoxFlat = _sb(&"TileShape")
-	var glow_a: float = board.shadow_color.a
-	var radius: int = shape.corner_radius_top_left
+	var board: NeonStyleBox = _sb(&"NeonBoard")
+	var live: NeonStyleBox = _sb(&"LiveButton", &"normal")
+	var tile: NeonTile = s.clip_tiles()[0]
+	var glow_full: float = board.glow_strength
+	var radius: int = board.corner_radius_top_left
 	s.set_glow(0.0)
-	ok(is_zero_approx(board.shadow_color.a) and is_zero_approx(_sb(&"TileGlow").shadow_color.a), "发光关：Tracklist 外框、卡片都不发光")
+	ok(is_zero_approx(board.glow_strength) and is_zero_approx(live.glow_strength) and is_zero_approx(tile.glow_box().glow_strength),
+		"发光关：Tracklist 外框、LIVE、卡片都不发光")
 	s.set_glow(0.5)
-	ok(is_equal_approx(board.shadow_color.a, glow_a * 0.5), "发光弱：一半")
+	ok(is_equal_approx(board.glow_strength, glow_full * 0.5) and is_equal_approx(tile.glow_box().glow_strength, 0.5), "发光弱：一半")
 	s.set_glow(1.0)
-	ok(is_equal_approx(board.shadow_color.a, glow_a), "发光强：回到主题里的值")
-	s.set_finish(false)
-	var mat: ShaderMaterial = (s.clip_tiles()[0].get_node("%Shape") as CanvasItem).material as ShaderMaterial
-	ok(is_zero_approx(mat.get_shader_parameter(&"shine")) and is_zero_approx(mat.get_shader_parameter(&"shade")), "质感平涂：卡片没有高光、不压暗")
+	ok(is_equal_approx(board.glow_strength, glow_full) and is_equal_approx(tile.glow_box().glow_strength, 1.0), "发光强：回到主题里的值")
+	s.set_tile(NeonLook.Tile.FLAT)
+	ok(tile.shape_box().fill_top.is_equal_approx(tile.shape_box().fill_bottom), "Clip 卡片平涂：上下一个颜色")
 	await _check_layout("平涂")
-	s.set_finish(true)
-	ok(mat.get_shader_parameter(&"shine") > 0.0, "质感渐变：高光回来")
-	s.set_corner(NeonLook.CornerStyle.ROUND)
-	ok(shape.corner_detail > 1 and shape.corner_radius_top_left == radius, "圆角：卡片角变圆")
-	await _check_layout("圆角")
-	s.set_corner(NeonLook.CornerStyle.SQUARE)
-	ok(shape.corner_radius_top_left == 0 and board.corner_radius_top_left == 0, "直角：卡片、外框没有角")
-	var slot: NeonSlot = s.get_tree().get_first_node_in_group(&"neon_slot")
-	ok(slot.corner == NeonLook.CornerStyle.SQUARE, "虚线框跟着变直角")
-	await _check_layout("直角")
-	s.set_corner(NeonLook.CornerStyle.CHAMFER)
-	ok(shape.corner_detail == 1 and shape.corner_radius_top_left == radius, "切角：回到主题里的值")
+	s.set_tile(NeonLook.Tile.DARK)
+	ok(tile.shape_box().fill_top.get_luminance() < 0.2 and (tile.get_node("%Name") as Label).self_modulate.is_equal_approx(Color.WHITE),
+		"Clip 卡片深色：深色的底、白字")
+	await _check_layout("深色")
+	s.set_tile(NeonLook.Tile.GRADIENT)
+	ok(not tile.shape_box().fill_top.is_equal_approx(tile.shape_box().fill_bottom), "Clip 卡片渐变：回来")
+	var grid_slot: NeonSlot = null
+	var technic_slot: NeonSlot = null
+	for node: Node in s.get_tree().get_nodes_in_group(&"neon_slot"):
+		if (node as NeonSlot).follows_panel:
+			technic_slot = node
+		else:
+			grid_slot = node
+	s.set_corner(NeonLook.PanelCorner.ROUND)
+	ok(board.corner_style == NeonStyleBox.CornerStyle.ROUND and board.corner_radius_top_left == radius, "面板圆角：外框变圆角")
+	await _check_layout("面板圆角")
+	s.set_corner(NeonLook.PanelCorner.SQUARE)
+	ok(board.corner_radius_top_left == 0 and live.corner_radius_top_left == 0, "面板直角：外框、LIVE 没有角")
+	ok(technic_slot.corner == NeonLook.PanelCorner.SQUARE, "Technic 的空位跟着变直角")
+	ok(tile.shape_box().corner_style == NeonStyleBox.CornerStyle.ROUND and tile.shape_box().corner_radius_top_left >= 8
+		and grid_slot.corner == NeonLook.PanelCorner.ROUND, "面板怎么切，Clip 卡片和 Tracklist 的空格都还是圆角")
+	await _check_layout("面板直角")
+	s.set_corner(NeonLook.PanelCorner.CHAMFER)
+	ok(board.corner_style == NeonStyleBox.CornerStyle.CHAMFER and board.corner_radius_top_left == radius, "面板切角：回到主题里的值")
 	var bg: ShaderMaterial = (s.get_node("%Bg") as CanvasItem).material as ShaderMaterial
 	var haze: float = bg.get_shader_parameter(&"haze_strength")
 	var grid: float = bg.get_shader_parameter(&"grid_strength")
@@ -244,15 +308,20 @@ func _check_debug_panel() -> void:
 	var panel: Control = overlay.panel()
 	ok(overlay.is_open() and get_tree().paused and panel.has_node("%GlowOff"), "Ctrl+D：打开 mockup 自己的面板，游戏暂停")
 	await _check_layout_of(panel, "调试面板")
-	ok((panel.get_node("%GlowHigh") as Button).button_pressed and (panel.get_node("%BgGrid") as Button).button_pressed, "按下的按钮对上现在的样子")
+	ok((panel.get_node("%GlowHigh") as Button).button_pressed and (panel.get_node("%BgGrid") as Button).button_pressed
+		and (panel.get_node("%TileGradient") as Button).button_pressed, "按下的按钮对上现在的样子")
 	_press(panel.get_node("%GlowOff"))
 	await _frames(2)
 	ok(is_zero_approx(look.glow) and (panel.get_node("%GlowOff") as Button).button_pressed, "按“发光 关”：生效")
 	_press(panel.get_node("%CornerRound"))
 	await _frames(2)
-	ok(look.corner == NeonLook.CornerStyle.ROUND, "按“圆角”：生效")
+	ok(look.corner == NeonLook.PanelCorner.ROUND, "按“圆角”：生效")
+	_press(panel.get_node("%TileDark"))
+	await _frames(2)
+	ok(look.tile == NeonLook.Tile.DARK and (panel.get_node("%TileDark") as Button).button_pressed, "按“深色”：生效")
 	_press(panel.get_node("%GlowHigh"))
 	_press(panel.get_node("%CornerCut"))
+	_press(panel.get_node("%TileGradient"))
 	await _frames(2)
 	_key(KEY_ESCAPE)
 	await _wait(0.3)

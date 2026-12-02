@@ -1,32 +1,36 @@
 class_name NeonTile
 extends Control
 ## 霓虹 mockup 的一张 Clip（Tracklist 的一格、下面 Clip 栏的一张都用它）。节点在 neon_tile.tscn：
-## Body（悬停时抬起来的那一层）里有 Glow（外面一圈光）、Shape（卡片的形状和质感）、内容（图标、音部、名字、风格、分）。
-## - 颜色：音部数据的颜色按 NeonLook 提亮，Shape 和 Glow 用 self_modulate 上色（形状、光的大小在主题里）；
-##   底色亮的话字换成深色。
-## - 质感：Shape 上的材质（neon_tile.gdshader）按 NeonLook 的 shine / shade 设。
+## Body（悬停时抬起来的那一层）里有 Glow（外面一圈光）、Shape（卡片：圆角、渐变底色、描边）、内容（图标、音部、名字、风格、分）。
+## - 形状、描边多粗、光多大在主题的 TileShape / TileGlow（NeonStyleBox）；颜色按音部算（NeonLook.paint），
+##   每种音部一份上好色的 StyleBox（NeonLook 记着，同音部的卡片共用）。
+## - 平时光淡一些，鼠标停上去卡片抬起来、亮一点、光亮起来。
 ## - 图标还是占位（音部的头一个字母），正式的从 Flaticon 找来给用户挑。
 
-const HOVER_LIFT := 5.0
-const HOVER_TIME := 0.12
+const HOVER_LIFT := 6.0
+const HOVER_TIME := 0.14
+## 悬停时卡片亮一点（乘在颜色上）。
+const HOVER_BRIGHT := 1.12
+## 平时光的透明度（悬停时是 1）。
+const GLOW_IDLE := 0.55
+const TEXT_SHADOW := Color(0, 0, 0, 0.3)
 
 var clip: ClipData
-## 现在的霓虹色（自测查颜色用）。
-var tint: Color = Color.WHITE
+## 现在用的颜色（自测查颜色用）。
+var paint: NeonLook.Paint
 
 var _hover_tween: Tween
 
 @onready var _body: Control = %Body
-@onready var _glow: Control = %Glow
-@onready var _shape: Control = %Shape
+@onready var _glow: Panel = %Glow
+@onready var _shape: Panel = %Shape
 
 
 func _ready() -> void:
 	add_to_group(&"neon_tile")
+	_glow.modulate.a = GLOW_IDLE
 	mouse_entered.connect(_set_hover.bind(true))
 	mouse_exited.connect(_set_hover.bind(false))
-	_shape.resized.connect(_fit_material)
-	_fit_material()
 
 
 func show_clip(c: ClipData, look: NeonLook) -> void:
@@ -43,27 +47,29 @@ func show_clip(c: ClipData, look: NeonLook) -> void:
 
 func apply_look(look: NeonLook) -> void:
 	var part: PartData = Catalog.part(clip.part) if clip else null
-	tint = look.neon(part.color if part else Color.WHITE)
-	_shape.self_modulate = tint
-	_glow.self_modulate = tint
-	var ink: Color = look.ink_on(tint)
+	paint = look.paint(part.color if part else Color.WHITE)
+	_shape.add_theme_stylebox_override(&"panel", look.shape_box(get_theme_stylebox(&"panel", &"TileShape") as NeonStyleBox, paint))
+	_glow.add_theme_stylebox_override(&"panel", look.glow_box(get_theme_stylebox(&"panel", &"TileGlow") as NeonStyleBox, paint))
+	(%Part as Label).self_modulate = Color(paint.accent, 0.82)
+	(%Name as Label).self_modulate = paint.ink
+	(%Genre as Label).self_modulate = Color(paint.ink, 0.85)
+	(%Icon as Control).self_modulate = paint.chip
+	(%Letter as Label).self_modulate = paint.letter
+	var shadow: Color = TEXT_SHADOW if paint.text_shadow else Color(0, 0, 0, 0)
 	for label: Label in [%Part, %Name, %Genre] as Array[Label]:
-		label.self_modulate = ink
-	var mat: ShaderMaterial = _shape.material as ShaderMaterial
-	mat.set_shader_parameter(&"shine", look.shine)
-	mat.set_shader_parameter(&"shade", look.shade)
+		label.add_theme_color_override(&"font_shadow_color", shadow)
 
 
-func ink() -> Color:
-	return (%Name as Label).self_modulate
+func shape_box() -> NeonStyleBox:
+	return _shape.get_theme_stylebox(&"panel") as NeonStyleBox
+
+
+func glow_box() -> NeonStyleBox:
+	return _glow.get_theme_stylebox(&"panel") as NeonStyleBox
 
 
 func hovered() -> bool:
 	return _body.position.y < -0.5
-
-
-func _fit_material() -> void:
-	(_shape.material as ShaderMaterial).set_shader_parameter(&"height", _shape.size.y)
 
 
 func _set_hover(on: bool) -> void:
@@ -71,4 +77,6 @@ func _set_hover(on: bool) -> void:
 		_hover_tween.kill()
 	_hover_tween = create_tween().set_parallel().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	_hover_tween.tween_property(_body, "position:y", -HOVER_LIFT if on else 0.0, HOVER_TIME)
-	_hover_tween.tween_property(_glow, "modulate:a", 1.0 if on else 0.75, HOVER_TIME)
+	_hover_tween.tween_property(_glow, "modulate:a", 1.0 if on else GLOW_IDLE, HOVER_TIME)
+	var bright: float = HOVER_BRIGHT if on else 1.0
+	_hover_tween.tween_property(_shape, "self_modulate", Color(bright, bright, bright), HOVER_TIME)

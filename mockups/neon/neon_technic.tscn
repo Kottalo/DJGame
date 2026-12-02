@@ -18,11 +18,11 @@ theme_override_constants/separation = 14
 
 [node name="Icon" type="PanelContainer" parent="Row"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(52, 52)
+custom_minimum_size = Vector2(56, 56)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
-theme_type_variation = &"TileIcon"
+theme_type_variation = &"TechnicIcon"
 
 [node name="Letter" type="Label" parent="Row/Icon"]
 unique_name_in_owner = true
@@ -36,7 +36,7 @@ vertical_alignment = 1
 layout_mode = 2
 size_flags_horizontal = 3
 mouse_filter = 2
-theme_override_constants/separation = 2
+theme_override_constants/separation = 0
 alignment = 1
 
 [node name="TechnicName" type="Label" parent="Row/Text"]
@@ -49,9 +49,10 @@ text_overrun_behavior = 3
 
 [node name="Desc" type="Label" parent="Row/Text"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(1, 0)
+custom_minimum_size = Vector2(1, 46)
 layout_mode = 2
 theme_type_variation = &"TechnicText"
+theme_override_constants/line_spacing = 0
 text = "同一段里有同风格的 Drum 和 Bass：+20"
 autowrap_mode = 3
 max_lines_visible = 2

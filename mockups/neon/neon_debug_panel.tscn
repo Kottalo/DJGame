@@ -4,7 +4,7 @@
 
 [sub_resource type="ButtonGroup" id="group_glow"]
 
-[sub_resource type="ButtonGroup" id="group_finish"]
+[sub_resource type="ButtonGroup" id="group_tile"]
 
 [sub_resource type="ButtonGroup" id="group_corner"]
 
@@ -101,32 +101,40 @@ toggle_mode = true
 button_group = SubResource("group_glow")
 text = "强"
 
-[node name="FinishRow" type="HBoxContainer" parent="Center/Sheet/Col"]
+[node name="TileRow" type="HBoxContainer" parent="Center/Sheet/Col"]
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="Caption" type="Label" parent="Center/Sheet/Col/FinishRow"]
+[node name="Caption" type="Label" parent="Center/Sheet/Col/TileRow"]
 custom_minimum_size = Vector2(140, 0)
 layout_mode = 2
 theme_type_variation = &"DimLabel"
-text = "卡片质感"
+text = "Clip 卡片"
 clip_text = true
 
-[node name="FinishFlat" type="Button" parent="Center/Sheet/Col/FinishRow"]
+[node name="TileGradient" type="Button" parent="Center/Sheet/Col/TileRow"]
 unique_name_in_owner = true
 layout_mode = 2
 focus_mode = 0
 toggle_mode = true
-button_group = SubResource("group_finish")
+button_group = SubResource("group_tile")
+text = "渐变"
+
+[node name="TileFlat" type="Button" parent="Center/Sheet/Col/TileRow"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+toggle_mode = true
+button_group = SubResource("group_tile")
 text = "平涂"
 
-[node name="FinishGradient" type="Button" parent="Center/Sheet/Col/FinishRow"]
+[node name="TileDark" type="Button" parent="Center/Sheet/Col/TileRow"]
 unique_name_in_owner = true
 layout_mode = 2
 focus_mode = 0
 toggle_mode = true
-button_group = SubResource("group_finish")
-text = "渐变 + 高光"
+button_group = SubResource("group_tile")
+text = "深色"
 
 [node name="CornerRow" type="HBoxContainer" parent="Center/Sheet/Col"]
 layout_mode = 2
@@ -136,7 +144,7 @@ theme_override_constants/separation = 10
 custom_minimum_size = Vector2(140, 0)
 layout_mode = 2
 theme_type_variation = &"DimLabel"
-text = "角"
+text = "面板的角"
 clip_text = true
 
 [node name="CornerCut" type="Button" parent="Center/Sheet/Col/CornerRow"]
@@ -200,7 +208,8 @@ text = "光晕 + 网格"
 
 [node name="Close" type="Button" parent="Center/Sheet/Col"]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(160, 0)
 layout_mode = 2
-size_flags_horizontal = 8
+size_flags_horizontal = 4
 focus_mode = 0
 text = "关上"

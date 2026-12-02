@@ -1,13 +1,15 @@
 extends Control
-## 霓虹 UI 的 mockup（F6 打开，还没接进游戏）：照 docs/ui/concept_neon_03.png，用 Godot 的 StyleBox 和几个小 shader 搭出来，
+## 霓虹 UI 的 mockup（F6 打开，还没接进游戏）：照 docs/ui/concept_neon_03.png，用 Godot 的 StyleBox 搭出来，
 ## 以后改细节改参数就行，不用再出图。节点在 neon_studio.tscn，小场景在 mockups/neon/。
+## - 样子都是 NeonStyleBox（mockups/neon/neon_style_box.gd：脚本画的 StyleBox，渐变底色、渐变描边、柔和的光），
+##   放在主题 neon_theme.tres 里；背景是一个 shader（neon_bg.tres）。
 ## - 摆的是第 1 场、开局的 Clip、好的示例编排（Demos.GOOD）；每段下面的“段得分”是 Scorer 算的。
 ## - 上面一排 Technic（以前叫遗物 / Relic）：还没有 Technic 的数据，先拿三条现有的规则当示例，后两格空着。
 ## - 下面一排是 Clip（以前叫唱片箱 / Crate）：开局的 Clip，横着滚。
 ## - 只有样子和悬停：不能拖、不能演奏（按 LIVE! 不会开始）。
-## - Ctrl+D：发光、卡片质感、角、背景几个旋钮（NeonLook）。
+## - Ctrl+D：发光、Clip 卡片（渐变 / 平涂 / 深色）、面板的角、背景几个旋钮（NeonLook）。Clip 卡片固定是圆角（用户定的）。
 ## 细节在哪里改：形状、边框、光、字号 → mockups/neon/neon_theme.tres；背景的颜色、光晕、网格 → neon_bg.tres；
-## 卡片颜色怎么提亮、质感 → neon_look.tres。
+## 卡片的颜色怎么从音部颜色算 → neon_look.gd / neon_look.tres。
 
 const TILE := preload("res://mockups/neon/neon_tile.tscn")
 const SLOT := preload("res://mockups/neon/neon_slot.tscn")
@@ -20,24 +22,14 @@ const PANEL := "res://mockups/neon/neon_debug_panel.tscn"
 ## 示例 Technic：先拿这几条规则来摆样子。
 const SAMPLE_TECHNICS: Array[StringName] = [&"lock_in", &"detonate", &"flow"]
 const TECHNIC_SLOTS := 5
-## 卡片的质感（Ctrl+D 里“渐变”那一档）。
-const SHINE := 0.2
-const SHADE := 0.3
-## 会发光的 StyleBox（[名字, 类型]）：发光旋钮按 glow 乘它们的光（shadow_color 的透明度）。
-const GLOWING := [
-	[&"panel", &"NeonBoard"], [&"panel", &"NeonTray"], [&"panel", &"TitlePlate"], [&"panel", &"MeterTrack"],
-	[&"panel", &"MeterMark"], [&"normal", &"LiveButton"], [&"hover", &"LiveButton"], [&"pressed", &"LiveButton"],
-	[&"panel", &"SectionHead"], [&"panel", &"NeedTag"], [&"panel", &"TileGlow"], [&"panel", &"Technic"],
-	[&"panel", &"ClipTab"],
-]
-## 有角的 StyleBox：角的旋钮换它们的角（切角 / 圆角 / 直角）。圆的（图标环、分数章）不在这里。
+## 有角的面板（[名字, 类型]）：“面板的角”旋钮换它们的角（切角 / 圆角 / 直角）。
+## 圆的、胶囊形的（图标、分数章、分数条、要求标签）和 Clip 卡片不在这里。
 const CORNERED := [
 	[&"panel", &"NeonGlass"], [&"panel", &"NeonBoard"], [&"panel", &"NeonTray"], [&"panel", &"TitlePlate"],
-	[&"panel", &"MeterTrack"], [&"panel", &"MeterFill"], [&"normal", &"LiveButton"], [&"hover", &"LiveButton"],
-	[&"pressed", &"LiveButton"], [&"panel", &"SectionHead"], [&"panel", &"NeedTag"], [&"panel", &"TileShape"],
-	[&"panel", &"TileGlow"], [&"panel", &"Technic"], [&"panel", &"TechnicTab"], [&"panel", &"ClipTab"],
+	[&"normal", &"LiveButton"], [&"hover", &"LiveButton"], [&"pressed", &"LiveButton"],
+	[&"panel", &"SectionHead"], [&"panel", &"Technic"], [&"panel", &"TechnicTab"], [&"panel", &"ClipTab"],
 ]
-## 背景的旋钮动的两个参数。
+## 背景的旋钮动的几个参数。
 const BG_PARAMS: Array[StringName] = [&"haze_strength", &"grid_strength", &"horizon_glow"]
 
 var look: NeonLook
@@ -106,7 +98,9 @@ func _build_clips() -> void:
 func _build_technics() -> void:
 	for i: int in TECHNIC_SLOTS:
 		if i >= SAMPLE_TECHNICS.size():
-			%Technics.add_child(SLOT.instantiate())
+			var slot: NeonSlot = SLOT.instantiate()
+			slot.follows_panel = true
+			%Technics.add_child(slot)
 			continue
 		var rule: RuleData = _rule(SAMPLE_TECHNICS[i])
 		var card: Node = TECHNIC.instantiate()
@@ -137,13 +131,12 @@ func set_glow(value: float) -> void:
 	apply_look()
 
 
-func set_finish(gradient: bool) -> void:
-	look.shine = SHINE if gradient else 0.0
-	look.shade = SHADE if gradient else 0.0
+func set_tile(value: NeonLook.Tile) -> void:
+	look.tile = value
 	apply_look()
 
 
-func set_corner(value: NeonLook.CornerStyle) -> void:
+func set_corner(value: NeonLook.PanelCorner) -> void:
 	look.corner = value
 	apply_look()
 
@@ -153,24 +146,38 @@ func set_backdrop(value: NeonLook.Backdrop) -> void:
 	apply_look()
 
 
-## 按 look 把卡片、虚线框、主题里的 StyleBox、背景都调一遍。主题和背景材质是共用的资源：
+## 主题里所有的 NeonStyleBox（一个只出现一次）。
+func neon_boxes() -> Array[NeonStyleBox]:
+	var out: Array[NeonStyleBox] = []
+	for type_name: String in theme.get_stylebox_type_list():
+		for item: String in theme.get_stylebox_list(type_name):
+			var box: NeonStyleBox = theme.get_stylebox(item, type_name) as NeonStyleBox
+			if box and not out.has(box):
+				out.append(box)
+	return out
+
+
+## 按 look 把主题里的 StyleBox、卡片、虚线框、背景都调一遍。主题和背景材质是共用的资源：
 ## 第一次动之前把原来的值记在它们的 meta 里，之后都从原来的值算（重开画面也一样）。
 func apply_look() -> void:
+	for box: NeonStyleBox in neon_boxes():
+		box.glow_strength = _base(box, &"glow", box.glow_strength) * look.glow
+	for pair: Array in CORNERED:
+		var box: NeonStyleBox = theme.get_stylebox(pair[0], pair[1]) as NeonStyleBox
+		var radii: Array = _base(box, &"radii", [box.corner_radius_top_left, box.corner_radius_top_right,
+			box.corner_radius_bottom_right, box.corner_radius_bottom_left])
+		var square: bool = look.corner == NeonLook.PanelCorner.SQUARE
+		box.corner_radius_top_left = 0 if square else radii[0]
+		box.corner_radius_top_right = 0 if square else radii[1]
+		box.corner_radius_bottom_right = 0 if square else radii[2]
+		box.corner_radius_bottom_left = 0 if square else radii[3]
+		box.corner_style = NeonStyleBox.CornerStyle.ROUND if look.corner == NeonLook.PanelCorner.ROUND else NeonStyleBox.CornerStyle.CHAMFER
+	# 卡片上好色的 StyleBox 是从主题里的复制出来的：主题动过了，都重做
+	look.forget()
 	for tile: Node in get_tree().get_nodes_in_group(&"neon_tile"):
 		(tile as NeonTile).apply_look(look)
 	for slot: Node in get_tree().get_nodes_in_group(&"neon_slot"):
 		(slot as NeonSlot).set_corner(look.corner)
-	for pair: Array in GLOWING:
-		var sb: StyleBoxFlat = theme.get_stylebox(pair[0], pair[1]) as StyleBoxFlat
-		sb.shadow_color.a = _base(sb, &"glow", sb.shadow_color.a) * look.glow
-	for pair: Array in CORNERED:
-		var sb: StyleBoxFlat = theme.get_stylebox(pair[0], pair[1]) as StyleBoxFlat
-		var radii: Array = _base(sb, &"radii", [sb.corner_radius_top_left, sb.corner_radius_top_right,
-			sb.corner_radius_bottom_right, sb.corner_radius_bottom_left])
-		var square: bool = look.corner == NeonLook.CornerStyle.SQUARE
-		for c: int in 4:
-			sb.set_corner_radius(c as Corner, 0 if square else radii[c])
-		sb.corner_detail = 1 if look.corner == NeonLook.CornerStyle.CHAMFER else 8
 	var bg: ShaderMaterial = (%Bg as CanvasItem).material as ShaderMaterial
 	for param: StringName in BG_PARAMS:
 		var base: float = _base(bg, param, bg.get_shader_parameter(param))

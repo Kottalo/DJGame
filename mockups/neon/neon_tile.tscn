@@ -1,21 +1,12 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://mockups/neon/neon_tile.gd" id="1"]
-[ext_resource type="Shader" path="res://mockups/neon/neon_tile.gdshader" id="2"]
-
-[sub_resource type="ShaderMaterial" id="Finish"]
-resource_local_to_scene = true
-shader = ExtResource("2")
-shader_parameter/height = 104.0
-shader_parameter/shine = 0.2
-shader_parameter/shine_end = 0.45
-shader_parameter/shade = 0.3
 
 [node name="NeonTile" type="Control"]
-custom_minimum_size = Vector2(272, 104)
+custom_minimum_size = Vector2(320, 104)
 layout_mode = 3
 anchors_preset = 0
-offset_right = 272.0
+offset_right = 320.0
 offset_bottom = 104.0
 size_flags_horizontal = 3
 mouse_filter = 1
@@ -33,7 +24,6 @@ mouse_filter = 2
 
 [node name="Glow" type="Panel" parent="Body"]
 unique_name_in_owner = true
-modulate = Color(1, 1, 1, 0.75)
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -45,7 +35,6 @@ theme_type_variation = &"TileGlow"
 
 [node name="Shape" type="Panel" parent="Body"]
 unique_name_in_owner = true
-material = SubResource("Finish")
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -63,18 +52,19 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-theme_override_constants/margin_left = 16
-theme_override_constants/margin_top = 10
+theme_override_constants/margin_left = 18
+theme_override_constants/margin_top = 8
 theme_override_constants/margin_right = 12
-theme_override_constants/margin_bottom = 10
+theme_override_constants/margin_bottom = 8
 
 [node name="Row" type="HBoxContainer" parent="Body/Margin"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 14
+theme_override_constants/separation = 16
 
 [node name="Icon" type="PanelContainer" parent="Body/Margin/Row"]
-custom_minimum_size = Vector2(56, 56)
+unique_name_in_owner = true
+custom_minimum_size = Vector2(64, 64)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
@@ -92,7 +82,7 @@ vertical_alignment = 1
 layout_mode = 2
 size_flags_horizontal = 3
 mouse_filter = 2
-theme_override_constants/separation = 0
+theme_override_constants/separation = -3
 alignment = 1
 
 [node name="Part" type="Label" parent="Body/Margin/Row/Text"]
@@ -118,7 +108,7 @@ text = "House"
 clip_text = true
 
 [node name="Points" type="PanelContainer" parent="Body/Margin/Row"]
-custom_minimum_size = Vector2(38, 38)
+custom_minimum_size = Vector2(44, 44)
 layout_mode = 2
 size_flags_vertical = 8
 mouse_filter = 2

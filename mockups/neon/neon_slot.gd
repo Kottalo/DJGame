@@ -1,9 +1,14 @@
 class_name NeonSlot
 extends Control
 ## 空格子 / 空的 Technic 位：一圈虚线框，中间一个加号。
-## 线的颜色、粗细、虚线多长、加号多大在主题的 NeonSlot 这一类（colors / constants）；角的样子跟着 NeonLook.corner。
+## 线的颜色、粗细、虚线多长、加号多大在主题的 NeonSlot 这一类（colors / constants）。
+## 角：Tracklist 的空格固定是圆角（和 Clip 卡片一样，半径是主题的 corner）；
+## Technic 的空位（follows_panel）跟着面板的角（NeonLook.corner，半径是主题的 panel_corner）。
 
-var corner: NeonLook.CornerStyle = NeonLook.CornerStyle.CHAMFER
+## 跟着面板的角（Technic 的空位）。不勾就是固定圆角（Tracklist 的空格）。
+@export var follows_panel: bool = false
+
+var corner: NeonLook.PanelCorner = NeonLook.PanelCorner.ROUND
 
 
 func _ready() -> void:
@@ -11,14 +16,16 @@ func _ready() -> void:
 	resized.connect(queue_redraw)
 
 
-func set_corner(value: NeonLook.CornerStyle) -> void:
-	corner = value
-	queue_redraw()
+## 面板的角变了（只有跟着面板的才变）。
+func set_corner(value: NeonLook.PanelCorner) -> void:
+	if follows_panel:
+		corner = value
+		queue_redraw()
 
 
 func _draw() -> void:
 	var width: float = get_theme_constant(&"line_width", &"NeonSlot")
-	var radius: float = get_theme_constant(&"corner", &"NeonSlot")
+	var radius: float = get_theme_constant(&"panel_corner" if follows_panel else &"corner", &"NeonSlot")
 	var rect := Rect2(Vector2.ONE * width * 0.5, size - Vector2.ONE * width)
 	var points: PackedVector2Array = outline(rect, radius, corner)
 	draw_colored_polygon(points, get_theme_color(&"fill", &"NeonSlot"))
@@ -33,24 +40,24 @@ func _draw() -> void:
 
 
 ## 一圈边的点（顺时针、首尾不重复）：切角 8 个点，圆角每个角一段弧，直角 4 个点。
-static func outline(rect: Rect2, radius: float, kind: NeonLook.CornerStyle) -> PackedVector2Array:
+static func outline(rect: Rect2, radius: float, kind: NeonLook.PanelCorner) -> PackedVector2Array:
 	var p: Vector2 = rect.position
 	var e: Vector2 = rect.end
 	var r: float = minf(radius, minf(rect.size.x, rect.size.y) * 0.5)
 	var pts := PackedVector2Array()
 	match kind:
-		NeonLook.CornerStyle.SQUARE:
+		NeonLook.PanelCorner.SQUARE:
 			pts = PackedVector2Array([p, Vector2(e.x, p.y), e, Vector2(p.x, e.y)])
-		NeonLook.CornerStyle.CHAMFER:
+		NeonLook.PanelCorner.CHAMFER:
 			pts = PackedVector2Array([
 				Vector2(p.x + r, p.y), Vector2(e.x - r, p.y), Vector2(e.x, p.y + r), Vector2(e.x, e.y - r),
 				Vector2(e.x - r, e.y), Vector2(p.x + r, e.y), Vector2(p.x, e.y - r), Vector2(p.x, p.y + r)])
-		NeonLook.CornerStyle.ROUND:
+		NeonLook.PanelCorner.ROUND:
 			var centers: Array[Vector2] = [Vector2(e.x - r, p.y + r), Vector2(e.x - r, e.y - r), Vector2(p.x + r, e.y - r), Vector2(p.x + r, p.y + r)]
 			for i: int in 4:
 				var start: float = -PI * 0.5 + i * PI * 0.5
-				for k: int in 7:
-					pts.append(centers[i] + Vector2.from_angle(start + PI * 0.5 * k / 6.0) * r)
+				for k: int in 9:
+					pts.append(centers[i] + Vector2.from_angle(start + PI * 0.5 * k / 8.0) * r)
 	return pts
 
 
