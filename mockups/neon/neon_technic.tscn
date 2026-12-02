@@ -1,0 +1,58 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://mockups/neon/neon_technic.gd" id="1"]
+
+[node name="NeonTechnic" type="PanelContainer"]
+custom_minimum_size = Vector2(0, 104)
+offset_right = 302.0
+offset_bottom = 104.0
+size_flags_horizontal = 3
+mouse_filter = 1
+theme_type_variation = &"Technic"
+script = ExtResource("1")
+
+[node name="Row" type="HBoxContainer" parent="."]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 14
+
+[node name="Icon" type="PanelContainer" parent="Row"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(52, 52)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_type_variation = &"TileIcon"
+
+[node name="Letter" type="Label" parent="Row/Icon"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"TileLetter"
+text = "鼓"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Text" type="VBoxContainer" parent="Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = 2
+alignment = 1
+
+[node name="TechnicName" type="Label" parent="Row/Text"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"TechnicName"
+text = "鼓贝斯咬合"
+clip_text = true
+text_overrun_behavior = 3
+
+[node name="Desc" type="Label" parent="Row/Text"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(1, 0)
+layout_mode = 2
+theme_type_variation = &"TechnicText"
+text = "同一段里有同风格的 Drum 和 Bass：+20"
+autowrap_mode = 3
+max_lines_visible = 2
+text_overrun_behavior = 3

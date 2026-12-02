@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://mockups/neon/neon_slot.gd" id="1"]
+
+[node name="NeonSlot" type="Control"]
+custom_minimum_size = Vector2(0, 104)
+layout_mode = 3
+anchors_preset = 0
+offset_right = 236.0
+offset_bottom = 104.0
+size_flags_horizontal = 3
+mouse_filter = 1
+script = ExtResource("1")

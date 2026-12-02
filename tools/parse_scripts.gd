@@ -4,7 +4,7 @@ extends SceneTree
 ## 不给目录就查 DEFAULT_DIRS。编不过的列出来（上面还有 Godot 自己打的报错：哪一行、为什么），退出码 1。
 ## 只载入（编译），不新建、不运行。（从 CapitalHero 抄来的。）
 
-const DEFAULT_DIRS: Array[String] = ["res://debug", "res://screens", "res://scripts", "res://ui", "res://tests", "res://tools"]
+const DEFAULT_DIRS: Array[String] = ["res://debug", "res://mockups", "res://screens", "res://scripts", "res://ui", "res://tests", "res://tools"]
 
 
 ## 自动加载（Game）在 _init 里还没登记，脚本里用到它会报“找不到 Game”；所以放在 _initialize 里查。

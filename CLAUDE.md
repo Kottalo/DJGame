@@ -17,17 +17,22 @@ GitHub：私有仓库 `Kottalo/DJGame`（2026-12-02 建的），分支 `main`。
 - 第 1 步（2026-12-02）：核心循环的可玩 mockup，就是编排画面 `screens/studio.tscn`（F5）。用户试过，说做得好。
 - 第 2 步（2026-12-02，用户要的）：Tracklist 改成 4 轨 × 4 段、Clip 一律 4 小节吸到格子；加了扣分；“叠 / 接 / 位置”三类加分扣分规则（`data/rules/`，规则表三页）；
   顶栏的大号分数条和通关线（到了才通关）；得分的演出（金币、横幅、红框抖、震屏、粒子）。还没定的在 Ctrl+D 里切。
-- 用户接着要的（2026-12-02）：规则改成可以买的遗物（像 Joker / Relic），不再常驻；UI 不要像 DAW 那么死板，要有 DJ 游戏的感觉；
+- 用户接着要的（2026-12-02）：规则改成可以买的 Technic（像 Joker / Relic），不再常驻；UI 不要像 DAW 那么死板，要有 DJ 游戏的感觉；
   按演奏要有 Live Performance 的开场过渡（欢呼声）；Tracklist 的内容放大。UI 方向用户选了“潮流漫画 / 杂志风”（粗黑描边、网点、斜色块、贴纸字、爆炸框）。
   SpriteCook 出的设计图（UI kit `6621de3b-57e6-4e58-8cca-b3e04afae4f5`）：第 1 版 `docs/ui/concept_comic_01.png`（图 `26e65cba-b040-4b4d-a6fb-1e111b56e7b9`），
   用户说“太散了，要 solid 一些”；第 2 版 `docs/ui/concept_comic_02.png`（图 `c544996b-75e5-461b-b8c9-64625ee8f94e`：背景压暗、四块大面板对齐、Tracklist 连成一整块、唱片箱卡片放正）。
   用户又想试 C“唱盘赛博霓虹”：`docs/ui/concept_neon_01.png`（UI kit `e92b8880-5757-4547-ae1b-42ff4a982af6`，图 `afc6951c-e398-45bf-a784-5d43501e3006`：
   深蓝夜色、霓虹网格地面、明黄切角卡片、霓虹描边）。用户说“调是对的，再极简一点点”：
   `docs/ui/concept_neon_02.png`（图 `ec875ab3-ba2a-47e4-8dd7-6f686cf64085`：去掉音箱和两边装饰，只有 LIVE! 和 Tracklist 外框发光，格子平涂、小图标）。用户说“方向对了，要增加美感”：
-  `docs/ui/concept_neon_03.png`（图 `053d7b28-2787-476c-981f-187036a7e0f4`：卡片渐变 + 顶部高光 + 边缘微光，磨砂玻璃面板，Tracklist 后面一层紫蓝光晕，音部标签加字距），等用户反馈。
+  `docs/ui/concept_neon_03.png`（图 `053d7b28-2787-476c-981f-187036a7e0f4`：卡片渐变 + 顶部高光 + 边缘微光，磨砂玻璃面板，Tracklist 后面一层紫蓝光晕，音部标签加字距）。
+- 用户要用 StyleBox 把设计图复刻出来，做成 procedural（“免得中途要改细节”）：霓虹 mockup `mockups/neon_studio.tscn`（F6，还没接进游戏），
+  照 concept_neon_03 搭，只有样子和悬停，Ctrl+D 切发光 / 质感 / 角 / 背景。等用户试。还没做：正式图标（Flaticon 找来给用户挑）、字体（给候选挑）、
+  接进编排画面（顺便把代码里的 crate / 唱片箱改名 Clip 栏）、Technic 的数据和商店、Live 开场过渡。
 - 没做：商店和钱币、关卡之间的进度、第 2 场以后的关卡、正式美术和声音。
 
 ## 这个项目的规则
+- 叫法（用户定的，2026-12-02）：可以买的、改结算规则的牌叫 **Technic**（不叫 Relic / 遗物 / Joker）；放 Clip 的那一栏叫 **Clip**（不叫 Crate / 唱片箱）。
+  画面上的字、新写的代码和文档都用这两个名字。旧代码里的 crate / 唱片箱还没改，接新 UI 时一起改。
 - 数值都在 `data/` 的 `.tres` 里（音部、风格、组合、规则、Clip、关卡、开局唱片箱），改数值改那里，不写在代码里。定通关线前用 `tools/level_sim.gd` 估分。
 - Tracklist 一格 = 一轨里的一段（4 小节），一格只放一个 Clip；Clip 一律 `ClipData.BARS` = 4 小节。
 - 分数在按下演奏时用 `Scorer.evaluate` 一次算好（带种子，机率类特效也定了），画面只是跟着进度放出来，所以画面上的分和结算一定对得上（自测查这一点）。改结算只改 `scripts/core/scorer.gd`。
@@ -38,6 +43,7 @@ GitHub：私有仓库 `Kottalo/DJGame`（2026-12-02 建的），分支 `main`。
 ## 命令（在项目根目录；GODOT 见全局 CLAUDE.md）
 - 规则测试：`GODOT --headless --path . res://tests/test_runner.tscn`
 - 编排画面自测（拖放、布局、演奏、调试面板、tooltip）：`GODOT --headless --path . res://screens/studio.tscn -- --check`
+- 霓虹 mockup 自测（布局、对齐、Clip 栏滚动、旋钮、调试面板）：`GODOT --headless --path . res://mockups/neon_studio.tscn -- --check`
 - 所有脚本编一遍：`GODOT --headless --path . -s res://tools/parse_scripts.gd`
 - 估一场的分数范围：`GODOT --headless --path . -s res://tools/level_sim.gd -- level_01 [one_use|reuse]`
 - 重新生成占位声音：`python -I tools/gen_audio.py`
@@ -49,4 +55,8 @@ GitHub：私有仓库 `Kottalo/DJGame`（2026-12-02 建的），分支 `main`。
 - `screens/kit/`：小场景（卡片、轨道上的 Clip、段落、轨道头、每段的结算格 `segment_cell` 和它的小牌子 `rule_chip`、组合行、规则行 `rule_row`、
   分数条 `score_meter`、金币 `coin`、粒子 `burst`、飘字和横幅 `float_plate`、结果面板、tooltip）和小工具（`Fx`、`KitScroll`、`FitPlate`）。
 - `ui/theme.tres`：所有样式；`ui/tip_layer`：tooltip 层。
+- `mockups/`：还没接进游戏的 mockup。`neon_studio.tscn` + `.gd`：霓虹 UI；`mockups/neon/`：它的主题 `neon_theme.tres`（形状、边框、光、字号）、
+  背景 `neon_bg.tres`（shader 参数）、旋钮 `neon_look.tres`（`NeonLook`）、小场景（卡片 `neon_tile`、虚线空位 `neon_slot`、段头、轨道头、段得分、Technic）、
+  它自己的调试面板（场景有 `debug_panel_scene()` 时 `debug_overlay` 换成它）。
+- `docs/ui/`：SpriteCook 出的设计图（`docs/.gdignore`：Godot 不导入）。
 - `debug/`：调试工具、调试面板（Ctrl+D）、`checks/`（画面自测）。`tests/`：规则测试。`tools/`：上面的命令。
