@@ -132,10 +132,12 @@ class Vital:
         chunk = _chunk_of(self._comp)
         self._trailer = chunk[chunk.index(b"\x00"):]   # JSON 后面的 \0 和 JUCE 的私有数据，原样留着
 
-    def load(self, preset_path: str, bpm: float = BPM) -> dict:
+    def load(self, preset_path: str, bpm: float = BPM, overrides: dict | None = None) -> dict:
+        """overrides：要改的音色参数（settings 里的名字 → 值），比如让滤波器跟着键盘走 {"filter_2_keytrack": 1.0}。"""
         with open(preset_path, encoding="utf-8") as f:
             data = json.load(f)
         data.setdefault("settings", {})["beats_per_minute"] = bpm / 60.0
+        data["settings"].update(overrides or {})
         blob = json.dumps(data, separators=(",", ":")).encode("utf-8")
         self.plugin.raw_state = _with_component(self._xml, _with_chunk(self._comp, blob + self._trailer))
         chunk = _chunk_of(_split_state(bytes(self.plugin.raw_state))[1])

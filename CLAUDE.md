@@ -75,6 +75,12 @@ GitHub：私有仓库 `Kottalo/DJGame`（2026-12-02 建的），分支 `main`。
   第 1 轮试听：滚动贝斯 Jupiter Bass、超锯齿 Distant Majestic Lead、暖铺底 Analog Pad、拨弦 Super Nice Pluck、摇摆贝斯 Oolacile Evil Dubstep Bass，
   加一段混音，发给用户听了，等用户说怎么样。鼓还是旧的（Vital 不适合做鼓，要换得另外找鼓的采样）。
   接进游戏还要做的：Vital 出的是立体声（`Mixdown` 要求所有 Clip 同一种格式，旧的鼓也要转成立体声）；音色的尾巴（混响、释音）在 4 小节末尾怎么收。
+- 用户听了说“调子很土”“音色其实也土”，要“听起来酷的那种”，参考 **One Step From Eden 的原声**
+  （`C:\Program Files (x86)\Steam\steamapps\music\One Step From Eden Soundtrack`，只量、学方向，不抄旋律）。用户选了“我重做一段小样”：
+  `tools/demo_track.py` → `shots/audio/demo_v1.wav`（8 小节 + 收尾）：FL Studio 自带的鼓采样（`Packs/Drums`；用进游戏前要核对授权）+ Vital，
+  和弦 Am9–Fmaj9–Dm9–E7sus4→E7♭9。`tools/audio_stats.py` 量出来各项都在参考曲的范围里（冲击 13.8 dB、低频 43%、高频 9%……）。发给用户了，等反馈。
+  挑 Vital 音色时踩过的坑：有的音色按一个键会自己弹出一串音（Remedial Shikari），有的带着固定在中央 C 的杂音（Super Pluck、Crescendo Bells、Keystation），
+  有的整体偏一个半音（Swiss Army Knife，弹的时候往下移一个半音）；换音色前先量音准和“不跟键盘走的谱线”。
 - 没做：商店和钱币（顶栏的钱币先显示 `Game.coins`）、关卡之间的进度、第 2 场以后的关卡、正式美术和声音。
 
 ## 这个项目的规则
@@ -126,6 +132,8 @@ GitHub：私有仓库 `Kottalo/DJGame`（2026-12-02 建的），分支 `main`。
 - 重新生成占位声音：`python -I tools/gen_audio.py`
 - 用用户的 Vital 渲染 Clip 的声音（后台跑 VST3，不开窗口；uv 自己装 pedalboard、numpy）：`uv run tools/render_vital.py [名字…]`
   现在只出试听的对比文件到 `shots/audio/`（旧 → 新），还没写进 `assets/`。
+- 试做的小样（鼓采样 + Vital，混好音）：`uv run tools/demo_track.py` → `shots/audio/demo_v1.wav`，每一轨在 `demo_v1_stems/`
+- 量音乐的听感指标、和参考曲（One Step From Eden）比：`uv run tools/audio_stats.py <wav…>`（列出不在参考范围里的项）
 
 ## 文件索引
 - `scripts/data/`：数据类（`ClipData` 和它的特效、`ComboData`、`RuleData`（叠 / 接 / 位置的规则）、`SectionData`、`LevelData`、`Catalog` 按 id 找音部 / 风格）。
