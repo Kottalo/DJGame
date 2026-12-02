@@ -146,13 +146,13 @@ class Vital:
             raise RuntimeError("音色没换进去：%s" % preset_path)
         return back
 
-    def render(self, notes: list, seconds: float) -> np.ndarray:
-        """notes：(开始的十六分, 长几个十六分, 音高, 力度)。"""
+    def render(self, notes: list, seconds: float, step: float = STEP) -> np.ndarray:
+        """notes：(开始的十六分, 长几个十六分, 音高, 力度)。step：一个十六分几个采样（默认 140 BPM 的；别的速度自己传）。"""
         events = []
         for start, length, pitch, vel in notes:
-            on = start * STEP / SR
+            on = start * step / SR
             events.append((on, 1, bytes([0x90, pitch, vel])))
-            events.append((on + length * STEP / SR, 0, bytes([0x80, pitch, 0])))
+            events.append((on + length * step / SR, 0, bytes([0x80, pitch, 0])))
         events.sort(key=lambda e: (e[0], e[1]))   # 同一时刻先松开再按下（同一个音连着弹）
         msgs = [(e[2], e[0]) for e in events]
         return self.plugin(msgs, duration=seconds, sample_rate=SR, num_channels=2, buffer_size=512, reset=True)

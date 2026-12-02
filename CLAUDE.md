@@ -78,9 +78,17 @@ GitHub：私有仓库 `Kottalo/DJGame`（2026-12-02 建的），分支 `main`。
 - 用户听了说“调子很土”“音色其实也土”，要“听起来酷的那种”，参考 **One Step From Eden 的原声**
   （`C:\Program Files (x86)\Steam\steamapps\music\One Step From Eden Soundtrack`，只量、学方向，不抄旋律）。用户选了“我重做一段小样”：
   `tools/demo_track.py` → `shots/audio/demo_v1.wav`（8 小节 + 收尾）：FL Studio 自带的鼓采样（`Packs/Drums`；用进游戏前要核对授权）+ Vital，
-  和弦 Am9–Fmaj9–Dm9–E7sus4→E7♭9。`tools/audio_stats.py` 量出来各项都在参考曲的范围里（冲击 13.8 dB、低频 43%、高频 9%……）。发给用户了，等反馈。
+  和弦 Am9–Fmaj9–Dm9–E7sus4→E7♭9。`tools/audio_stats.py` 量出来各项都在参考曲的范围里（冲击 13.8 dB、低频 43%、高频 9%……）。用户说“方向对了”。
   挑 Vital 音色时踩过的坑：有的音色按一个键会自己弹出一串音（Remedial Shikari），有的带着固定在中央 C 的杂音（Super Pluck、Crescendo Bells、Keystation），
   有的整体偏一个半音（Swiss Army Knife，弹的时候往下移一个半音）；换音色前先量音准和“不跟键盘走的谱线”。
+- **整个游戏只用一种曲风：Synthwave**（2026-12-02）。用户问整个游戏定一种曲风（比如 lofi）会不会更好，要“受欢迎又百搭，好做，又符合我们现在美术风格的”；
+  我选了 Synthwave（霓虹 UI 就是它的样子：深蓝夜色、霓虹网格、紫蓝光），用户说“我也是想着 synthwave 不错”。理由：任意几张 Clip 叠在一起都要好听，
+  不同曲风原本速度就不一样（House 约 125、DnB 约 170），硬压在一个速度上互相打架；lofi 慢（一场要拖到 45 秒）、太放松，跟 LIVE / 欢呼 / 得分爆炸的方向反着。
+  小样 `tools/demo_synthwave.py` → `shots/audio/synthwave_v1.wav`（120 BPM，8 小节 + 收尾，7 个音部都有）：Linn 鼓机采样 + 门限混响军鼓；
+  Vital 音色：贝斯 Moog Pluck（出声低一个八度）、铺底 Strings Section、和弦切音 Analog Pad（起音、释音改短）、琶音 Plucked String、主音 Synthetic Quartet（起音改快）。
+  量过不用的：Distant Majestic Lead、Salomon、Smoker's Lounge、Ceramic、Chorusy Keys、Fleet（固定音高的杂音或音不准），Feeder（偏 40 音分）。发给用户了，等反馈。
+  接进游戏还要做（等用户听完）：游戏里的 140 BPM 改 120（`gen_audio`、关卡的 `bpm`、卡片跟拍子闪）；“风格”这条轴（结算的同风格组合、按风格的特效、
+  关卡指定风格、同轨同风格的规则）换成 Synthwave 里的几种“色彩”（还没定，做 mockup 给用户挑）；Clip 改成立体声；鼓的采样授权。
 - 没做：商店和钱币（顶栏的钱币先显示 `Game.coins`）、关卡之间的进度、第 2 场以后的关卡、正式美术和声音。
 
 ## 这个项目的规则
@@ -113,6 +121,7 @@ GitHub：私有仓库 `Kottalo/DJGame`（2026-12-02 建的），分支 `main`。
 - 分数在按下演奏时用 `Scorer.evaluate` 一次算好（带种子，机率类特效也定了），画面只是跟着进度放出来，所以画面上的分和结算一定对得上（自测查这一点）。改结算只改 `scripts/core/scorer.gd`。
 - 演奏的时钟 `GigClock` 跟着音频走（播放位置 + 混音延迟），不跟帧数；无头运行没有声音时退回按帧计时。
 - 声音是占位：`tools/gen_audio.py` 合成，140 BPM、A 小调，一小节 75600 个采样。换成真素材时保持同样的 BPM、调和小节长度（`Mixdown` 按小节拼字节）。
+  音乐定成 Synthwave 以后要改 120 BPM（一小节 88200 个采样），整个游戏一起改，不留两种速度。
 - 调试工具只在 debug 版里有（`debug/`，Game 载入）。命令行加 `-- --as-release` 模拟 release。
 
 ## 命令（在项目根目录；GODOT 见全局 CLAUDE.md）
@@ -134,6 +143,7 @@ GitHub：私有仓库 `Kottalo/DJGame`（2026-12-02 建的），分支 `main`。
   现在只出试听的对比文件到 `shots/audio/`（旧 → 新），还没写进 `assets/`。
 - 试做的小样（鼓采样 + Vital，混好音）：`uv run tools/demo_track.py` → `shots/audio/demo_v1.wav`，每一轨在 `demo_v1_stems/`
 - 量音乐的听感指标、和参考曲（One Step From Eden）比：`uv run tools/audio_stats.py <wav…>`（列出不在参考范围里的项）
+- Synthwave 小样（120 BPM）：`uv run tools/demo_synthwave.py` → `shots/audio/synthwave_v1.wav`，每一轨在 `synthwave_v1_stems/`
 
 ## 文件索引
 - `scripts/data/`：数据类（`ClipData` 和它的特效、`ComboData`、`RuleData`（叠 / 接 / 位置的规则）、`SectionData`、`LevelData`、`Catalog` 按 id 找音部 / 风格）。
