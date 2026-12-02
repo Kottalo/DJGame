@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ClipData" format=3]
+
+[ext_resource type="AudioStream" path="res://assets/audio/clips/fx_riser.wav" id="1_73o3f"]
+[ext_resource type="Script" path="res://scripts/data/clip_data.gd" id="2_hkck5"]
+
+[resource]
+script = ExtResource("2_hkck5")
+id = &"riser"
+title = "升调"
+part = &"fx"
+genre = &"trance"
+effect = 8
+amount = 2.0
+audio = ExtResource("1_73o3f")
+oneshot = true
+price = 5

@@ -11,5 +11,5 @@ kind = 4
 points = 40
 order = 1
 art = ExtResource("2_art")
-part = &"drum"
-part2 = &"bass"
+clip = &"riser"
+clip2 = &"impact"

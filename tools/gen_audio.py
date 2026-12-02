@@ -4,9 +4,10 @@
 用法（在项目根目录）：python -I tools/gen_audio.py
 输出：assets/audio/clips/*.wav（Clip 的声音）、assets/audio/sfx/*.wav（界面音效）；16 位、单声道、44.1 kHz。
 
-Clip 的声音都是跟着小节走的 Loop：4 小节，和弦进行 Am–F–C–G 一小节一个。游戏里第 b 小节放的是 Loop 的第 b % 4 小节，
-所以 Clip 放在哪里都跟和弦对得上。每一小节自成一段：声音不跨过小节线（小节末尾淡到 0），任意拼接都不会爆音。
-音部只有 Drum、Bass、Lead、Chord、Pad（Arp、Vocal、FX 2026-12-02 拿掉了）。
+两种 Clip 声音：
+- 跟着小节走的 Loop（GRID）：4 小节，和弦进行 Am–F–C–G 一小节一个。游戏里第 b 小节放的是 Loop 的第 b % 4 小节，
+  所以 Clip 放在哪里都跟和弦对得上。每一小节自成一段：声音不跨过小节线（小节末尾淡到 0），任意拼接都不会爆音。
+- 一次性的（ONESHOT，效果类）：长度就是 Clip 的长度（4 小节），从 Clip 开头放起（升调、冲击）。
 
 140 BPM 时一拍 18900 个采样、一小节 75600 个，都是整数，拼接不会越拼越偏。
 以后换成真的音频素材时，只要保持同样的 BPM、调和每小节的长度。
@@ -411,6 +412,64 @@ def pad_trance(rng):
     return bars
 
 
+def arp_trance(rng):
+    """十六分琶音：和弦音往上走两个八度再下来。"""
+    bars = []
+    for b in range(4):
+        x = new_bar()
+        t = CHORDS[b]["tones"]
+        seq = [t[0], t[1], t[2], t[0] + 12, t[1] + 12, t[2] + 12, t[0] + 24, t[2] + 12]
+        seq = seq + seq[::-1]
+        for s in range(16):
+            saw_note(x, s * STEP, STEP, mtof(seq[s] + 12), 0.28, detunes=(0.0,), cutoff=1500.0, cutoff_env=3500.0,
+                     env_speed=35.0, res=1.4, decay=14.0, release=0.01)
+        delay(x, 3 * STEP, 0.25, 0.25)
+        bars.append(finish(x))
+    return bars
+
+
+# ---------------------------------------------------------------- 一次性的效果
+
+def fx_riser(rng, bars=4):
+    """升调：噪音的带通从低扫到高、越来越响，底下一个往上滑的正弦，铺满整段（4 小节）。"""
+    n = bars * BAR
+    x = new_bar(n)
+    sin, exp = math.sin, math.exp
+    low = band = 0.0
+    q = 1.0 / 3.0
+    ph = 0.0
+    for i in range(n):
+        p = i / n
+        fc = 300.0 * (8000.0 / 300.0) ** p
+        f = 2.0 * sin(math.pi * min(fc, 8500.0) / SR)
+        v = rng.uniform(-1.0, 1.0)
+        low += f * band
+        high = v - low - q * band
+        band += f * high
+        ph += TAU * (220.0 * 8.0 ** p) / SR
+        e = 0.08 + 0.92 * p ** 2.2
+        x[i] = e * (0.55 * band + 0.18 * sin(ph))
+    return [finish(x, 200)]
+
+
+def fx_impact(rng, bars=4):
+    """冲击：段落第一拍一下重的（下滑的次低音 + 噪音），尾巴拖两三秒，后面是静音。整段 4 小节长。"""
+    n = bars * BAR
+    x = new_bar(n)
+    sin, exp = math.sin, math.exp
+    ph = 0.0
+    tail = min(n, int(3.2 * SR))
+    for i in range(tail):
+        t = i / SR
+        ph += TAU * (34.0 + 40.0 * exp(-t * 8.0)) / SR
+        x[i] += 0.9 * sin(ph) * exp(-t * 1.6)
+    noise_hit(x, 0, 0.6, rng, 2.6, hp=0.6, lp=0.25, length=2.4)
+    noise_hit(x, 0, 0.25, rng, 1.0, hp=0.9, lp=0.08, length=3.0)
+    for i in range(tail):
+        x[i] = math.tanh(1.3 * x[i])
+    return [finish(x, 2000)]
+
+
 # ---------------------------------------------------------------- 界面音效
 
 def sfx_place(rng):
@@ -545,7 +604,7 @@ def sfx_goal(rng):
 
 # ---------------------------------------------------------------- 输出
 
-# 名字 → (怎么做, 响度)。Clip 按平均响度（RMS，dBFS）对齐：鼓最响，铺底最轻，几轨叠起来大致平衡；
+# 名字 → (怎么做, 响度)。Clip 按平均响度（RMS，dBFS）对齐：鼓最响，铺底、琶音最轻，几轨叠起来大致平衡；
 # 峰值不超过 PEAK_CAP。界面音效按峰值（0–1）。
 PEAK_CAP = 0.95
 CLIPS = {
@@ -560,6 +619,9 @@ CLIPS = {
     "lead_house": (lead_house, -20.0),
     "chord_house": (chord_house, -21.0),
     "pad_trance": (pad_trance, -22.0),
+    "arp_trance": (arp_trance, -22.0),
+    "fx_riser": (fx_riser, -21.0),
+    "fx_impact": (fx_impact, -15.0),
 }
 
 SFX = {

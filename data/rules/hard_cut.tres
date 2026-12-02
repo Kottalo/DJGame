@@ -9,4 +9,4 @@ title = "硬切"
 kind = 6
 points = -20
 order = 3
-part = &"pad"
+part = &"fx"

@@ -8,6 +8,6 @@ id = &"fade_out"
 title = "收尾渐出"
 kind = 14
 points = 20
-order = 9
+order = 8
 section = &"outro"
 section2 = &"drop"

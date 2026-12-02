@@ -6,8 +6,8 @@
 script = ExtResource("1_6b5so")
 id = &"build_rise"
 title = "铺垫蓄力"
-kind = 15
+kind = 10
 points = 20
 order = 4
+clip = &"riser"
 section = &"build"
-section2 = &"intro"

@@ -35,7 +35,7 @@ GitHub：私有仓库 `Kottalo/DJGame`（2026-12-02 建的），分支 `main`。
   接着让 SpriteCook 照着生成正式的图标（一次一张，先出一张定风格），再放进卡片（`NeonTile.set_icon`）。
   第 1 张 Drum 让 SpriteCook 生成了（图 `c1714b96-f0aa-40dc-8076-736f0ec9fce2`），用户比过以后**选了 Flaticon 原图**（2026-12-02）：
   原图做成白色遮罩放在 `ui/icons/parts/drum.png`，`data/parts/drum.tres` 的 `icon` 指着它，霓虹 mockup 的 Clip 卡片自动用上；署名在 `CREDITS.md`。
-  其余 4 个（Bass、Lead、Chord、Pad）用原图还是让 SpriteCook 生成，还没问定（Arp、Vocal、FX 后来拿掉了，不用再管）。
+  其余 6 个（Bass、Lead、Chord、Pad、Arp、FX）用原图还是让 SpriteCook 生成，还没问定（Vocal 后来拿掉了，不用再管）。
 - Technic（2026-12-02，选项单上用户写的）：不是图标的问题，是 Technic 的牌不好看，**换成唱片的样子，让 SpriteCook 设计**。
   第 1 张设计图 `docs/ui/concept_neon_04_technic_vinyl.png`（图 `78b25cd8-c375-4388-83fd-969a057d4bd1`，从 concept_neon_03 改的：每张 Technic 是一张黑胶唱片，
   中间发光的彩色圆标放图标，唱片压在一块圆角长条的左边、条上写名字和效果；空位是虚线圆 + 虚线长条；“RELICS”改成 TECHNIC、“CRATE”改成 CLIP），
@@ -60,10 +60,10 @@ GitHub：私有仓库 `Kottalo/DJGame`（2026-12-02 建的），分支 `main`。
   规则表拿掉了（规则以后是 Technic；现在 Technic 一排摆三条规则当示例，只是样子，算到它时那张牌亮一下；结算还是用全部规则）。
   拖着走的 Clip 带惯性（`DragPreview`：弹簧跟手、按横向速度歪、停下来回正），放下去从手上飞进格子、压扁弹回。
   还没换的：飘字、横幅、提示、结果面板、文字 tooltip 还是旧样子（`ui/theme.tres`）；整体的动感（背景跟拍子动、演奏时唱片转……）。下一步做得分的演出。
-- 音部（2026-12-02，用户：“这三个声部真得去掉，规则就换吧”）：拿掉 Arp、Vocal、FX（数据、Clip、声音都删了），剩 Drum、Bass、Lead、Chord、Pad，开局 11 张 Clip。
-  靠它们的规则换了条件：引爆（没鼓的一段之后鼓和贝斯一起进来）、过渡 / 硬切（换鼓时有没有 Pad 垫着）、铺垫蓄力（铺垫比前奏多）、
-  开场就炸（前奏有 Bass，−20）、升调落空换成高潮落空（高潮比铺垫少）、干净开场只剩 Drum、Pad；组合“氛围”改成 Chord + Lead + Pad，
-  “合唱高潮”改名“颂歌”（Drum + Bass + Lead + Pad，+150%）。Future Bass 现在没有 Clip（用户还没说要不要删）。
+- 音部（2026-12-02）：用户先说拿掉 Arp、Vocal、FX，做完以后改主意：“其实只需要去掉Vocal就行了，其它挺好的”。
+  所以只拿掉了 Vocal（数据、人声切片这张 Clip、声音都删了），剩 Drum、Bass、Lead、Chord、Pad、Arp、FX，开局 14 张 Clip。
+  要 Vocal 的组合换了：“氛围”改成 Arp + Chord + Pad，“合唱高潮”改名“颂歌”（Drum + Bass + Lead + Pad，+150%）。
+  Future Bass 现在没有 Clip（用户还没说要不要删）；“机率翻倍”的特效现在没有 Clip 带着（测试用测试的 Clip 查）。
 - 没做：商店和钱币（顶栏的钱币先显示 `Game.coins`）、关卡之间的进度、第 2 场以后的关卡、正式美术和声音。
 
 ## 这个项目的规则

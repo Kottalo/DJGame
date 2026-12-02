@@ -7,8 +7,8 @@ script = ExtResource("1_g1j31")
 id = &"ambient"
 title = "氛围"
 needs = Dictionary[StringName, int]({
+&"arp": 1,
 &"chord": 1,
-&"lead": 1,
 &"pad": 1
 })
 bonus = 100

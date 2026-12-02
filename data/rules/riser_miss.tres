@@ -4,10 +4,10 @@
 
 [resource]
 script = ExtResource("1_d2w6q")
-id = &"drop_letdown"
-title = "高潮落空"
-kind = 14
+id = &"riser_miss"
+title = "升调落空"
+kind = 8
 points = -30
-order = 7
-section = &"drop"
-section2 = &"build"
+order = 5
+part = &"drum"
+clip = &"riser"

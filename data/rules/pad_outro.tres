@@ -8,6 +8,6 @@ id = &"pad_outro"
 title = "铺底收尾"
 kind = 11
 points = 15
-order = 8
+order = 7
 part = &"pad"
 section = &"outro"
