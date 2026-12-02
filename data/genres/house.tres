@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="GenreData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/genre_data.gd" id="1_5w2xl"]
+
+[resource]
+script = ExtResource("1_5w2xl")
+id = &"house"
+title = "House"
+color = Color(1, 0.75, 0.45, 1)

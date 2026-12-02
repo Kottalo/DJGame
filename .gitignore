@@ -1,0 +1,15 @@
+# Godot 缓存
+.godot/
+
+# 自查截图、录屏（可重新生成）
+/shots/
+
+# 导出的游戏
+/build/
+
+# 临时文件
+*.tmp
+__pycache__/
+
+# 游戏里按 Ctrl+F 存的反馈和截图（以后加反馈工具时用）
+/feedback/

@@ -1,0 +1,121 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://screens/kit/result_panel.gd" id="1"]
+[ext_resource type="PackedScene" path="res://screens/kit/result_line.tscn" id="2"]
+
+[sub_resource type="Gradient" id="rule_gradient"]
+offsets = PackedFloat32Array(0, 0.5, 1)
+colors = PackedColorArray(0.224, 0.835, 1, 0, 0.224, 0.835, 1, 0.7, 0.224, 0.835, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="rule_texture"]
+gradient = SubResource("rule_gradient")
+width = 256
+height = 2
+
+[node name="ResultPanel" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1")
+line_scene = ExtResource("2")
+
+[node name="Dim" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.02, 0.025, 0.035, 0.72)
+
+[node name="Center" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Card" type="PanelContainer" parent="Center"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(600, 0)
+layout_mode = 2
+theme_type_variation = &"ResultCard"
+
+[node name="Col" type="VBoxContainer" parent="Center/Card"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="Title" type="Label" parent="Center/Card/Col"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"ResultTitle"
+text = "过关！"
+horizontal_alignment = 1
+
+[node name="Sub" type="Label" parent="Center/Card/Col"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"DimLabel"
+text = "第 1 场 · 地下室"
+horizontal_alignment = 1
+
+[node name="Total" type="Label" parent="Center/Card/Col"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"ResultTotal"
+text = "0"
+horizontal_alignment = 1
+
+[node name="Target" type="Label" parent="Center/Card/Col"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"DimLabel"
+text = "目标 250 · 多了 62"
+horizontal_alignment = 1
+
+[node name="Rule" type="TextureRect" parent="Center/Card/Col"]
+custom_minimum_size = Vector2(0, 2)
+layout_mode = 2
+mouse_filter = 2
+texture = SubResource("rule_texture")
+expand_mode = 1
+
+[node name="Lines" type="VBoxContainer" parent="Center/Card/Col"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="Gap" type="Control" parent="Center/Card/Col"]
+custom_minimum_size = Vector2(0, 10)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Buttons" type="HBoxContainer" parent="Center/Card/Col"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 16
+alignment = 1
+
+[node name="Back" type="Button" parent="Center/Card/Col/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(190, 48)
+layout_mode = 2
+focus_mode = 0
+mouse_default_cursor_shape = 2
+text = "回去改编排"
+
+[node name="Fresh" type="Button" parent="Center/Card/Col/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(190, 48)
+layout_mode = 2
+focus_mode = 0
+mouse_default_cursor_shape = 2
+text = "清空重来"

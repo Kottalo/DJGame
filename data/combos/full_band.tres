@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ComboData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/combo_data.gd" id="1_xsw80"]
+
+[resource]
+script = ExtResource("1_xsw80")
+id = &"full_band"
+title = "全编制"
+needs = Dictionary[StringName, int]({
+&"bass": 1,
+&"chord": 1,
+&"drum": 1,
+&"lead": 1
+})
+bonus = 150
+order = 5

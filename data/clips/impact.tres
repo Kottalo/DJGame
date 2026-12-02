@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ClipData" format=3]
+
+[ext_resource type="AudioStream" path="res://assets/audio/clips/fx_impact.wav" id="1_hh6qt"]
+[ext_resource type="Script" path="res://scripts/data/clip_data.gd" id="2_qixe1"]
+
+[resource]
+script = ExtResource("2_qixe1")
+id = &"impact"
+title = "冲击"
+part = &"fx"
+genre = &"dubstep"
+value = 2
+effect = 9
+amount = 8.0
+audio = ExtResource("1_hh6qt")
+oneshot = true
+price = 4

@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ClipData" format=3]
+
+[ext_resource type="AudioStream" path="res://assets/audio/clips/pad_trance.wav" id="1_8mo0v"]
+[ext_resource type="Script" path="res://scripts/data/clip_data.gd" id="2_r4bi7"]
+
+[resource]
+script = ExtResource("2_r4bi7")
+id = &"warm_pad"
+title = "暖铺底"
+part = &"pad"
+genre = &"trance"
+bars = 8
+effect = 6
+amount = 1.0
+audio = ExtResource("1_8mo0v")
+price = 6

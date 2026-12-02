@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ComboData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/combo_data.gd" id="1_glpm0"]
+
+[resource]
+script = ExtResource("1_glpm0")
+id = &"harmony"
+title = "和声"
+needs = Dictionary[StringName, int]({
+&"chord": 1,
+&"pad": 1
+})
+bonus = 40
+order = 2

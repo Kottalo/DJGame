@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="PartData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/part_data.gd" id="1_wy5yn"]
+
+[resource]
+script = ExtResource("1_wy5yn")
+id = &"vocal"
+title = "Vocal"
+subtitle = "人声"
+color = Color(0.353, 0.663, 1, 1)
+order = 6

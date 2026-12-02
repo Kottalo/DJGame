@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ClipData" format=3]
+
+[ext_resource type="AudioStream" path="res://assets/audio/clips/lead_house.wav" id="1_t2sx8"]
+[ext_resource type="Script" path="res://scripts/data/clip_data.gd" id="2_kt4ce"]
+
+[resource]
+script = ExtResource("2_kt4ce")
+id = &"pluck"
+title = "拨弦"
+part = &"lead"
+genre = &"house"
+value = 4
+audio = ExtResource("1_t2sx8")
+price = 4

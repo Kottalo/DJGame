@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ComboData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/combo_data.gd" id="1_g1j31"]
+
+[resource]
+script = ExtResource("1_g1j31")
+id = &"ambient"
+title = "氛围"
+needs = Dictionary[StringName, int]({
+&"arp": 1,
+&"pad": 1,
+&"vocal": 1
+})
+bonus = 100
+order = 4

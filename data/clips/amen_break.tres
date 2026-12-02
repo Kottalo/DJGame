@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ClipData" format=3]
+
+[ext_resource type="AudioStream" path="res://assets/audio/clips/drum_dnb.wav" id="1_6vely"]
+[ext_resource type="Script" path="res://scripts/data/clip_data.gd" id="2_fa51q"]
+
+[resource]
+script = ExtResource("2_fa51q")
+id = &"amen_break"
+title = "阿门碎拍"
+part = &"drum"
+genre = &"dnb"
+bars = 2
+value = 2
+effect = 3
+amount = 3.0
+effect_part = &"bass"
+audio = ExtResource("1_6vely")
+price = 6

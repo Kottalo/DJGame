@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="PartData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/part_data.gd" id="1_hx6qn"]
+
+[resource]
+script = ExtResource("1_hx6qn")
+id = &"pad"
+title = "Pad"
+subtitle = "铺底"
+color = Color(0.243, 0.776, 0.788, 1)
+order = 4

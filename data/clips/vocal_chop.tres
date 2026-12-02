@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ClipData" format=3]
+
+[ext_resource type="AudioStream" path="res://assets/audio/clips/vocal_futurebass.wav" id="1_xtv4m"]
+[ext_resource type="Script" path="res://scripts/data/clip_data.gd" id="2_5rypn"]
+
+[resource]
+script = ExtResource("2_5rypn")
+id = &"vocal_chop"
+title = "人声切片"
+part = &"vocal"
+genre = &"future_bass"
+value = 3
+effect = 7
+amount = 2.0
+chance = 0.33
+audio = ExtResource("1_xtv4m")
+price = 6

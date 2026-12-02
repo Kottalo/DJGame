@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ClipData" format=3]
+
+[ext_resource type="AudioStream" path="res://assets/audio/clips/drum_dubstep.wav" id="1_r1m43"]
+[ext_resource type="Script" path="res://scripts/data/clip_data.gd" id="2_lp6xo"]
+
+[resource]
+script = ExtResource("2_lp6xo")
+id = &"halftime"
+title = "半拍鼓"
+part = &"drum"
+genre = &"dubstep"
+bars = 2
+value = 3
+audio = ExtResource("1_r1m43")
+price = 5

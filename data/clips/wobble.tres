@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ClipData" format=3]
+
+[ext_resource type="AudioStream" path="res://assets/audio/clips/bass_dubstep.wav" id="1_0clfd"]
+[ext_resource type="Script" path="res://scripts/data/clip_data.gd" id="2_jdyme"]
+
+[resource]
+script = ExtResource("2_jdyme")
+id = &"wobble"
+title = "摇摆贝斯"
+part = &"bass"
+genre = &"dubstep"
+bars = 2
+value = 3
+effect = 4
+amount = 4.0
+audio = ExtResource("1_0clfd")
+price = 6

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ComboData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/combo_data.gd" id="1_sct3c"]
+
+[resource]
+script = ExtResource("1_sct3c")
+id = &"hook"
+title = "旋律"
+needs = Dictionary[StringName, int]({
+&"chord": 1,
+&"lead": 1
+})
+bonus = 60
+order = 3

@@ -1,0 +1,40 @@
+# DJGame（暂名）
+
+Godot 4.7 项目。DJ 编排游戏：玩家把 Clip 摆进 Tracklist，按演奏，随着进度一小节一小节结算。结算的手感参考 Luck Be A Landlord（只借它“摆好一起结算、互相加成”的机制，不照搬它的内容和样子），放在音乐的语境里。
+
+**这份文件只放规则和索引。** 设计（暂定）在 `docs/design.md`；各文件开头的注释写着它做什么、怎么用。全局规则在用户的全局 CLAUDE.md，这里不重复。
+
+GitHub：私有仓库 `Kottalo/DJGame`（2026-12-02 建的），分支 `main`。提交身份只设在这个仓库里（GitHub noreply 邮箱，和 CapitalHero 一样）。
+
+## 用户的原始需求（2026-12-02）
+- Clip 分音部（Lead、Bass、Chord、Drum 等，其余的让我补）和风格（Trance、Dubstep、DnB 等）；长度 1、2、4、8 小节。
+- 像 FL Studio 的 Tracklist 那样摆 Clip，摆好开始演奏，演奏时随进度结算。
+- 结算参考 Luck Be A Landlord：同一小段里凑出特定组合（比如 Lead 1 + Bass 1 + Drum 2）有加成。
+- 关卡给一个 Tracklist 容器，有的段落指定要用某种 Lead / Drum：达成有加成，没达成有 debuff。
+- 用钱币买新 Clip。
+
+## 现在做到哪
+- 第 1 步（2026-12-02）：核心循环的可玩 mockup，就是编排画面 `screens/studio.tscn`（F5）。还没定的规则在 Ctrl+D 调试面板里切。还没给用户试，等用户反馈。
+- 没做：商店和钱币、关卡之间的进度、第 2 场以后的关卡、正式美术和声音。
+
+## 这个项目的规则
+- 数值都在 `data/` 的 `.tres` 里（音部、风格、组合、Clip、关卡、开局唱片箱），改数值改那里，不写在代码里。定目标分前用 `tools/level_sim.gd` 估分。
+- 分数在按下演奏时用 `Scorer.evaluate` 一次算好（带种子，机率类特效也定了），画面只是跟着进度放出来，所以画面上的分和结算一定对得上（自测查这一点）。改结算只改 `scripts/core/scorer.gd`。
+- 演奏的时钟 `GigClock` 跟着音频走（播放位置 + 混音延迟），不跟帧数；无头运行没有声音时退回按帧计时。
+- 声音是占位：`tools/gen_audio.py` 合成，140 BPM、A 小调，一小节 75600 个采样。换成真素材时保持同样的 BPM、调和小节长度（`Mixdown` 按小节拼字节）。
+- 调试工具只在 debug 版里有（`debug/`，Game 载入）。命令行加 `-- --as-release` 模拟 release。
+
+## 命令（在项目根目录；GODOT 见全局 CLAUDE.md）
+- 规则测试：`GODOT --headless --path . res://tests/test_runner.tscn`
+- 编排画面自测（拖放、布局、演奏、调试面板、tooltip）：`GODOT --headless --path . res://screens/studio.tscn -- --check`
+- 所有脚本编一遍：`GODOT --headless --path . -s res://tools/parse_scripts.gd`
+- 估一场的分数范围：`GODOT --headless --path . -s res://tools/level_sim.gd -- level_01 [one_use|reuse]`
+- 重新生成占位声音：`python -I tools/gen_audio.py`
+
+## 文件索引
+- `scripts/data/`：数据类（`ClipData` 和它的特效、`ComboData`、`SectionData`、`LevelData`、`Catalog` 按 id 找音部 / 风格）。
+- `scripts/core/`：`game.gd`（自动加载 Game：数据、规则开关、音效、tooltip 层）、`arrangement.gd`（编排：放、挪、拿掉）、`scorer.gd`（结算）、`mixdown.gd`（拼声音）、`waveform.gd`（波形）。
+- `screens/studio.tscn` + `studio.gd`：编排画面。`screens/studio/`：格子、小节尺、唱片箱、`GigClock`。
+- `screens/kit/`：小场景（卡片、轨道上的 Clip、段落、轨道头、每小节的格子、组合行、飘字、结果面板、tooltip）和小工具（`Fx`、`KitScroll`、`FitPlate`）。
+- `ui/theme.tres`：所有样式；`ui/tip_layer`：tooltip 层。
+- `debug/`：调试工具、调试面板（Ctrl+D）、`checks/`（画面自测）。`tests/`：规则测试。`tools/`：上面的命令。

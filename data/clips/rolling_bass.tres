@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ClipData" format=3]
+
+[ext_resource type="AudioStream" path="res://assets/audio/clips/bass_trance.wav" id="1_40cmp"]
+[ext_resource type="Script" path="res://scripts/data/clip_data.gd" id="2_0ftss"]
+
+[resource]
+script = ExtResource("2_0ftss")
+id = &"rolling_bass"
+title = "滚动贝斯"
+part = &"bass"
+genre = &"trance"
+bars = 4
+value = 2
+audio = ExtResource("1_40cmp")
+price = 4

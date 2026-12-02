@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ComboData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/combo_data.gd" id="1_80cib"]
+
+[resource]
+script = ExtResource("1_80cib")
+id = &"double_drums"
+title = "双鼓"
+needs = Dictionary[StringName, int]({
+&"drum": 2
+})
+bonus = 40
+order = 1

@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ComboData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/combo_data.gd" id="1_f8x0c"]
+
+[resource]
+script = ExtResource("1_f8x0c")
+id = &"anthem"
+title = "合唱高潮"
+needs = Dictionary[StringName, int]({
+&"bass": 1,
+&"chord": 1,
+&"drum": 1,
+&"lead": 1,
+&"vocal": 1
+})
+bonus = 250
+order = 7

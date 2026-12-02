@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="GenreData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/genre_data.gd" id="1_bhx00"]
+
+[resource]
+script = ExtResource("1_bhx00")
+id = &"dnb"
+title = "DnB"
+color = Color(1, 0.58, 0.55, 1)
+order = 4

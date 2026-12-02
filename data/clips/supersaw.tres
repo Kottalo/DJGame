@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ClipData" format=3]
+
+[ext_resource type="AudioStream" path="res://assets/audio/clips/lead_trance.wav" id="1_t3ndf"]
+[ext_resource type="Script" path="res://scripts/data/clip_data.gd" id="2_ihg5i"]
+
+[resource]
+script = ExtResource("2_ihg5i")
+id = &"supersaw"
+title = "超锯齿"
+part = &"lead"
+genre = &"trance"
+bars = 4
+value = 2
+effect = 5
+amount = 2.0
+effect_section = &"drop"
+audio = ExtResource("1_t3ndf")
+price = 7

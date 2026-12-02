@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ClipData" format=3]
+
+[ext_resource type="AudioStream" path="res://assets/audio/clips/chord_house.wav" id="1_od8t6"]
+[ext_resource type="Script" path="res://scripts/data/clip_data.gd" id="2_6giuv"]
+
+[resource]
+script = ExtResource("2_6giuv")
+id = &"stabs"
+title = "和弦切音"
+part = &"chord"
+genre = &"house"
+bars = 2
+value = 3
+audio = ExtResource("1_od8t6")
+price = 4

@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://screens/kit/float_plate.gd" id="1"]
+
+[node name="FloatPlate" type="PanelContainer"]
+offset_right = 40.0
+offset_bottom = 24.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_type_variation = &"FloatPlate"
+script = ExtResource("1")
+keep = 1
+
+[node name="Text" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"PlateText"
+text = "+3"
+horizontal_alignment = 1
+vertical_alignment = 1

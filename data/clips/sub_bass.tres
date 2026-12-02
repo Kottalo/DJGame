@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ClipData" format=3]
+
+[ext_resource type="AudioStream" path="res://assets/audio/clips/bass_techno.wav" id="1_a406n"]
+[ext_resource type="Script" path="res://scripts/data/clip_data.gd" id="2_6ib12"]
+
+[resource]
+script = ExtResource("2_6ib12")
+id = &"sub_bass"
+title = "次低音"
+part = &"bass"
+genre = &"techno"
+bars = 8
+effect = 1
+amount = 1.0
+effect_part = &"drum"
+audio = ExtResource("1_a406n")
+price = 5

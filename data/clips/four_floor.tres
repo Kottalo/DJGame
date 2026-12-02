@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ClipData" format=3]
+
+[ext_resource type="AudioStream" path="res://assets/audio/clips/drum_house.wav" id="1_fn5f6"]
+[ext_resource type="Script" path="res://scripts/data/clip_data.gd" id="2_itavm"]
+
+[resource]
+script = ExtResource("2_itavm")
+id = &"four_floor"
+title = "四踩鼓"
+part = &"drum"
+genre = &"house"
+bars = 4
+value = 2
+audio = ExtResource("1_fn5f6")
+price = 4

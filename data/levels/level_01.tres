@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="LevelData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/level_data.gd" id="1_r1f35"]
+[ext_resource type="Script" path="res://scripts/data/section_data.gd" id="2_55y67"]
+
+[sub_resource type="Resource" id="Resource_6jrhh"]
+script = ExtResource("2_55y67")
+
+[sub_resource type="Resource" id="Resource_edcfl"]
+script = ExtResource("2_55y67")
+kind = "build"
+start = 4
+need_part = &"lead"
+need_genre = &"trance"
+
+[sub_resource type="Resource" id="Resource_vjtlv"]
+script = ExtResource("2_55y67")
+kind = "drop"
+start = 8
+need_part = &"drum"
+need_genre = &"dnb"
+
+[sub_resource type="Resource" id="Resource_y1woe"]
+script = ExtResource("2_55y67")
+kind = "outro"
+start = 12
+
+[resource]
+script = ExtResource("1_r1f35")
+id = &"level_01"
+title = "第 1 场"
+venue = "地下室"
+target = 250
+sections = Array[ExtResource("2_55y67")]([SubResource("Resource_6jrhh"), SubResource("Resource_edcfl"), SubResource("Resource_vjtlv"), SubResource("Resource_y1woe")])

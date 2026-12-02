@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="PartData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/part_data.gd" id="1_ptw64"]
+
+[resource]
+script = ExtResource("1_ptw64")
+id = &"bass"
+title = "Bass"
+subtitle = "贝斯"
+color = Color(0.549, 0.424, 1, 1)
+order = 1
