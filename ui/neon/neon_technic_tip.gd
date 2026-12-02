@@ -21,6 +21,12 @@ func show_technic(title: String, text: String, points: String, color: Color, tag
 	pointer.tint = color
 
 
+## 箭头尖到这块 tooltip 的边上还空着多少（四边的 margin 一样）。tooltip 层按这个往牌那边挪，让箭头尖正好碰到牌的边。
+func tip_overhang() -> float:
+	var pointer: Control = %Pointer
+	return get_theme_constant(&"margin_top") - pointer.reach()
+
+
 ## tooltip 层摆好以后叫：side 是 tooltip 在牌的哪边（TipLayer.Side），along 是牌的中间在 tooltip 上的位置（沿那条边，tooltip 自己的坐标）。
 func set_side(side: int, along: float) -> void:
 	var pointer: Control = %Pointer

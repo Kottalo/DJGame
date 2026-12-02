@@ -9,7 +9,7 @@ size_flags_vertical = 0
 mouse_default_cursor_shape = 6
 script = ExtResource("2")
 
-[node name="Mask" type="Panel" parent="Body" index="3"]
+[node name="Mask" type="Panel" parent="Body" index="4"]
 unique_name_in_owner = true
 visible = false
 layout_mode = 1
@@ -33,7 +33,7 @@ text = "已放上"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Listen" type="PanelContainer" parent="Body" index="4"]
+[node name="Listen" type="PanelContainer" parent="Body" index="5"]
 unique_name_in_owner = true
 visible = false
 layout_mode = 1

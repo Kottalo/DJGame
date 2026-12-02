@@ -64,6 +64,12 @@ GitHub：私有仓库 `Kottalo/DJGame`（2026-12-02 建的），分支 `main`。
   所以只拿掉了 Vocal（数据、人声切片这张 Clip、声音都删了），剩 Drum、Bass、Lead、Chord、Pad、Arp、FX，开局 14 张 Clip。
   要 Vocal 的组合换了：“氛围”改成 Arp + Chord + Pad，“合唱高潮”改名“颂歌”（Drum + Bass + Lead + Pad，+150%）。
   Future Bass 现在没有 Clip（用户还没说要不要删）；“机率翻倍”的特效现在没有 Clip 带着（测试用测试的 Clip 查）。
+- 叠的特例（2026-12-02，用户：“两种声部叠在一起肯定要扣分，但指定的几个可以特例，要确保叠在一起是好听的”）：`ClipData.stacks_with`，
+  现在只有次低音 + 滚动贝斯（一个压低八度长音、一个在上面走十六分反拍）。
+- 操作手感（2026-12-02，用户：“hover的时候这样移上来是个很糟糕的做法，也缺乏创意”“被容器截断了”“Tooltip的指标并没有衔接好”
+  “ScrollContainer为什么不会按Mouse Middle Button来滚动”）：卡片悬停不再抬起来，改成一道斜光扫过（`ui/neon/neon_sheen.gdshader`）
+  + 跟着 140 BPM 的拍子弹（光闪一下、图标弹一下）；Clip 栏的滚动框往外放大、里面垫一层边距，光不被裁；tooltip 的箭头尖正好碰到牌；
+  所有滚动框都能按住中键拖着滚，松手带惯性（`DragScroll`）。
 - 没做：商店和钱币（顶栏的钱币先显示 `Game.coins`）、关卡之间的进度、第 2 场以后的关卡、正式美术和声音。
 
 ## 这个项目的规则
@@ -71,7 +77,10 @@ GitHub：私有仓库 `Kottalo/DJGame`（2026-12-02 建的），分支 `main`。
   画面上的字、新写的代码和文档都用这两个名字。旧代码里还有 crate（`Game.crate`、`CrateData`、`crate_panel.gd`、`%Crate`），画面上的字已经改了，代码以后改。
 - Clip 卡片是圆角、平涂（一整块提亮的音部色；用户定的，2026-12-02）。面板的角（切角 / 圆角 / 直角）还没定，在霓虹 mockup 的 Ctrl+D 里切（游戏里用主题的切角）。
 - tooltip 一律圆角，不要切角（用户原话：“tooltip就圆角，别再弄那个钝角了，难看死了”，2026-12-02）。SpriteCook 的设计图里是切角的，照着做时也改圆角。
-  Technic 的长条两头是半圆。
+  Technic 的长条两头是半圆。贴在控件旁边的 tooltip，箭头尖要正好碰到那个控件（`NeonTechnicTip.tip_overhang`，TipLayer 按它挪）。
+- 卡片悬停不抬起来、不挪位置（用户说抬起来“很糟糕，也缺乏创意”）：用光（扫光、跟拍子闪）表现。
+- 能滚的框（ScrollContainer）都能按住鼠标中键拖着滚、松手带惯性：`DragScroll`（Game 里的节点）自动管，不用每个框自己写。
+  滚动框里放着会发光的卡片时，框要留出光的位置（框往外放大、里面垫一层 MarginContainer），不让光被裁掉。
 - Technic 唱片上的图（用户定的，2026-12-02）：**潮流漫画风、很粗的统一黑色轮廓线**（像贴纸），平涂大色块（荧光绿、粉、青、黄、深蓝底），
   少量网点和粗速度线，不要细碎的草稿线和小碎点，缩小了也认得出主体；不要字。
   **让 SpriteCook 出方形、铺满整张（主体在正中间），不要自己画圆框或唱片的圈**：圆形由我们的 shader 裁（用户原话：“以后让Cook生成方形的就行了，
@@ -97,7 +106,7 @@ GitHub：私有仓库 `Kottalo/DJGame`（2026-12-02 建的），分支 `main`。
 
 ## 命令（在项目根目录；GODOT 见全局 CLAUDE.md）
 - 规则测试：`GODOT --headless --path . res://tests/test_runner.tscn`
-- 编排画面自测（布局对齐、拖放和惯性、演奏、调试面板、tooltip）：`GODOT --headless --path . res://screens/studio.tscn -- --check`
+- 编排画面自测（布局对齐、拖放和惯性、演奏、调试面板、tooltip 的箭头、悬停、中键拖着滚）：`GODOT --headless --path . res://screens/studio.tscn -- --check`
 - 霓虹 mockup 自测（布局、对齐、Clip 栏滚动、NeonStyleBox、旋钮、调试面板）：`GODOT --headless --path . res://mockups/neon_studio.tscn -- --check`
 - 不弹窗截图（Godot 开在一个看不见的 Windows 桌面上，真的渲染；用户的屏幕上什么都不出现，不抢焦点、不出声）：
   `python -I tools/offscreen.py GODOT -- --path . res://screens/studio.tscn -- --shot shots/名字.png`
@@ -125,6 +134,7 @@ GitHub：私有仓库 `Kottalo/DJGame`（2026-12-02 建的），分支 `main`。
   Technic `neon_technic`（`NeonTechnic`，唱片：`neon_vinyl.gdshader`）和它的 tooltip `neon_technic_tip`（Clip 的 tooltip 也用它）、横着滚的框 `neon_hscroll`；
   mockup 才用的段头、轨道头、段得分（`neon_section_head` 等）。
 - `ui/theme.tres`：旧样式（飘字、横幅、结果面板、文字 tooltip、调试面板还在用）；`ui/tip_layer`：tooltip 层（跟着鼠标的，和固定贴在控件旁边的）；
+  `ui/drag_scroll.gd`：鼠标中键拖着滚（`DragScroll`，管所有 ScrollContainer）；`ui/neon/neon_sheen.gdshader`：卡片悬停的扫光；
   `ui/icons/`：定下来的图标（白色遮罩）；`ui/technic_art/`：Technic 唱片上的图（方形，shader 裁圆；`RuleData.art` 指着它）。`CREDITS.md`：别人的素材的署名。
 - `mockups/`：还没接进游戏的 mockup。`neon_studio.tscn` + `.gd`：霓虹 UI 的样子和旋钮（它自己的调试面板 `mockups/neon/neon_debug_panel`：
   场景有 `debug_panel_scene()` 时 `debug_overlay` 换成它）。

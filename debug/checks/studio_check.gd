@@ -52,6 +52,7 @@ func run(scene: Node) -> void:
 	await _check_stop_and_fresh()
 	await _check_debug_panel()
 	await _check_tooltip()
+	await _check_clip_bar_feel()
 	Game.set_speed(1.0)
 	summary("编排画面")
 
@@ -681,17 +682,23 @@ func _check_tooltip() -> void:
 		var tip: NeonTechnicTip = _tip_content(frame)
 		ok(frame.visible and tip != null and (tip.get_node("%TipName") as Label).text == p.clip.title,
 			"鼠标停在轨道上的 Clip 上：贴在旁边的 tooltip 写着「%s」" % ((tip.get_node("%TipName") as Label).text if tip else "-"))
-		ok(_tip.anchored() and not frame.get_global_rect().intersects(view.get_global_rect()), "tooltip 贴在卡片旁边，不盖住卡片")
+		if tip:
+			_check_pointer(tip, view.get_global_rect(), "轨道上的 Clip")
 		await _check_layout_of(frame, "Clip 的 tooltip")
 	var card: ClipCard = s.card_at(0)
 	await _show_card(card)
 	await _rest_on(card.get_global_rect().get_center())
 	ok(frame.visible and _tip.side() == TipLayer.Side.TOP, "鼠标停在 Clip 栏的卡片上：tooltip 贴在卡片上面")
+	var ctip: NeonTechnicTip = _tip_content(frame)
+	if ctip:
+		_check_pointer(ctip, card.get_global_rect(), "Clip 栏的卡片")
 	await _check_layout_of(frame, "Clip 栏卡片的 tooltip")
 	var technic: NeonTechnic = s.technic(&"detonate")
 	await _rest_on(technic.get_global_rect().get_center())
 	var ttip: NeonTechnicTip = _tip_content(frame)
 	ok(frame.visible and ttip != null and (ttip.get_node("%TipName") as Label).text == technic.title, "鼠标停在 Technic 上：tooltip 写着「%s」" % technic.title)
+	if ttip:
+		_check_pointer(ttip, technic.get_global_rect(), "Technic")
 	await _check_layout_of(frame, "Technic 的 tooltip")
 	var head: SectionHead = s.section_head(1)
 	await _rest_on(head.get_global_rect().get_center())
@@ -699,6 +706,78 @@ func _check_tooltip() -> void:
 	_move(Vector2(960, 1075))
 	await _frames(3)
 	ok(not frame.visible, "鼠标移开：tooltip 收起")
+
+
+## tooltip 的箭头尖正好碰到牌（压进去不超过 2 像素、离开不超过 0.5 像素），框本身不盖住牌。
+func _check_pointer(tip: NeonTechnicTip, anchor: Rect2, what: String) -> void:
+	var body: Rect2 = (tip.get_node("%Body") as Control).get_global_rect()
+	var reach: float = (tip.get_node("%Pointer") as Control).reach()
+	var gap: float
+	match _tip.side():
+		TipLayer.Side.TOP:
+			gap = anchor.position.y - (body.end.y + reach)
+		TipLayer.Side.BOTTOM:
+			gap = (body.position.y - reach) - anchor.end.y
+		TipLayer.Side.RIGHT:
+			gap = (body.position.x - reach) - anchor.end.x
+		_:
+			gap = anchor.position.x - (body.end.x + reach)
+	ok(gap <= 0.5 and gap >= -2.0, "%s的 tooltip：箭头尖碰到牌（差 %.1f 像素）" % [what, gap])
+	ok(not body.intersects(anchor), "%s的 tooltip：框不盖住牌" % what)
+
+
+## Clip 栏：悬停不抬起来（扫光、跟着拍子弹），光不被滚动框裁掉，鼠标中键拖着滚（松手带惯性滑一段）。
+func _check_clip_bar_feel() -> void:
+	print("[自测] Clip 栏：悬停、光不被裁、中键拖着滚")
+	var scroll: ScrollContainer = s.get_node("%Scroll")
+	scroll.scroll_horizontal = 0
+	await _frames(3)
+	var card: ClipCard = s.card_at(1)
+	var room: Rect2 = scroll.get_global_rect()
+	var lit: Rect2 = card.get_global_rect().grow(card.glow_box().glow_size * 0.8)
+	ok(room.position.y <= lit.position.y and room.end.y >= lit.end.y,
+		"卡片上下的光在滚动框里，不被裁掉（框 %s，卡片带光 %s）" % [room, lit])
+	var rest: Vector2 = card.body().global_position
+	_move(card.get_global_rect().get_center())
+	await _frames(2)
+	await _wait(0.15)
+	var sweep: float = card.sweep_at()
+	ok(card.hovered() and sweep > -0.4 and sweep < 1.4, "停上去：一道斜光扫过去（扫到 %.2f）" % sweep)
+	await _wait(1.0)
+	ok(card.body().global_position.is_equal_approx(rest), "停上去：卡片不动、不抬起来")
+	ok(card.hover_beats() >= 2, "停着：跟着 140 BPM 的拍子弹了 %d 下" % card.hover_beats())
+	_move(Vector2(960, 1075))
+	await _wait(0.3)
+	ok(not card.hovered() and (card.get_node("%Icon") as Control).scale.is_equal_approx(Vector2.ONE), "移开：停下，图标回到原来大小")
+	# 中键拖着滚
+	var drag: DragScroll = Game.get_node("DragScroll")
+	var at: Vector2 = s.card_at(0).get_global_rect().get_center()
+	_move(at)
+	await _frames(2)
+	_button(at, MOUSE_BUTTON_MIDDLE, true)
+	ok(drag.dragging() == scroll, "中键按在 Clip 栏上：抓住 Clip 栏")
+	for i: int in 6:
+		at += Vector2(-50, 7)
+		_move(at, MOUSE_BUTTON_MASK_MIDDLE)
+		await _frames(1)
+	ok(absi(scroll.scroll_horizontal - 300) <= 2, "往左拖 300（顺带往下 42）：内容跟着手横着走（滚到 %d）" % scroll.scroll_horizontal)
+	_button(at, MOUSE_BUTTON_MIDDLE, false)
+	ok(drag.dragging() == null and drag.coasting() == scroll, "松手：带着速度再滑一段")
+	await _until(func() -> bool: return drag.coasting() == null, 4.0)
+	ok(drag.coasting() == null and scroll.scroll_horizontal > 300, "滑一段停下来（停在 %d）" % scroll.scroll_horizontal)
+	var stopped: int = scroll.scroll_horizontal
+	_button(at, MOUSE_BUTTON_MIDDLE, true)
+	_button(at, MOUSE_BUTTON_MIDDLE, false)
+	await _frames(3)
+	ok(scroll.scroll_horizontal == stopped, "中键点一下不拖：不动")
+	var outside: Vector2 = s.get_node("%Board").get_global_rect().get_center()
+	_move(outside)
+	await _frames(2)
+	_button(outside, MOUSE_BUTTON_MIDDLE, true)
+	ok(drag.dragging() == null, "中键按在不能滚的地方：什么都不抓")
+	_button(outside, MOUSE_BUTTON_MIDDLE, false)
+	scroll.scroll_horizontal = 0
+	await _frames(2)
 
 
 func _tip_content(frame: Control) -> NeonTechnicTip:

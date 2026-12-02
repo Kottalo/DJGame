@@ -9,7 +9,7 @@ extends "res://debug/checks/check_base.gd"
 ##   空位是唱片样子的；tooltip 固定贴在牌下面、不跟鼠标、内容对得上，靠边时换方向 / 挪回屏幕；
 ## - NeonStyleBox：画出来的网格对得上（点、颜色一样多，序号不越界），光不超出 glow_size，光是越往外淡得越慢的曲线（不是线性）；
 ## - Clip 卡片：圆角，颜色按音部算（NeonLook.paint），亮的底配深色字，同音部的卡片共用一份 StyleBox；
-## - 悬停：卡片抬起来，移开放下；
+## - 悬停：卡片不抬起来，光亮起来，移开淡回去；
 ## - 会变的字（分数、段得分）宽度固定，换字旁边不动；
 ## - 旋钮：发光、Clip 卡片（渐变 / 平涂 / 深色）、面板的角、背景每一档都改到主题的 StyleBox / 材质上，切回来回到原来的值；
 ##   面板的角怎么切，Clip 卡片和 Tracklist 的空格都还是圆角；
@@ -180,10 +180,14 @@ func _check_technic_tip() -> void:
 	if not shown:
 		return
 	var box: Rect2 = frame.get_global_rect()
-	ok(tips.side() == 0 and box.position.y >= rect.end.y and absf(box.get_center().x - rect.get_center().x) < 1.5,
-		"贴在牌下面、对齐牌的中间（框 %s，牌 %s）" % [box, rect])
-	ok(Rect2(Vector2.ZERO, Vector2(1920, 1080)).encloses(box), "tooltip 在屏幕里")
 	var tip: Node = frame.get_child(0)
+	var body: Rect2 = (tip.get_node("%Body") as Control).get_global_rect()
+	# 箭头尖碰到牌的下边（压进去不超过 2、离开不超过 0.5），框本身在牌下面。
+	var gap: float = (body.position.y - (tip.get_node("%Pointer") as Control).reach()) - rect.end.y
+	ok(tips.side() == 0 and body.position.y >= rect.end.y and gap <= 0.5 and gap >= -2.0
+		and absf(box.get_center().x - rect.get_center().x) < 1.5,
+		"贴在牌下面、对齐牌的中间，箭头尖碰到牌（差 %.1f；框 %s，牌 %s）" % [gap, body, rect])
+	ok(Rect2(Vector2.ZERO, Vector2(1920, 1080)).encloses(box), "tooltip 在屏幕里")
 	ok((tip.get_node("%TipName") as Label).text == card.title and (tip.get_node("%TipPoints") as Label).text == card.points,
 		"tooltip 写的是这张牌的名字、说明和分数")
 	await _hover(rect.get_center() + Vector2(-30, 4))
@@ -294,12 +298,14 @@ func _check_hover() -> void:
 		if c is NeonTile:
 			tile = c
 			break
+	var rest: Vector2 = tile.body().global_position
 	await _hover(tile.get_global_rect().get_center())
-	await _wait(0.25)
-	ok(tile.hovered() and (tile.get_node("%Glow") as CanvasItem).modulate.a > 0.95, "鼠标停在格子里的卡片上：抬起来，光亮起来")
+	await _wait(0.2)
+	ok(tile.hovered() and (tile.get_node("%Glow") as CanvasItem).modulate.a > 0.95 and tile.body().global_position.is_equal_approx(rest),
+		"鼠标停在格子里的卡片上：光亮起来，卡片不动（不抬起来）")
 	await _hover(Vector2(960, 1075))
 	await _wait(0.25)
-	ok(not tile.hovered() and (tile.get_node("%Glow") as CanvasItem).modulate.a < 0.7, "移开：放下，光淡回去")
+	ok(not tile.hovered() and (tile.get_node("%Glow") as CanvasItem).modulate.a < 0.7, "移开：光淡回去")
 
 
 func _check_fixed_labels() -> void:

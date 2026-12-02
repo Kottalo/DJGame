@@ -12,6 +12,11 @@ var _side: int = 0
 var _along: float = -1.0
 
 
+## 箭头尖伸出框外多远（框的边到箭头尖）。
+func reach() -> float:
+	return get_theme_constant(&"size", &"TipPointer") - (get_theme_constant(&"line_width", &"TipPointer") + 1.0)
+
+
 ## side：tooltip 在牌的哪边（TipLayer.Side：0 下、1 上、2 右、3 左），箭头画在朝着牌的那条边；along：箭头尖在那条边上的位置。
 func point(side: int, along: float) -> void:
 	_side = side

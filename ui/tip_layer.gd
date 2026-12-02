@@ -11,7 +11,8 @@ extends CanvasLayer
 ##   先放在 _tooltip_side() 那边（没有这个方法就是下面），放不下就换到对面，再不行换左右；沿着那条边对齐矩形的中间，
 ##   碰到屏幕边就挪回来（place_beside）。出来的时候从矩形那边滑出来。
 ##   这种 tooltip 的内容自己画框（%Frame 不画）；内容有 set_side(side, along) 的，每次摆好都告诉它放在哪边、
-##   矩形的中间在它的哪一点（画指向牌的小箭头用）。
+##   矩形的中间在它的哪一点（画指向牌的小箭头用）；内容有 tip_overhang() 的（箭头尖外面还空着多少），
+##   tooltip 往矩形那边挪这么多，箭头尖正好碰到矩形的边（POINTER_TOUCH），看起来是连着的。
 
 enum Side { BOTTOM, TOP, RIGHT, LEFT }
 
@@ -22,6 +23,8 @@ const FADE := 0.12
 const RISE := 6.0
 ## 固定位置的 tooltip 和矩形之间留多少（内容自己留了画箭头的地方，这里只再留一点）。
 const ANCHOR_GAP := 2.0
+## 有箭头的：箭头尖压进矩形多少（0 是正好碰到边；压进 1 像素，和描边连上）。
+const POINTER_TOUCH := 1.0
 ## 每一边：tooltip 在矩形的哪个方向。
 const SIDE_DIR: Array[Vector2] = [Vector2.DOWN, Vector2.UP, Vector2.RIGHT, Vector2.LEFT]
 
@@ -147,7 +150,10 @@ func _place_beside() -> void:
 	_frame.reset_size()
 	var anchor: Rect2 = _target._tooltip_anchor()
 	var prefer: int = _target._tooltip_side() if _target.has_method("_tooltip_side") else Side.BOTTOM
-	var spot: Dictionary = place_beside(anchor, _frame.size, get_viewport().get_visible_rect().size, prefer, ANCHOR_GAP, MARGIN)
+	var gap: float = ANCHOR_GAP
+	if _content.has_method("tip_overhang"):
+		gap = -_content.tip_overhang() - POINTER_TOUCH
+	var spot: Dictionary = place_beside(anchor, _frame.size, get_viewport().get_visible_rect().size, prefer, gap, MARGIN)
 	_side = spot.side
 	var pos: Vector2 = spot.pos
 	_frame.position = (pos - SIDE_DIR[_side] * _rise).round()

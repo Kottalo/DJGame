@@ -1,5 +1,6 @@
 extends Node
-## 全局（自动加载 Game）：数据（音部、风格、组合、规则、关卡、开局的唱片箱）、还没定的规则开关、音效、tooltip 层。
+## 全局（自动加载 Game）：数据（音部、风格、组合、规则、关卡、开局的唱片箱）、还没定的规则开关、音效、tooltip 层、
+## 鼠标中键拖着滚（DragScroll）。
 ## 调试工具（debug/）只在 debug 版里载入（命令行带 -- --as-release 可以在编辑器里模拟 release）。
 
 ## 规则开关、演奏速度变了（画面跟着刷新）。
@@ -57,6 +58,10 @@ func _ready() -> void:
 		add_child(voice)
 		_voices.append(voice)
 	add_child(TIP_LAYER.instantiate())
+	# 鼠标中键拖着滚（所有的 ScrollContainer）
+	var drag := DragScroll.new()
+	drag.name = "DragScroll"
+	add_child(drag)
 	if debug_enabled():
 		var tools: Node = (load(DEBUG_TOOLS) as GDScript).new()
 		tools.name = "DebugTools"

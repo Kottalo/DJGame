@@ -42,6 +42,12 @@ func max_scroll() -> float:
 	return maxf(0.0, bar.max_value - bar.page)
 
 
+## 停下滚轮的平滑滚动（中键拖着滚的时候，DragScroll 叫）。
+func stop_smooth() -> void:
+	if _tween and _tween.is_valid():
+		_tween.kill()
+
+
 func scroll_by(amount: float) -> void:
 	if not (_tween and _tween.is_valid()):
 		_target = float(scroll_horizontal)

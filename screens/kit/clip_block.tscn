@@ -7,7 +7,7 @@
 size_flags_horizontal = 0
 script = ExtResource("2")
 
-[node name="Warn" type="Panel" parent="Body" index="3"]
+[node name="Warn" type="Panel" parent="Body" index="4"]
 unique_name_in_owner = true
 visible = false
 layout_mode = 1

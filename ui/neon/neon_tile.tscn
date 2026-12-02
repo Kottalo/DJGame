@@ -1,6 +1,17 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://ui/neon/neon_tile.gd" id="1"]
+[ext_resource type="Shader" path="res://ui/neon/neon_sheen.gdshader" id="2"]
+
+[sub_resource type="ShaderMaterial" id="SheenMaterial"]
+resource_local_to_scene = true
+shader = ExtResource("2")
+shader_parameter/rect_size = Vector2(320, 104)
+shader_parameter/radius = 14.0
+shader_parameter/sweep = -1.0
+shader_parameter/band = 0.16
+shader_parameter/strength = 0.42
+shader_parameter/slant = 0.55
 
 [node name="NeonTile" type="Control"]
 custom_minimum_size = Vector2(320, 104)
@@ -43,6 +54,18 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 theme_type_variation = &"TileShape"
+
+[node name="Sheen" type="ColorRect" parent="Body"]
+unique_name_in_owner = true
+visible = false
+material = SubResource("SheenMaterial")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
 
 [node name="Margin" type="MarginContainer" parent="Body"]
 layout_mode = 1

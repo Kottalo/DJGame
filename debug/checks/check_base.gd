@@ -56,7 +56,9 @@ func _button(pos: Vector2, button: MouseButton, pressed: bool) -> void:
 	ev.pressed = pressed
 	ev.position = pos
 	ev.global_position = pos
-	ev.button_mask = (MOUSE_BUTTON_MASK_LEFT if button == MOUSE_BUTTON_LEFT else MOUSE_BUTTON_MASK_RIGHT) if pressed else 0
+	var masks: Dictionary = {MOUSE_BUTTON_LEFT: MOUSE_BUTTON_MASK_LEFT, MOUSE_BUTTON_RIGHT: MOUSE_BUTTON_MASK_RIGHT,
+		MOUSE_BUTTON_MIDDLE: MOUSE_BUTTON_MASK_MIDDLE}
+	ev.button_mask = int(masks.get(button, 0)) if pressed else 0
 	get_viewport().push_input(ev, true)
 
 
