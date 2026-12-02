@@ -70,6 +70,11 @@ GitHub：私有仓库 `Kottalo/DJGame`（2026-12-02 建的），分支 `main`。
   “ScrollContainer为什么不会按Mouse Middle Button来滚动”）：卡片悬停不再抬起来，改成一道斜光扫过（`ui/neon/neon_sheen.gdshader`）
   + 跟着 140 BPM 的拍子弹（光闪一下、图标弹一下）；Clip 栏的滚动框往外放大、里面垫一层边距，光不被裁；tooltip 的箭头尖正好碰到牌；
   所有滚动框都能按住中键拖着滚，松手带惯性（`DragScroll`）。
+- 声音（2026-12-02，用户：“我们目前做的音乐听起来有些土”，选了用真正的合成器渲染，问能不能直接连到他的 Vital）：
+  `tools/render_vital.py` 在后台加载用户装的 Vital（VST3）和用户 `Documents/Vital` 里的音色，音符照 `gen_audio.py`（同一套和弦、旋律、140 BPM）。
+  第 1 轮试听：滚动贝斯 Jupiter Bass、超锯齿 Distant Majestic Lead、暖铺底 Analog Pad、拨弦 Super Nice Pluck、摇摆贝斯 Oolacile Evil Dubstep Bass，
+  加一段混音，发给用户听了，等用户说怎么样。鼓还是旧的（Vital 不适合做鼓，要换得另外找鼓的采样）。
+  接进游戏还要做的：Vital 出的是立体声（`Mixdown` 要求所有 Clip 同一种格式，旧的鼓也要转成立体声）；音色的尾巴（混响、释音）在 4 小节末尾怎么收。
 - 没做：商店和钱币（顶栏的钱币先显示 `Game.coins`）、关卡之间的进度、第 2 场以后的关卡、正式美术和声音。
 
 ## 这个项目的规则
@@ -119,6 +124,8 @@ GitHub：私有仓库 `Kottalo/DJGame`（2026-12-02 建的），分支 `main`。
 - 所有脚本编一遍：`GODOT --headless --path . -s res://tools/parse_scripts.gd`
 - 估一场的分数范围：`GODOT --headless --path . -s res://tools/level_sim.gd -- level_01 [one_use|reuse]`
 - 重新生成占位声音：`python -I tools/gen_audio.py`
+- 用用户的 Vital 渲染 Clip 的声音（后台跑 VST3，不开窗口；uv 自己装 pedalboard、numpy）：`uv run tools/render_vital.py [名字…]`
+  现在只出试听的对比文件到 `shots/audio/`（旧 → 新），还没写进 `assets/`。
 
 ## 文件索引
 - `scripts/data/`：数据类（`ClipData` 和它的特效、`ComboData`、`RuleData`（叠 / 接 / 位置的规则）、`SectionData`、`LevelData`、`Catalog` 按 id 找音部 / 风格）。
